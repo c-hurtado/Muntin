@@ -1052,7 +1052,8 @@ void StageMode::Land(MonitorStage& stage, int skipId, bool dockedOnly)
             move.facts.visible = IsWindowVisible(m.window) != FALSE;
             if (m_landOutOfSight.contains(m.id) && !m.parked && move.facts.moves)
             {
-                // Parked as a sliver at its size (a window resized off screen may not paint), as Park would park it from where it was dropped
+                // Parked as a sliver at its size (a window resized off screen may not paint), as Park would park it from where it was dropped.
+                // Tried 2026-11-29: parked at its slot's size so the sprite would not be stretched; Chrome and others glided blank.
                 const auto sliver = StagePark::Park(move.oldRect, move.outer, stage.monitor.rect, monitors);
                 if (sliver.sliver)
                 {
@@ -2366,6 +2367,9 @@ void StageMode::DragEnd(HWND window) noexcept
             m_rehomeDropId = drag.id; // the rehome lands it out of sight on the other monitor
             m_rehomeDropAt = GetTickCount64();
             Land(*stage, plan.skipDragged ? drag.id : 0); // The previewed neighbours go back; the window itself is the rehome's
+            // A drop is the end of the move: rehomed now, not after the settle delay and the next tick (300 to 550 ms in which the
+            // window sat still where it was let go). The debounce stays armed for whatever this scan holds back.
+            RehomeScan();
             ArmRehome();
             break;
         case StageMouse::Drop::SnapBack:

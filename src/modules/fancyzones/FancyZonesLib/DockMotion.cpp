@@ -70,6 +70,44 @@ namespace
         bool landSeen{}; // seen at `end`: one more frame, so the window is drawn there before its sprite goes
     };
 
+    // While a dropped window waits out of sight, other tools that frame the focused window (Lacquer's glow) would see it vanish into its
+    // sliver and back. Its sprite's rect (GetWindowRect coordinates, physical pixels) is published on the window as two packed props, with
+    // the tick it was last written: a reader trusts it only while fresh, so a stale pair left by a crash is ignored.
+    // Global atoms, added once: a prop named by an atom is not reference counted, so a window closed mid-glide (its props never removed)
+    // leaks nothing. Readers still look them up by name.
+    const wchar_t* SpriteProp(const wchar_t* name) noexcept
+    {
+        const ATOM atom = GlobalAddAtomW(name);
+        return atom ? MAKEINTATOM(atom) : name;
+    }
+
+    const wchar_t* const SpritePropLT = SpriteProp(L"Muntin.Sprite.LT");
+    const wchar_t* const SpritePropRB = SpriteProp(L"Muntin.Sprite.RB");
+    const wchar_t* const SpritePropTick = SpriteProp(L"Muntin.Sprite.Tick");
+
+    HANDLE PackPair(long a, long b) noexcept
+    {
+        const auto v = static_cast<uint64_t>(static_cast<uint32_t>(a)) | (static_cast<uint64_t>(static_cast<uint32_t>(b)) << 32);
+        return reinterpret_cast<HANDLE>(static_cast<uintptr_t>(v));
+    }
+
+    void PublishSprite(HWND window, const std::array<double, 4>& place) noexcept
+    {
+        SetPropW(window, SpritePropLT, PackPair(std::lround(place[0]), std::lround(place[1])));
+        SetPropW(window, SpritePropRB, PackPair(std::lround(place[2]), std::lround(place[3])));
+        SetPropW(window, SpritePropTick, reinterpret_cast<HANDLE>(static_cast<uintptr_t>((std::max)(GetTickCount64(), 1ULL))));
+    }
+
+    void UnpublishSprite(HWND window) noexcept
+    {
+        if (GetPropW(window, SpritePropTick))
+        {
+            RemovePropW(window, SpritePropTick);
+            RemovePropW(window, SpritePropLT);
+            RemovePropW(window, SpritePropRB);
+        }
+    }
+
     bool SameRect(const RECT& rect, const std::array<double, 4>& place) noexcept
     {
         return rect.left == std::lround(place[0]) && rect.top == std::lround(place[1]) && rect.right == std::lround(place[2]) && rect.bottom == std::lround(place[3]);
@@ -355,6 +393,11 @@ struct DockMotion::Impl
                 existing->droppedAt = spec.from ? PlaceOf(*spec.from) : std::array<double, 4>{};
                 existing->landSent = 0;
                 existing->landSeen = false;
+                if (!existing->landsAtEnd)
+                {
+                    UnpublishSprite(candidate);
+                }
+
                 if (existing->landsAtEnd && taken)
                 {
                     taken->push_back(candidate);
@@ -395,6 +438,11 @@ struct DockMotion::Impl
     {
         for (auto& sprite : sprites)
         {
+            if (sprite.landsAtEnd)
+            {
+                PublishSprite(sprite.window, sprite.place); // every frame: the tick says it is still live
+            }
+
             const RECT place{ std::lround(sprite.place[0]) - origin.x, std::lround(sprite.place[1]) - origin.y, std::lround(sprite.place[2]) - origin.x, std::lround(sprite.place[3]) - origin.y };
             if (!EqualRect(&place, &sprite.drawn) || sprite.opacity != sprite.drawnOpacity)
             {
@@ -536,6 +584,10 @@ struct DockMotion::Impl
                     if (done)
                     {
                         DwmUnregisterThumbnail(sprite.id);
+                        if (sprite.landsAtEnd)
+                        {
+                            UnpublishSprite(sprite.window);
+                        }
                     }
 
                     return done;
@@ -556,6 +608,10 @@ struct DockMotion::Impl
         for (const auto& sprite : sprites)
         {
             DwmUnregisterThumbnail(sprite.id);
+            if (sprite.landsAtEnd)
+            {
+                UnpublishSprite(sprite.window);
+            }
         }
 
         sprites.clear();
