@@ -638,6 +638,7 @@ bool WorkArea::DockClaim(HWND window)
         if (leaf->app == app)
         {
             leaf->window = window;
+            leaf->hidden = DockLayouts::IsHidden(window); // No event may come to say so: a hidden window takes no space
             leaf->placedAt = 0;
             ApplyDockLayout();
             DockLayouts::instance().SaveData();

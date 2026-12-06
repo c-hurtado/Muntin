@@ -16,6 +16,7 @@ namespace NonLocalizable
 {
     const wchar_t PowerToysAppFZEditor[] = L"POWERTOYS.FANCYZONESEDITOR.EXE";
     const char SplashClassName[] = "MsoSplash";
+    const char ShellTabProxyClassName[] = "Windows.Internal.Shell.TabProxyWindow"; // File Explorer: visible and captioned but never shown
     const wchar_t CoreWindow[] = L"Windows.UI.Core.CoreWindow";
     const wchar_t SearchUI[] = L"SearchUI.exe";
     const wchar_t SystemAppsFolder[] = L"SYSTEMAPPS";
@@ -179,7 +180,7 @@ bool FancyZonesWindowUtils::IsExcludedByDefault(const HWND& hwnd, const std::wst
         return true;
     }
 
-    if (strcmp(NonLocalizable::SplashClassName, className.data()) == 0)
+    if (strcmp(NonLocalizable::SplashClassName, className.data()) == 0 || strcmp(NonLocalizable::ShellTabProxyClassName, className.data()) == 0)
     {
         return true;
     }

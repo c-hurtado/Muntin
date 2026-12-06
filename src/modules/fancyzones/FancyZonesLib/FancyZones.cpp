@@ -216,6 +216,7 @@ namespace
     constexpr UINT_PTR DockNewWindowTimerId = 0x444B4E57;
     constexpr UINT DockNewWindowRetryMillis = 250;
     constexpr ULONGLONG DockNewWindowWaitMillis = 5000;
+    constexpr ULONGLONG DockNewWindowHiddenWaitMillis = 30000; // An app that opens cloaked (a cold start) gets this long to show itself
 
     constexpr UINT_PTR DockSaveTimerId = 0x444B5356;
     constexpr UINT DockSaveDelayMillis = 1000;
@@ -578,7 +579,13 @@ private:
     StageKeys::Gate m_stageKeyGate; // The stage chords that were swallowed (their key-up is swallowed too) and the actions waiting
     bool m_stageMaskSent{}; // A mask key went out during this Win press
     DWORD m_dockSlotKey{}; // Key of the dock hotkey that is held down, for those that act once per press
-    std::vector<std::pair<HWND, ULONGLONG>> m_dockNewWindows; // Windows waiting to be docked, and until when
+    struct DockNewWindow
+    {
+        HWND window;
+        ULONGLONG until; // Pushed back while the window is still cloaked
+        ULONGLONG hiddenUntil; // But no further than this
+    };
+    std::vector<DockNewWindow> m_dockNewWindows; // Windows waiting to be docked
     std::wstring m_dockLoadName; // Named dock layout to load on WM_PRIV_DOCK_LOAD, empty when none is pending
     std::map<std::wstring, ULONGLONG> m_dockLaunched; // Apps started by a named layout, and when
     std::unique_ptr<DockCaptionButtons::Overlays> m_captionButtons;
@@ -1588,7 +1595,8 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                     SetTimer(m_window, DockNewWindowTimerId, DockNewWindowRetryMillis, nullptr);
                 }
 
-                m_dockNewWindows.emplace_back(created, GetTickCount64() + DockNewWindowWaitMillis);
+                const auto now = GetTickCount64();
+                m_dockNewWindows.push_back({ created, now + DockNewWindowWaitMillis, now + DockNewWindowHiddenWaitMillis });
             }
         }
         else if (message == WM_TIMER && wparam == StageTimerId)
@@ -2483,11 +2491,19 @@ void FancyZones::DockNewWindows() noexcept
     }
 
     const auto now = GetTickCount64();
-    std::erase_if(m_dockNewWindows, [&](const std::pair<HWND, ULONGLONG>& item) {
-        const auto window = item.first;
-        if (!IsWindow(window) || now > item.second)
+    std::erase_if(m_dockNewWindows, [&](DockNewWindow& item) {
+        const auto window = item.window;
+        if (!IsWindow(window) || now > item.until)
         {
             return true;
+        }
+
+        // A window that isn't on screen yet (apps that open cloaked) waits: docked now, its slot would be empty space.
+        // The usual wait starts again from when it shows.
+        if (DockLayouts::IsHidden(window))
+        {
+            item.until = (std::max)(item.until, (std::min)(now + DockNewWindowWaitMillis, item.hiddenUntil));
+            return false;
         }
 
         // A slot kept for its app comes first
