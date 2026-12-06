@@ -85,6 +85,8 @@ public:
     // Swaps a docked window with its neighbor on that side. False when it has none.
     bool DockMove(HWND window, Dock::Edge direction);
     bool DockResized(HWND window, const RECT& fromScreenRect);
+    // While the user drags an edge of a docked window: the other windows follow the edge live. The tree is left alone, DockResized commits on release.
+    bool DockResizePreview(HWND window, const RECT& fromScreenRect);
     bool DockSetHidden(HWND window, bool hidden);
     // Gives the window the empty slot kept for its app, if there is one
     Dock::Edge DockSide(HWND window); // The side of the work area the docked window sits on

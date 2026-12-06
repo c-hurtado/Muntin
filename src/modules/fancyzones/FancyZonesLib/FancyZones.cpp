@@ -508,6 +508,7 @@ public:
     void MoveSizeStart(HWND window, HMONITOR monitor);
     void MoveSizeUpdate(HMONITOR monitor, POINT const& ptScreen);
     void MoveSizeEnd();
+    void DockResizeFollow();
     void AbortMoveSize();
 
     void WindowCreated(HWND window) noexcept;
@@ -575,6 +576,7 @@ private:
     std::unique_ptr<WindowMouseSnap> m_windowMouseSnapper{};
     HWND m_resizedWindow{}; // Window being resized by the user
     RECT m_resizedWindowRect{}; // Its frame when the resize started
+    RECT m_resizePreviewRect{}; // Its frame the last time the neighbors followed it live
     bool m_dockClaimPending{}; // The claim of the slots kept for apps is about to be tried again
     StageKeys::Gate m_stageKeyGate; // The stage chords that were swallowed (their key-up is swallowed too) and the actions waiting
     bool m_stageMaskSent{}; // A mask key went out during this Win press
@@ -778,6 +780,7 @@ void FancyZones::MoveSizeStart(HWND window, HMONITOR monitor)
     else if (FancyZonesWindowUtils::IsCursorTypeIndicatingSizeEvent() && SUCCEEDED(DwmGetWindowAttribute(window, DWMWA_EXTENDED_FRAME_BOUNDS, &m_resizedWindowRect, sizeof(m_resizedWindowRect))))
     {
         m_resizedWindow = window;
+        m_resizePreviewRect = m_resizedWindowRect;
     }
 }
 
@@ -792,6 +795,26 @@ void FancyZones::MoveSizeUpdate(HMONITOR monitor, POINT const& ptScreen)
 
         m_draggingState.UpdateDraggingState();
         m_windowMouseSnapper->MoveSizeUpdate(monitor, ptScreen, m_draggingState.IsDragging(), m_draggingState.IsSelectManyZonesState());
+    }
+}
+
+// The docked neighbors of a window being resized follow its edges live; MoveSizeEnd commits the layout.
+// Not throttled: a throttled last step would leave the neighbors behind while the mouse rests.
+void FancyZones::DockResizeFollow()
+{
+    RECT rect{};
+    if (FAILED(DwmGetWindowAttribute(m_resizedWindow, DWMWA_EXTENDED_FRAME_BOUNDS, &rect, sizeof(rect))) || EqualRect(&rect, &m_resizePreviewRect))
+    {
+        return;
+    }
+
+    m_resizePreviewRect = rect;
+    for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+    {
+        if (workArea && workArea->DockResizePreview(m_resizedWindow, m_resizedWindowRect))
+        {
+            break;
+        }
     }
 }
 
@@ -1420,6 +1443,11 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         }
         else if (message == WM_PRIV_LOCATIONCHANGE)
         {
+            if (m_resizedWindow && reinterpret_cast<HWND>(wparam) == m_resizedWindow)
+            {
+                DockResizeFollow();
+            }
+
             if (auto monitor = MonitorFromPoint(ptScreen, MONITOR_DEFAULTTONULL))
             {
                 MoveSizeUpdate(monitor, ptScreen);

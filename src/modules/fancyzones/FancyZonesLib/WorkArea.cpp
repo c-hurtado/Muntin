@@ -576,7 +576,7 @@ bool WorkArea::UndockWindow(HWND window)
 bool WorkArea::DockResized(HWND window, const RECT& fromScreenRect)
 {
     auto& tree = DockTree();
-    if (!tree.Find(window))
+    if (Arrange::IsStage() || !tree.Find(window)) // Stage mode froze the dock trees (it may have come on mid-drag)
     {
         return false;
     }
@@ -597,6 +597,54 @@ bool WorkArea::DockResized(HWND window, const RECT& fromScreenRect)
 
     // Also puts the window back when it was resized on a side that has no neighbor
     ApplyDockLayout();
+    return true;
+}
+
+bool WorkArea::DockResizePreview(HWND window, const RECT& fromScreenRect)
+{
+    if (Arrange::IsStage() || !DockTree().Find(window))
+    {
+        return false;
+    }
+
+    RECT rect{};
+    if (FAILED(DwmGetWindowAttribute(window, DWMWA_EXTENDED_FRAME_BOUNDS, &rect, sizeof(rect))))
+    {
+        return true;
+    }
+
+    RECT fromRect = fromScreenRect;
+    MapWindowRect(nullptr, m_window, &fromRect);
+    MapWindowRect(nullptr, m_window, &rect);
+
+    // On a copy: an edge dragged back to where it was, or Esc, leaves the layout as it was
+    auto preview = DockTree().Clone();
+    const RECT area = DockArea();
+    preview.Resize(window, area, DockGap(), fromRect, rect);
+
+    for (const auto& [other, otherRect] : preview.WindowRects(area, DockGap()))
+    {
+        // The dragged window is the user's. Same skips as ApplyDockLayout.
+        if (other == window || FancyZonesWindowUtils::IsWindowMaximized(other) || otherRect.right <= otherRect.left || otherRect.bottom <= otherRect.top || Arrange::HandsOff(other))
+        {
+            continue;
+        }
+
+        // Already there: no placement (each one restores the window, and a drag sends many)
+        RECT frame{};
+        if (SUCCEEDED(DwmGetWindowAttribute(other, DWMWA_EXTENDED_FRAME_BOUNDS, &frame, sizeof(frame))))
+        {
+            MapWindowRect(nullptr, m_window, &frame);
+            if (EqualRect(&frame, &otherRect))
+            {
+                continue;
+            }
+        }
+
+        const auto adjustedRect = FancyZonesWindowUtils::AdjustRectForSizeWindowToRect(other, otherRect, m_window);
+        FancyZonesWindowUtils::SizeWindowToRect(other, adjustedRect);
+    }
+
     return true;
 }
 
