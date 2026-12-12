@@ -317,7 +317,7 @@ Known limitations, found while reviewing and left as they are:
 
 ## Install it on another computer
 
-The release build is one file, `Muntin.exe`. It needs Windows 10 or 11 (64-bit) and nothing else: no PowerToys, no Visual Studio, no runtime to install.
+Muntin itself is one file, `Muntin.exe`. It needs Windows 10 or 11 (64-bit) and nothing else: no PowerToys, no Visual Studio, no runtime to install. The installer on the Releases page also adds the settings window, which needs the .NET 9 Runtime and Windows App Runtime 2.2 or later.
 
 1. Copy `Muntin.exe` to the other computer, for example to `%LOCALAPPDATA%\Muntin\`.
 2. If PowerToys is installed there, turn FancyZones off in it.
