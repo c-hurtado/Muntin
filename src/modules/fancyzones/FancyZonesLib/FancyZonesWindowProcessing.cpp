@@ -22,7 +22,19 @@ FancyZonesWindowProcessing::ProcessabilityType FancyZonesWindowProcessing::Defin
         return ProcessabilityType::NotVisible;
     }
 
-    if (FancyZonesWindowUtils::HasStyle(exStyle, WS_EX_TOOLWINDOW))
+    // Apps listed in muntin_multiwindow_apps (Unreal Editor): their detached tabs and panels are owned, popup or tool windows, so the
+    // owner, popup and tool-window rules are skipped for any window of such an app that is big enough to be a real one
+    bool multiWindow = false;
+    if (FancyZonesWindowUtils::IsMultiWindowApp(window))
+    {
+        RECT rect{};
+        multiWindow = GetWindowRect(window, &rect) &&
+                      rect.right - rect.left >= FancyZonesWindowUtils::MultiWindowMinWidth &&
+                      rect.bottom - rect.top >= FancyZonesWindowUtils::MultiWindowMinHeight &&
+                      !FancyZonesWindowUtils::HasStyle(exStyle, WS_EX_NOACTIVATE);
+    }
+
+    if (!multiWindow && FancyZonesWindowUtils::HasStyle(exStyle, WS_EX_TOOLWINDOW))
     {
         return ProcessabilityType::ToolWindow;
     }
@@ -37,7 +49,7 @@ FancyZonesWindowProcessing::ProcessabilityType FancyZonesWindowProcessing::Defin
     bool hasThickFrame = FancyZonesWindowUtils::HasStyle(style, WS_THICKFRAME);
     bool hasCaption = FancyZonesWindowUtils::HasStyle(style, WS_CAPTION);
     bool hasMinimizeMaximizeButtons = FancyZonesWindowUtils::HasStyle(style, WS_MINIMIZEBOX) || FancyZonesWindowUtils::HasStyle(style, WS_MAXIMIZEBOX);
-    if (isPopup && !(hasThickFrame && (hasCaption || hasMinimizeMaximizeButtons)))
+    if (!multiWindow && isPopup && !(hasThickFrame && (hasCaption || hasMinimizeMaximizeButtons)))
     {
         // popup windows we want to snap: e.g. Calculator, Telegram   
         // popup windows we don't want to snap: start menu, notification popup, tray window, etc.
@@ -48,7 +60,7 @@ FancyZonesWindowProcessing::ProcessabilityType FancyZonesWindowProcessing::Defin
 
     // allow child windows
     auto hasOwner = FancyZonesWindowUtils::HasVisibleOwner(window);
-    if (hasOwner && !FancyZonesSettings::settings().allowSnapChildWindows)
+    if (hasOwner && !multiWindow && !FancyZonesSettings::settings().allowSnapChildWindows)
     {
         return ProcessabilityType::ChildWindow;
     }

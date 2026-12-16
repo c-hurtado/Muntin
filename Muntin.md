@@ -221,6 +221,7 @@ A value outside the allowed range is brought back to the nearest allowed value.
 | `fancyzones_mouseSwitch` | A right click during a drag toggles docking | `false` |
 | `fancyzones_overrideSnapHotkeys` | Win+arrows move the focus between docked windows, Shift+Win+arrows move windows in the layout | `false` |
 | `fancyzones_excluded_apps` | Apps that are never docked: one name or path fragment per line (`\r` or `\n` between entries in the JSON string) | empty |
+| `muntin_multiwindow_apps` | Apps with several top-level windows (Unreal Editor: `UnrealEditor.exe`): one process name per line, like the excluded apps. Their owned windows, popups and tool windows are docked (Dock) or tiled (Stage) like any other, as long as they are at least 200 × 120 px and don't have the no-activate style (menus, tooltips, flyouts stay out). Matched on the process path only | empty |
 | `fancyzones_allowChildWindowSnap` | Also dock windows that have an owner window, such as dialogs | `false` |
 | `fancyzones_dockAutoTile` | New windows dock by themselves (see "Dock new windows by themselves") | `false` |
 | `fancyzones_dockAnimation` | Windows moved with Shift+Win+arrows or the < > buttons spring to their new places | `true` |

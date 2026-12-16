@@ -45,6 +45,7 @@ enum class SettingId
     AllowSnapChildWindows,
     DisableRoundCornersOnSnapping,
     ArrangeMode,
+    MultiWindowApps,
 };
 
 // The names of the settings in settings.json
@@ -85,6 +86,8 @@ namespace NonLocalizable
     const wchar_t MonitorRotationID[] = L"fancyzones_monitorRotation";
     const wchar_t MonitorRotationHotkeyID[] = L"fancyzones_monitorRotation_hotkey";
     const wchar_t ExcludedAppsID[] = L"fancyzones_excluded_apps";
+    // Apps whose owned windows, popups and small tool windows are tiled like top-level windows (Unreal Editor): one process name per line
+    const wchar_t MultiWindowAppsID[] = L"muntin_multiwindow_apps";
     const wchar_t ZoneHighlightOpacityID[] = L"fancyzones_highlight_opacity";
     const wchar_t DockCaptionButtonsID[] = L"fancyzones_dockCaptionButtons";
     const wchar_t DockAutoTileID[] = L"fancyzones_dockAutoTile";

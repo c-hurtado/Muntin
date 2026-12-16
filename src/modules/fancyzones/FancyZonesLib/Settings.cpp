@@ -447,6 +447,35 @@ void FancyZonesSettings::LoadSettings()
             }
         }
 
+        // multi-window apps (same format as the excluded apps: one per line)
+        {
+            std::wstring apps;
+            if (auto val = values.get_string_value(NonLocalizable::MultiWindowAppsID))
+            {
+                apps = std::move(*val);
+            }
+
+            std::vector<std::wstring> multiWindowApps;
+            auto upper = apps;
+            CharUpperBuffW(upper.data(), static_cast<DWORD>(upper.length()));
+            std::wstring_view view(upper);
+            view = left_trim<wchar_t>(trim<wchar_t>(view));
+            while (!view.empty())
+            {
+                auto pos = (std::min)(view.find_first_of(L"\r\n"), view.length());
+                multiWindowApps.emplace_back(trim<wchar_t>(view.substr(0, pos)));
+                view.remove_prefix(pos);
+                view = left_trim<wchar_t>(trim<wchar_t>(view));
+            }
+
+            if (m_settings.multiWindowAppsArray != multiWindowApps)
+            {
+                m_settings.multiWindowApps = apps;
+                m_settings.multiWindowAppsArray = multiWindowApps;
+                NotifyObservers(SettingId::MultiWindowApps);
+            }
+        }
+
         // algorithms
         if (auto val = values.get_int_value(NonLocalizable::OverlappingZonesAlgorithmID))
         {

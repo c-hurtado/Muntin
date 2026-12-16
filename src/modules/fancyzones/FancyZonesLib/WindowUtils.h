@@ -28,6 +28,12 @@ namespace FancyZonesWindowUtils
     
     bool IsExcluded(HWND window);
     bool IsExcludedByUser(const HWND& hwnd, const std::wstring& processPath) noexcept;
+    // The window's app is in muntin_multiwindow_apps (matched on the process path only, never the title). processPath: upper case.
+    bool IsMultiWindowApp(const std::wstring& processPath) noexcept;
+    bool IsMultiWindowApp(HWND window) noexcept;
+    // The window is too small to be a real window of a multi-window app (a tooltip, a drop-down, a toolbar flyout)
+    constexpr int MultiWindowMinWidth = 200;
+    constexpr int MultiWindowMinHeight = 120;
     bool IsExcludedByDefault(const HWND& hwnd, const std::wstring& processPath) noexcept;
 
     void SwitchToWindow(HWND window) noexcept;

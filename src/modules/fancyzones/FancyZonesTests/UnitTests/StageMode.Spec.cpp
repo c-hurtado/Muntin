@@ -332,6 +332,30 @@ namespace FancyZonesUnitTests
             Assert::IsNotNull(StageAdopt::OverlayReason(excluded), L"a held window of an app excluded meanwhile is released");
         }
 
+        TEST_METHOD (MultiWindowAppKeepsItsOwnedAndToolWindows)
+        {
+            auto owned = Plain();
+            owned.hasOwner = true;
+            Assert::IsNotNull(StageAdopt::SkipReason(owned), L"an owned window of an ordinary app is a dialog");
+            owned.multiWindowApp = true;
+            Assert::IsNull(StageAdopt::SkipReason(owned), L"an owned window of a multi-window app is tiled");
+
+            auto tool = Plain();
+            tool.exStyle = WS_EX_TOOLWINDOW;
+            tool.multiWindowApp = true;
+            Assert::IsNull(StageAdopt::SkipReason(tool), L"a big tool window of a multi-window app is tiled");
+
+            auto flyout = tool;
+            flyout.width = 150;
+            flyout.height = 80;
+            Assert::IsNotNull(StageAdopt::SkipReason(flyout), L"a tiny one (a flyout) is not");
+
+            auto noActivate = Plain();
+            noActivate.multiWindowApp = true;
+            noActivate.exStyle = WS_EX_NOACTIVATE;
+            Assert::IsNotNull(StageAdopt::SkipReason(noActivate), L"no-activate windows stay skipped");
+        }
+
         TEST_METHOD (StageAdoptSnippingToolIsExcludedByDefault)
         {
             Assert::IsTrue(StageAdopt::IsBuiltInExcluded(L"C:\\PROGRAM FILES\\WINDOWSAPPS\\MICROSOFT.SCREENSKETCH_11.2409.25.0_X64__8WEKYB3D8BBWE\\SNIPPINGTOOL\\SNIPPINGTOOL.EXE"));

@@ -53,6 +53,7 @@ namespace StageAdopt
         bool cutLoose{}; // the stack had no room for it at its minimum size (StageState::MinSizeCut): left floating until room appears
         bool heldElsewhere{}; // parked by the desktop scroll, or arranged by StageProto (Muntin.HandsOff)
         bool excludedByUser{}; // its app is in fancyzones_excluded_apps
+        bool multiWindowApp{}; // its app is in muntin_multiwindow_apps: owned and tool windows of it are tiled like any other (when big enough)
         bool excludedBuiltIn{}; // its app is on the built-in list the stage always leaves alone (IsBuiltInExcluded)
         bool coversMonitor{}; // its visible frame (DWM extended frame bounds) covers its monitor (within a couple of pixels)
         bool zoomed{}; // maximized (IsZoomed)
@@ -185,6 +186,10 @@ namespace StageAdopt
         return nullptr;
     }
 
+    // Smallest window of a multi-window app that is taken despite an owner or the tool-window style
+    constexpr int MultiWindowMinWidth = 200;
+    constexpr int MultiWindowMinHeight = 120;
+
     constexpr int MinAdoptWidth = 100;
     constexpr int MinAdoptHeight = 60;
 
@@ -199,11 +204,13 @@ namespace StageAdopt
             return L"not visible";
         if (w.iconic)
             return L"minimized";
-        if (w.hasOwner)
+        // A multi-window app's owned windows and tool windows are its detached tabs and panels: kept unless they are tiny (a flyout)
+        const bool multi = w.multiWindowApp && w.width >= MultiWindowMinWidth && w.height >= MultiWindowMinHeight;
+        if (w.hasOwner && !multi)
             return L"owned window (a dialog)";
         if (w.hung)
             return L"not responding";
-        if ((w.exStyle & WS_EX_TOOLWINDOW) != 0)
+        if ((w.exStyle & WS_EX_TOOLWINDOW) != 0 && !multi)
             return L"tool window";
         if ((w.exStyle & WS_EX_NOACTIVATE) != 0)
             return L"no-activate window";

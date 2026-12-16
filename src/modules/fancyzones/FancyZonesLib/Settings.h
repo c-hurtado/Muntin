@@ -160,6 +160,8 @@ struct Settings
     PowerToysSettings::HotkeyObject monitorRotationHotkey = PowerToysSettings::HotkeyObject::from_settings(false, false, true, false, 'X');
     std::wstring excludedApps = L"";
     std::vector<std::wstring> excludedAppsArray;
+    std::wstring multiWindowApps = L"";
+    std::vector<std::wstring> multiWindowAppsArray; // upper case
 };
 
 // The arrange mode and Stage layout when settings.json does not give them. A fresh install (no settings.json) starts in Stage with

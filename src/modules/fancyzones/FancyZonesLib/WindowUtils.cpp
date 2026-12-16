@@ -165,6 +165,24 @@ bool FancyZonesWindowUtils::IsExcludedByUser(const HWND& hwnd, const std::wstrin
     return (check_excluded_app(hwnd, processPath, FancyZonesSettings::settings().excludedAppsArray));
 }
 
+bool FancyZonesWindowUtils::IsMultiWindowApp(const std::wstring& processPath) noexcept
+{
+    const auto& apps = FancyZonesSettings::settings().multiWindowAppsArray;
+    return !apps.empty() && !processPath.empty() && find_app_name_in_path(processPath, apps);
+}
+
+bool FancyZonesWindowUtils::IsMultiWindowApp(HWND window) noexcept
+{
+    if (FancyZonesSettings::settings().multiWindowAppsArray.empty())
+    {
+        return false; // The usual case: no process lookup per window
+    }
+
+    std::wstring processPath = get_process_path(window);
+    CharUpperBuffW(processPath.data(), static_cast<DWORD>(processPath.length()));
+    return IsMultiWindowApp(processPath);
+}
+
 bool FancyZonesWindowUtils::IsExcludedByDefault(const HWND& hwnd, const std::wstring& processPath) noexcept
 {
     static std::vector<std::wstring> defaultExcludedFolders = { NonLocalizable::SystemAppsFolder };

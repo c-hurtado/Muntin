@@ -662,6 +662,7 @@ StageAdopt::AdoptInfo StageMode::Describe(HWND window)
     CharUpperBuffW(processPath.data(), static_cast<DWORD>(processPath.length()));
     info.excludedByUser = !processPath.empty() && FancyZonesWindowUtils::IsExcludedByUser(window, processPath);
     info.excludedBuiltIn = StageAdopt::IsBuiltInExcluded(processPath);
+    info.multiWindowApp = FancyZonesWindowUtils::IsMultiWindowApp(processPath);
     info.cutLoose = m_loose.contains(window);
     info.stuckMaximized = m_stuck.contains(window);
     if (info.stuckMaximized && !StageState::StillStuck(true, IsZoomed(window) != FALSE))
