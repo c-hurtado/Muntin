@@ -148,7 +148,6 @@ namespace DockCaptionButtons
         bool light{};
         bool active{};
         bool drawn{};
-        RECT placed{}; // Screen rect of the last SetWindowPos
         ULONGLONG sampledAt{}; // Tick count of the last look at the title bar color
         bool ownChecked{}; // The minimize button that the app draws itself was looked for, in a window of the size below
         SIZE ownCheckedFor{};
@@ -353,14 +352,15 @@ namespace DockCaptionButtons
             {
                 flags |= SWP_NOZORDER;
 
-                // Already shown there, right above the window: nothing to do on this tick (it comes 10 times a second)
-                if (EqualRect(&overlay.placed, &rect) && IsWindowVisible(overlay.window))
+                // Already shown there, right above the window: nothing to do on this tick (it comes 10 times a second).
+                // The real rect, not the last one asked for: something else (a display change) may have moved the overlay.
+                RECT current{};
+                if (IsWindowVisible(overlay.window) && GetWindowRect(overlay.window, &current) && EqualRect(&current, &rect))
                 {
                     continue;
                 }
             }
 
-            overlay.placed = rect;
             SetWindowPos(overlay.window, above ? above : (topmost ? HWND_TOPMOST : HWND_TOP), rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, flags);
         }
     }
