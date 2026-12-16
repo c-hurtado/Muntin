@@ -94,6 +94,8 @@ public:
     static void Refresh(Dock::Tree& tree);
 
     Dock::Tree& Tree(const FancyZonesDataTypes::WorkAreaId& id);
+    // key: WorkAreaId::toString(). For callers that ask often (the drag paths): the string costs more than the lookup.
+    Dock::Tree& Tree(const std::wstring& key);
     // Removes the window from the layouts of all work areas, the ones of other virtual desktops included
     bool RemoveWindow(HWND window);
     // Drops the layouts of virtual desktops that don't exist anymore

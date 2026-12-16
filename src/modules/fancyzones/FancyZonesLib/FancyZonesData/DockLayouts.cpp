@@ -198,7 +198,12 @@ void DockLayouts::Refresh(Dock::Tree& tree)
 
 Dock::Tree& DockLayouts::Tree(const FancyZonesDataTypes::WorkAreaId& id)
 {
-    return m_trees[id.toString()];
+    return Tree(id.toString());
+}
+
+Dock::Tree& DockLayouts::Tree(const std::wstring& key)
+{
+    return m_trees[key];
 }
 
 bool DockLayouts::RemoveWindow(HWND window)

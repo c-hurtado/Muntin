@@ -110,8 +110,9 @@ namespace
 }
 
 WorkArea::WorkArea(HINSTANCE hinstance, const FancyZonesDataTypes::WorkAreaId& uniqueId, const FancyZonesUtils::Rect& workAreaRect) :
+    m_workAreaRect(workAreaRect),
     m_uniqueId(uniqueId),
-    m_workAreaRect(workAreaRect)
+    m_dockKey(uniqueId.toString())
 {
     WNDCLASSEXW wcex{};
     wcex.cbSize = sizeof(WNDCLASSEX);
@@ -326,7 +327,7 @@ RECT WorkArea::DockArea() const noexcept
 
 Dock::Tree& WorkArea::DockTree() const
 {
-    return DockLayouts::instance().Tree(m_uniqueId);
+    return DockLayouts::instance().Tree(m_dockKey);
 }
 
 void WorkArea::ShowDockPreview(POINT pt, HWND draggedWindow, bool edgesOnly)

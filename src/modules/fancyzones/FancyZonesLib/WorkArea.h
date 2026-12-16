@@ -109,6 +109,7 @@ private:
     
     const FancyZonesUtils::Rect m_workAreaRect{};
     const FancyZonesDataTypes::WorkAreaId m_uniqueId;
+    const std::wstring m_dockKey; // m_uniqueId.toString(), the key of its dock layout: DockTree() is asked on every drag step and window event
     HWND m_window{}; // Hidden tool window used to represent current monitor desktop work area.
     std::unique_ptr<Layout> m_layout;
     LayoutAssignedWindows m_layoutWindows{};
