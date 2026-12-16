@@ -52,6 +52,8 @@ namespace Dock
         Tree Clone() const;
         std::vector<Node*> Leaves() const;
         Node* Find(HWND window) const;
+        // An empty slot kept for an app, which a window of that app may still claim
+        bool HasSlotKeptForApp() const noexcept;
         // Whether a docked window shows: minimized and hidden windows and empty slots don't count
         bool ShowsWindow() const noexcept;
         // Replaces the whole tree with the two windows in halves, first on the left or top.

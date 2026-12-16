@@ -663,8 +663,15 @@ bool WorkArea::DockSetHidden(HWND window, bool hidden)
 
 bool WorkArea::DockClaim(HWND window)
 {
+    // Asked on every window event: most trees keep no slot, and need no list of their leaves
+    auto& tree = DockTree();
+    if (!tree.HasSlotKeptForApp())
+    {
+        return false;
+    }
+
     std::wstring app;
-    for (auto leaf : DockTree().Leaves())
+    for (auto leaf : tree.Leaves())
     {
         if (leaf->window || leaf->app.empty())
         {

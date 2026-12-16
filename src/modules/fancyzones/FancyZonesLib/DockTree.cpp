@@ -148,6 +148,24 @@ namespace
         CollectLeaves(node->second.get(), leaves);
     }
 
+    // First leaf, left to right, that the predicate accepts. No allocation: it runs on every window event.
+    template<typename P>
+    Node* FindLeaf(Node* node, P&& accepts) noexcept
+    {
+        if (!node)
+        {
+            return nullptr;
+        }
+
+        if (node->IsLeaf())
+        {
+            return accepts(*node) ? node : nullptr;
+        }
+
+        auto found = FindLeaf(node->first.get(), accepts);
+        return found ? found : FindLeaf(node->second.get(), accepts);
+    }
+
     std::unique_ptr<Node> CloneNode(const Node* node)
     {
         if (!node)
@@ -277,15 +295,12 @@ Node* Tree::Find(HWND window) const
         return nullptr;
     }
 
-    for (auto leaf : Leaves())
-    {
-        if (leaf->window == window)
-        {
-            return leaf;
-        }
-    }
+    return FindLeaf(root.get(), [window](const Node& leaf) { return leaf.window == window; });
+}
 
-    return nullptr;
+bool Tree::HasSlotKeptForApp() const noexcept
+{
+    return FindLeaf(root.get(), [](const Node& leaf) { return !leaf.window && !leaf.app.empty(); }) != nullptr;
 }
 
 std::optional<Target> Tree::TargetFromPoint(const RECT& area, POINT pt, int gap, LONG edgeBand, float windowEdgeShare, bool edgesOnly)

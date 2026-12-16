@@ -708,6 +708,25 @@ namespace FancyZonesUnitTests
             Assert::IsTrue(target->node == tree.Find(m_a));
         }
 
+        TEST_METHOD (FindAndKeptSlotsSeeEveryLeaf)
+        {
+            auto tree = SideBySide();
+            DockAt(tree, m_c, { 750, 700 });
+            Assert::IsNotNull(tree.Find(m_a));
+            Assert::IsNotNull(tree.Find(m_c));
+            Assert::IsNull(tree.Find(nullptr));
+            Assert::IsNull(Dock::Tree{}.Find(m_a));
+            Assert::IsFalse(tree.HasSlotKeptForApp());
+            Assert::IsFalse(Dock::Tree{}.HasSlotKeptForApp());
+
+            auto leaf = tree.Find(m_c); // The last leaf
+            leaf->window = nullptr;
+            Assert::IsFalse(tree.HasSlotKeptForApp(), L"an open slot is kept for no app");
+            leaf->app = L"kept.exe";
+            Assert::IsTrue(tree.HasSlotKeptForApp());
+            Assert::IsNull(tree.Find(m_c));
+        }
+
         TEST_METHOD (DockingAtAnEdgeFillsTheEmptySlotThere)
         {
             // a and b share the left half, the right half is kept for an app that is closed

@@ -915,8 +915,7 @@ void FancyZones::WindowCreated(HWND window) noexcept
     {
         for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
         {
-            const auto leaves = workArea ? workArea->DockTree().Leaves() : std::vector<Dock::Node*>{};
-            if (std::any_of(leaves.begin(), leaves.end(), [](const Dock::Node* leaf) { return !leaf->window && !leaf->app.empty(); }))
+            if (workArea && workArea->DockTree().HasSlotKeptForApp())
             {
                 m_dockClaimPending = SetTimer(m_window, DockClaimTimerId, DockClaimRetryMillis, nullptr) != 0;
                 break;
