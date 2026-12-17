@@ -51,6 +51,7 @@
     <ClCompile Include="StageMode.Spec.cpp" />
     <ClCompile Include="AppRules.Spec.cpp" />
     <ClCompile Include="PageModes.Spec.cpp" />
+    <ClCompile Include="Scenes.Spec.cpp" />
     <ClCompile Include="StageKeys.Spec.cpp" />
     <ClCompile Include="StageMouse.Spec.cpp" />
     <ClCompile Include="StageStripPlan.Spec.cpp" />
