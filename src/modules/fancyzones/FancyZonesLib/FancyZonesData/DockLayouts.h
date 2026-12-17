@@ -98,6 +98,9 @@ public:
     Dock::Tree& Tree(const std::wstring& key);
     // Removes the window from the layouts of all work areas, the ones of other virtual desktops included
     bool RemoveWindow(HWND window);
+    // Moves the layouts saved under an old display number (DISPLAY2 -> DISPLAY7) to the key of the live monitor they belong to.
+    // Keys of monitors that are not connected stay as they are. Returns the number of keys that moved.
+    size_t RekeyMonitors(const std::vector<FancyZonesDataTypes::MonitorId>& live);
     // Drops the layouts of virtual desktops that don't exist anymore
     void SyncVirtualDesktops(const GUID& currentVirtualDesktop, const std::optional<std::vector<GUID>>& desktops);
 

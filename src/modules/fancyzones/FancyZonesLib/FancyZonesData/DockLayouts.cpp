@@ -206,6 +206,77 @@ Dock::Tree& DockLayouts::Tree(const std::wstring& key)
     return m_trees[key];
 }
 
+size_t DockLayouts::RekeyMonitors(const std::vector<FancyZonesDataTypes::MonitorId>& live)
+{
+    // A work area key is "<monitor key>_<virtual desktop id>", the id being 38 characters
+    constexpr size_t desktopSuffix = 39;
+    const auto newKey = [&](const std::wstring& key) -> std::optional<std::wstring> {
+        if (key.size() <= desktopSuffix)
+        {
+            return std::nullopt;
+        }
+
+        const std::wstring monitorKey = key.substr(0, key.size() - desktopSuffix);
+        for (const auto& monitor : live)
+        {
+            if (monitorKey == monitor.toString())
+            {
+                return std::nullopt; // Already current
+            }
+        }
+
+        for (const auto& monitor : live)
+        {
+            if (DockCommands::IsKeyOfMonitor(monitorKey, monitor))
+            {
+                return monitor.toString() + key.substr(key.size() - desktopSuffix);
+            }
+        }
+
+        return std::nullopt;
+    };
+
+    size_t moved = 0;
+    const auto rekey = [&](auto& map, auto keyOf, auto withKey) {
+        std::vector<std::pair<typename std::decay_t<decltype(map)>::key_type, std::wstring>> renames;
+        for (const auto& entry : map)
+        {
+            if (auto target = newKey(keyOf(entry.first)))
+            {
+                renames.emplace_back(entry.first, std::move(*target));
+            }
+        }
+
+        for (auto& [from, to] : renames)
+        {
+            const auto to_key = withKey(from, to);
+            const auto existing = map.find(to_key);
+            if (existing != map.end())
+            {
+                continue; // The live key has a layout already: the old one stays, orphaned, rather than overwritten
+            }
+
+            auto node = map.extract(from);
+            node.key() = to_key;
+            map.insert(std::move(node));
+            ++moved;
+        }
+    };
+
+    rekey(m_trees, [](const std::wstring& k) { return k; }, [](const std::wstring&, const std::wstring& to) { return to; });
+    rekey(m_pages, [](const std::wstring& k) { return k; }, [](const std::wstring&, const std::wstring& to) { return to; });
+    rekey(m_pageTrees, [](const std::pair<std::wstring, int>& k) { return k.first; },
+          [](const std::pair<std::wstring, int>& from, const std::wstring& to) { return std::make_pair(to, from.second); });
+
+    if (moved != 0)
+    {
+        Logger::info(L"Re-keyed {} dock layouts to the current monitor numbers", moved);
+        SaveData();
+    }
+
+    return moved;
+}
+
 bool DockLayouts::RemoveWindow(HWND window)
 {
     bool removed = false;

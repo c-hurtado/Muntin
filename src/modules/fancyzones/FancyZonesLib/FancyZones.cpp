@@ -1843,8 +1843,9 @@ void FancyZones::UpdateWorkAreas(bool updateWindowPositions) noexcept
     else
     {
         auto monitors = MonitorUtils::IdentifyMonitors();
+        DockLayouts::instance().RekeyMonitors(monitors);
         const auto& workAreas = m_workAreaConfiguration.GetAllWorkAreas();
-        
+
         if (ShouldWorkAreasBeRecreated(monitors, currentVirtualDesktop, workAreas))
         {
             // See comment above the matching Clear() in the span-zones branch.
