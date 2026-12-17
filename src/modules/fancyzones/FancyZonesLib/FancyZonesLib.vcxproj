@@ -76,6 +76,7 @@
     <ClInclude Include="Watchdog.h" />
     <ClInclude Include="DockCaptionButtons.h" />
     <ClInclude Include="AppRules.h" />
+    <ClInclude Include="PageModes.h" />
     <ClInclude Include="DecisionJournal.h" />
     <ClInclude Include="DockTree.h" />
     <ClInclude Include="FancyZonesData\DockLayouts.h" />
