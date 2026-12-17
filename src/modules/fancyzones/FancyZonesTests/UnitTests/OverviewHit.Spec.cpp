@@ -1,0 +1,75 @@
+#include "pch.h"
+
+#include <FancyZonesLib/OverviewHit.h>
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+
+namespace FancyZonesUnitTests
+{
+    TEST_CLASS (OverviewHitUnitTests)
+    {
+        // A 1000 x 800 screen at the origin, fully open, resting on page 0
+        OverviewHit::View Open() const { return { { 0, 0, 1000, 800 }, 0.0, DesktopScroll::OverviewZoom }; }
+
+    public:
+        TEST_METHOD (AtZoomOneAWindowIsWhereItIs)
+        {
+            OverviewHit::View view{ { 100, 50, 1100, 850 }, 0.0, 1.0 };
+            const OverviewHit::Thumb thumb{ reinterpret_cast<HWND>(1), 100, 300, 400, 200 };
+            const RECT place = OverviewHit::Place(view, thumb);
+            Assert::AreEqual<LONG>(300, place.left);
+            Assert::AreEqual<LONG>(50 + 100, place.top);
+            Assert::AreEqual<LONG>(700, place.right);
+            Assert::AreEqual<LONG>(350, place.bottom);
+        }
+
+        TEST_METHOD (TheTopmostWindowUnderThePointWins)
+        {
+            const auto view = Open();
+            const std::vector<OverviewHit::Thumb> thumbs{ { reinterpret_cast<HWND>(1), 0, 0, 1000, 800 }, { reinterpret_cast<HWND>(2), 0, 0, 400, 400 } };
+            const RECT second = OverviewHit::Place(view, thumbs[1]);
+            const POINT inside{ (second.left + second.right) / 2, (second.top + second.bottom) / 2 };
+            Assert::IsTrue(reinterpret_cast<HWND>(2) == OverviewHit::WindowAt(view, thumbs, inside));
+            Assert::IsTrue(nullptr == OverviewHit::WindowAt(view, thumbs, POINT{ 5000, 5000 }));
+        }
+
+        TEST_METHOD (APointInAPageBandBelongsToThatPage)
+        {
+            const auto view = Open();
+            for (int page = 0; page < 2; page++)
+            {
+                const RECT band = OverviewHit::PageBand(view, page);
+                const POINT middle{ 500, (band.top + band.bottom) / 2 };
+                Assert::AreEqual(page, OverviewHit::PageAt(view, middle, 2));
+            }
+        }
+
+        TEST_METHOD (TheGapBetweenPagesGoesToTheNearerOne)
+        {
+            const auto view = Open();
+            const RECT first = OverviewHit::PageBand(view, 0);
+            const RECT second = OverviewHit::PageBand(view, 1);
+            Assert::IsTrue(first.bottom < second.top); // The overview opens a gap
+            Assert::AreEqual(0, OverviewHit::PageAt(view, POINT{ 500, first.bottom + 1 }, 2));
+            Assert::AreEqual(1, OverviewHit::PageAt(view, POINT{ 500, second.top - 1 }, 2));
+        }
+
+        TEST_METHOD (OutsideTheMonitorOrFarFromEveryPageIsNoTarget)
+        {
+            const auto view = Open();
+            Assert::AreEqual(-1, OverviewHit::PageAt(view, POINT{ -1, 400 }, 2));
+            Assert::AreEqual(-1, OverviewHit::PageAt(view, POINT{ 500, 100000 }, 2));
+        }
+
+        TEST_METHOD (TwoMonitorsOfDifferentScalesEachOwnTheirPoints)
+        {
+            // Physical pixels: a 1920 wide monitor at 100% and a 2560 wide one at 150% side by side
+            const std::vector<OverviewHit::View> views{ { { 0, 0, 1920, 1080 }, 0.0, 0.5 }, { { 1920, 0, 4480, 1440 }, 0.0, 0.5 } };
+            Assert::AreEqual(0, OverviewHit::ViewAt(views, POINT{ 1919, 500 }));
+            Assert::AreEqual(1, OverviewHit::ViewAt(views, POINT{ 1920, 500 }));
+            Assert::AreEqual(-1, OverviewHit::ViewAt(views, POINT{ 4480, 500 }));
+            // The same page index maps to bands of each monitor's own height
+            Assert::IsTrue(OverviewHit::PageBand(views[1], 0).bottom > OverviewHit::PageBand(views[0], 0).bottom);
+        }
+    };
+}

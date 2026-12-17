@@ -48,6 +48,9 @@
     <ClCompile Include="AppRules.Spec.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="OverviewHit.Spec.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Scenes.Spec.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
