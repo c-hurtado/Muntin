@@ -513,8 +513,18 @@ namespace
     }
 
     // Muntin.exe rule float|multiwindow|remove <app.exe>: edits the app lists in settings.json, which a running Muntin reloads
-    int Rule(const std::wstring& action, const std::wstring& app)
+    int Rule(const std::wstring& action, std::wstring app)
     {
+        while (!app.empty() && app.front() == L' ')
+        {
+            app.erase(app.begin());
+        }
+
+        while (!app.empty() && app.back() == L' ')
+        {
+            app.pop_back();
+        }
+
         if ((action != L"float" && action != L"multiwindow" && action != L"remove") || !AppRules::IsValidApp(app))
         {
             Print(Usage);
@@ -527,7 +537,7 @@ namespace
             if (settings && json::has(settings.value(), L"properties", json::JsonValueType::Object))
             {
                 const auto properties = settings->GetNamedObject(L"properties");
-                if (json::has(properties, id, json::JsonValueType::Object))
+                if (json::has(properties, id, json::JsonValueType::Object) && json::has(properties.GetNamedObject(id), L"value", json::JsonValueType::String))
                 {
                     return std::wstring{ properties.GetNamedObject(id).GetNamedString(L"value", L"") };
                 }

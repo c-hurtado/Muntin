@@ -208,8 +208,7 @@ namespace
     constexpr UINT MonitorRotationCommitDelayMillis = 760;
 
     constexpr UINT_PTR CaptionButtonsTimerId = 0x43425455;
-    constexpr UINT CaptionButtonsRefreshMillis = 1000; // Safety net only: window moves refresh the buttons through WM_PRIV_LOCATIONCHANGE
-    constexpr UINT CaptionButtonsMoveMillis = 33;
+    constexpr UINT CaptionButtonsRefreshMillis = 100; // Nothing reports a window that moved by itself outside a drag, so the buttons are polled
 
     constexpr UINT_PTR DockClaimTimerId = 0x444B434C;
     constexpr UINT DockClaimRetryMillis = 500;
@@ -563,7 +562,6 @@ private:
     bool CanDockMove(HWND window) const noexcept;
     void UpdateCaptionButtons() noexcept;
     void SyncCaptionButtonsTimer() noexcept;
-    bool m_captionButtonsSoon = false; // The fast one-shot refresh after a window moved is pending
     void DockFocusByKey(DWORD vkCode) noexcept;
     bool DockCommand(const std::wstring& verb, const std::wstring& name) noexcept;
     void DockLoad(std::wstring name) noexcept;
@@ -1445,12 +1443,6 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         }
         else if (message == WM_PRIV_LOCATIONCHANGE)
         {
-            // A window moved: refresh the caption buttons within a frame or two instead of polling for it
-            if (wparam && !m_captionButtonsSoon && FancyZonesSettings::settings().dockCaptionButtons)
-            {
-                m_captionButtonsSoon = SetTimer(m_window, CaptionButtonsTimerId, CaptionButtonsMoveMillis, nullptr) != 0;
-            }
-
             if (m_resizedWindow && reinterpret_cast<HWND>(wparam) == m_resizedWindow)
             {
                 DockResizeFollow();
@@ -1617,12 +1609,6 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             {
                 m_stageMode->ScheduleRehome(); // Posted on a foreground change: a window may have been moved to the other monitor
                 m_stageMode->NoteForeground(reinterpret_cast<HWND>(wparam)); // The last managed foreground, for the keys
-            }
-
-            if (message == WM_TIMER && m_captionButtonsSoon)
-            {
-                m_captionButtonsSoon = false;
-                SyncCaptionButtonsTimer(); // Back to the slow safety net
             }
 
             UpdateCaptionButtons();
@@ -2593,7 +2579,6 @@ bool FancyZones::DockAuto(HWND window) noexcept
 
 void FancyZones::SyncCaptionButtonsTimer() noexcept
 {
-    m_captionButtonsSoon = false;
     if (FancyZonesSettings::settings().dockCaptionButtons)
     {
         SetTimer(m_window, CaptionButtonsTimerId, CaptionButtonsRefreshMillis, nullptr);
@@ -2891,11 +2876,18 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
     if (verb == L"inspect")
     {
         // The decision journal for `Muntin why`, written next to the settings
-        const std::wstring path = PTSettingsHelper::get_module_save_folder_location(NonLocalizable::ModuleKey) + L"\\journal.json";
-        const auto text = winrt::to_string(DecisionJournal::instance().ToJson());
-        std::ofstream file(path, std::ios::binary | std::ios::trunc);
-        file.write(text.data(), static_cast<std::streamsize>(text.size()));
-        return file.good();
+        try
+        {
+            const std::wstring path = PTSettingsHelper::get_module_save_folder_location(NonLocalizable::ModuleKey) + L"\\journal.json";
+            const auto text = winrt::to_string(DecisionJournal::instance().ToJson());
+            std::ofstream file(path, std::ios::binary | std::ios::trunc);
+            file.write(text.data(), static_cast<std::streamsize>(text.size()));
+            return file.good();
+        }
+        catch (...)
+        {
+            return false; // Never take the running instance down for a diagnostic
+        }
     }
 
     auto& layouts = DockLayouts::instance();

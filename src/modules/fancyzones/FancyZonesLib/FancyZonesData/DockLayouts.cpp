@@ -2,6 +2,7 @@
 #include "DockLayouts.h"
 
 #include <algorithm>
+#include <set>
 
 #include <common/logger/logger.h>
 #include <common/utils/json.h>
@@ -236,12 +237,52 @@ size_t DockLayouts::RekeyMonitors(const std::vector<FancyZonesDataTypes::Monitor
         return std::nullopt;
     };
 
+    // One decision per work area key, for all three maps together: a key whose live target already holds a layout stays as it is
+    // (orphaned), so a page and its trees never end up split between the old and the new key. A target with no windows is free.
+    std::set<std::wstring> blocked;
+    const auto decide = [&](const std::wstring& key) {
+        if (const auto target = newKey(key); target && !blocked.contains(key))
+        {
+            if (const auto it = m_trees.find(*target); it != m_trees.end())
+            {
+                if (!it->second.Leaves().empty())
+                {
+                    blocked.insert(key);
+                }
+                else
+                {
+                    m_trees.erase(it); // A stray empty tree (a lookup made it) must not hold the real layout back
+                }
+            }
+        }
+    };
+    for (const auto& [key, _] : m_trees)
+    {
+        decide(key);
+    }
+
+    for (const auto& [key, _] : m_pages)
+    {
+        decide(key);
+    }
+
+    for (const auto& [key, _] : m_pageTrees)
+    {
+        decide(key.first);
+    }
+
     size_t moved = 0;
     const auto rekey = [&](auto& map, auto keyOf, auto withKey) {
         std::vector<std::pair<typename std::decay_t<decltype(map)>::key_type, std::wstring>> renames;
         for (const auto& entry : map)
         {
-            if (auto target = newKey(keyOf(entry.first)))
+            const auto key = keyOf(entry.first);
+            if (blocked.contains(key))
+            {
+                continue;
+            }
+
+            if (auto target = newKey(key))
             {
                 renames.emplace_back(entry.first, std::move(*target));
             }
@@ -250,10 +291,9 @@ size_t DockLayouts::RekeyMonitors(const std::vector<FancyZonesDataTypes::Monitor
         for (auto& [from, to] : renames)
         {
             const auto to_key = withKey(from, to);
-            const auto existing = map.find(to_key);
-            if (existing != map.end())
+            if (map.contains(to_key))
             {
-                continue; // The live key has a layout already: the old one stays, orphaned, rather than overwritten
+                continue; // The same page of the same key twice: keep the live one
             }
 
             auto node = map.extract(from);
