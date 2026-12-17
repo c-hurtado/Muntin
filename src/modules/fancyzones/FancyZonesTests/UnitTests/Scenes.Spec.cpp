@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include <FancyZonesLib/SceneStore.h>
 #include <FancyZonesLib/Scenes.h>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -48,6 +49,23 @@ namespace FancyZonesUnitTests
             Assert::AreEqual<size_t>(1, back.size());
             Assert::AreEqual<size_t>(1, back.at(L"A").monitors.at(L"M").pages.size());
             Assert::AreEqual(1, back.at(L"A").monitors.at(L"M").pages[0].mode);
+        }
+
+        TEST_METHOD (OnlyPagesThatDifferFromTheGlobalModeNeedPerPageModes)
+        {
+            const PageModes::Mode dock{ 0, L"" };
+            Scenes::Scene scene;
+            scene.monitors[L"MON_1"].pages = { Scenes::Page{ 0, L"" }, Scenes::Page{ 1, L"pair" } };
+            bool perPage = false;
+            auto table = SceneStore::ModesOf(scene, dock, perPage);
+            Assert::IsTrue(perPage);
+            Assert::AreEqual<size_t>(1, table.Size()); // Page 0 is the global mode: no entry
+            Assert::IsTrue(PageModes::Mode{ 1, L"pair" } == table.Resolve(L"MON_1", 1, dock));
+
+            scene.monitors[L"MON_1"].pages = { Scenes::Page{ 0, L"" }, Scenes::Page{ 0, L"" } };
+            table = SceneStore::ModesOf(scene, dock, perPage);
+            Assert::IsFalse(perPage);
+            Assert::AreEqual<size_t>(0, table.Size());
         }
     };
 }

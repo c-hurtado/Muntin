@@ -142,7 +142,12 @@ namespace
             return std::nullopt;
         }
 
-        const std::wstring verb = args.get()[1];
+        std::wstring verb = args.get()[1];
+        if (verb == L"scene")
+        {
+            verb = L"load"; // A scene is a named layout with its page modes: the same command
+        }
+
         if (verb == L"why" || verb == L"rule")
         {
             return std::pair{ verb, std::wstring{} }; // Their arguments are read by WhyOrRule

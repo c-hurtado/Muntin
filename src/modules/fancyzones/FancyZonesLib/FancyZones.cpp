@@ -21,6 +21,7 @@
 #include <FancyZonesLib/FancyZonesData/DefaultLayouts.h>
 #include <FancyZonesLib/FancyZonesData/DockLayouts.h>
 #include <FancyZonesLib/DecisionJournal.h>
+#include <FancyZonesLib/SceneStore.h>
 #include <common/utils/elevation.h>
 
 #include <appmodel.h>
@@ -2992,6 +2993,12 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
 
     if (verb == L"delete")
     {
+        auto scenes = SceneStore::Load();
+        if (scenes.erase(name) != 0)
+        {
+            SceneStore::Save(scenes);
+        }
+
         return layouts.DeleteNamed(name);
     }
 
@@ -3005,6 +3012,17 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
             }
 
             return false;
+        }
+
+        // The page modes of the scene, if it has them: written to settings, which Muntin reloads
+        const auto scenes = SceneStore::Load();
+        if (const auto scene = scenes.find(name); scene != scenes.end())
+        {
+            const auto& settings = FancyZonesSettings::settings();
+            const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
+            bool perPage = false;
+            const auto table = SceneStore::ModesOf(scene->second, global, perPage);
+            FancyZonesSettings::SaveValues({ { NonLocalizable::PerPageModesID, json::value(perPage) }, { NonLocalizable::PageModesID, json::value(PageModes::ToJson(table)) } });
         }
 
         // Loaded from the message loop: when FancyZones was started by the command, its work areas don't exist yet.
@@ -3052,6 +3070,40 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
     }
 
     layouts.SaveNamed(name, std::move(trees));
+
+    // The mode of every page, so that the scene brings back how each page is arranged and not only what is docked
+    {
+        const auto& settings = FancyZonesSettings::settings();
+        const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
+        Scenes::Scene scene;
+        for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        {
+            if (!workArea)
+            {
+                continue;
+            }
+
+            const auto key = workArea->UniqueId().monitorId.toString();
+            auto& monitor = scene.monitors[key];
+            monitor.pages.clear();
+            for (int page = 0; page < settings.desktopScrollPages; page++)
+            {
+                const auto mode = settings.perPageModes ? settings.pageModes.Resolve(key, page, global) : global;
+                Scenes::Page entry;
+                entry.mode = mode.arrange;
+                entry.layout = mode.layout;
+                monitor.pages.push_back(std::move(entry));
+            }
+        }
+
+        auto scenes = SceneStore::Load();
+        scenes[name] = std::move(scene);
+        if (!SceneStore::Save(scenes))
+        {
+            Logger::error(L"Saving scenes failed");
+        }
+    }
+
     return true;
 }
 

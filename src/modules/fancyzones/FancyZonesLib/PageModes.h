@@ -4,6 +4,8 @@
 #include <optional>
 #include <string>
 
+#include <common/SettingsAPI/settings_objects.h>
+
 // Per-page arrange modes (v-next #1, "Scenes"): which arrangement a monitor's scroll page uses. The global arrange mode
 // (fancyzones_arrangeMode + fancyzones_stageLayout) stays the default of every page that has no entry, so a settings file
 // from before this existed behaves exactly as it did. Pure data and lookup; nothing reads it yet (the arbiter comes next).
@@ -22,6 +24,9 @@ namespace PageModes
     {
         return monitorKey + L"#" + std::to_wstring(page);
     }
+
+    class Table;
+    inline json::JsonObject ToJson(const Table& table);
 
     class Table
     {
@@ -65,4 +70,23 @@ namespace PageModes
     private:
         std::map<std::wstring, Mode> m_modes;
     };
+
+    // The value of muntin_pageModes
+    inline json::JsonObject ToJson(const Table& table)
+    {
+        json::JsonObject result;
+        for (const auto& [key, mode] : table.Entries())
+        {
+            json::JsonObject entry;
+            entry.SetNamedValue(L"mode", json::value(static_cast<double>(mode.arrange)));
+            if (!mode.layout.empty())
+            {
+                entry.SetNamedValue(L"layout", json::value(mode.layout));
+            }
+
+            result.SetNamedValue(key, entry);
+        }
+
+        return result;
+    }
 }
