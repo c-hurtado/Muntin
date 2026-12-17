@@ -58,6 +58,7 @@ internal sealed class SettingsView
                 "Dock" => BuildDock(),
                 "Animations" => BuildAnimations(),
                 "Spacing" => BuildSpacing(),
+                "Inspector" => BuildInspector(),
                 _ => BuildStartup(),
             };
             _sections[tag] = section;
@@ -537,6 +538,108 @@ internal sealed class SettingsView
 
         items.Add(Advanced("Exact values, beyond the slider's reach", [.. S.Spacings.Select(s => Number(s.Setting, "The exact value; settings.json allows more than the slider reaches."))]));
         return Page("Gap and margins", [.. items]);
+    }
+
+    // ---- Inspector: why Muntin tiles a window or leaves it alone, with one-click app rules
+
+    private FrameworkElement BuildInspector()
+    {
+        var status = SecondaryText();
+        var filter = new TextBox { PlaceholderText = "Filter by app, class or title", MinWidth = 260 };
+        var refresh = new Button { Content = "Refresh" };
+        var list = new ListView { SelectionMode = ListViewSelectionMode.Single, MaxHeight = 360 };
+        AutomationProperties.SetName(list, "Windows Muntin has seen");
+        var detail = SecondaryText();
+        var floatButton = new Button { Content = "Always float" };
+        var multiButton = new Button { Content = "Multi-window app" };
+        var removeButton = new Button { Content = "Remove rule" };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { floatButton, multiButton, removeButton } };
+        var rules = SecondaryText();
+        var entries = new List<JournalEntry>();
+        var shown = new List<JournalEntry>();
+
+        string RuleText(string process) => AppRules.RuleOf(_properties, process) switch
+        {
+            AppRules.Rule.Float => "always float",
+            AppRules.Rule.MultiWindow => "multi-window app",
+            _ => "no rule",
+        };
+
+        void Fill()
+        {
+            var text = filter.Text.Trim();
+            shown = [.. entries.Where(e => text.Length == 0
+                || e.Process.Contains(text, StringComparison.OrdinalIgnoreCase)
+                || e.Class.Contains(text, StringComparison.OrdinalIgnoreCase)
+                || e.Title.Contains(text, StringComparison.OrdinalIgnoreCase))];
+            list.Items.Clear();
+            foreach (var e in shown)
+            {
+                list.Items.Add($"{e.Verdict}   {e.Process}   {(e.Title.Length > 60 ? e.Title[..60] + "…" : e.Title)}");
+            }
+
+            rules.Text = $"Always float: {string.Join(", ", AppRules.Lines(AppRules.ReadList(_properties, AppRules.ExcludedKey)))}\n"
+                + $"Multi-window apps: {string.Join(", ", AppRules.Lines(AppRules.ReadList(_properties, AppRules.MultiWindowKey)))}";
+        }
+
+        void Select()
+        {
+            var i = list.SelectedIndex;
+            var on = i >= 0 && i < shown.Count && AppRules.IsValidApp(shown[i].Process);
+            floatButton.IsEnabled = multiButton.IsEnabled = removeButton.IsEnabled = on && _editable;
+            if (i < 0 || i >= shown.Count)
+            {
+                detail.Text = "Select a window to see why.";
+                return;
+            }
+
+            var e = shown[i];
+            detail.Text = $"{e.Verdict}: {e.Reason}\n{e.Process} · class {e.Class} · {e.Width}×{e.Height} · {RuleText(e.Process)}";
+        }
+
+        void Load()
+        {
+            var ok = InspectorClient.Request();
+            entries = [.. Journal.Load(Journal.DefaultPath).Reverse()];
+            status.Text = !InspectorClient.IsRunning ? "Muntin isn't running; showing the last journal."
+                : !ok ? "This Muntin build doesn't answer yet; showing the last journal." : $"{entries.Count} windows seen since Muntin started.";
+            Fill();
+            Select();
+        }
+
+        void Rule(AppRules.Rule rule)
+        {
+            var i = list.SelectedIndex;
+            if (i < 0 || i >= shown.Count)
+            {
+                return;
+            }
+
+            var app = shown[i].Process;
+            var reload = _store.Load();
+            if (reload.Status != LoadStatus.Ok || !AppRules.Apply(_store, reload.Properties, app, rule))
+            {
+                SaveFailed?.Invoke($"The rule for {app} wasn't saved: settings.json can't be read or written.");
+                return;
+            }
+
+            _properties = _store.Load().Properties;
+            Fill();
+            list.SelectedIndex = Math.Min(i, shown.Count - 1);
+            Select();
+        }
+
+        refresh.Click += (_, _) => Load();
+        filter.TextChanged += (_, _) => { Fill(); Select(); };
+        list.SelectionChanged += (_, _) => Select();
+        floatButton.Click += (_, _) => Rule(AppRules.Rule.Float);
+        multiButton.Click += (_, _) => Rule(AppRules.Rule.MultiWindow);
+        removeButton.Click += (_, _) => Rule(AppRules.Rule.None);
+        _refreshers.Add(() => { Fill(); Select(); });
+
+        var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { filter, refresh } };
+        Load();
+        return Page("Inspector", status, toolbar, list, Group("Why"), detail, buttons, Group("Rules"), rules);
     }
 
     private FrameworkElement BuildStartup()

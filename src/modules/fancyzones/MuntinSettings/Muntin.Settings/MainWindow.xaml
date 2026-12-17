@@ -63,6 +63,11 @@
                         <FontIcon Glyph="&#xE9A6;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="Inspector" Tag="Inspector">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE721;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="Startup" Tag="Startup">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7E8;" />
