@@ -235,6 +235,7 @@ namespace
     constexpr WPARAM DockKeyFlip = 2;
     constexpr WPARAM DockKeyGrowWidth = 3;
     constexpr WPARAM DockKeyGrowHeight = 4;
+    constexpr WPARAM DockKeyPage = 5; // Shift+Win+Up/Down on a Stage page: take the window to the page above or below
 
     struct WindowRotationSnapshot
     {
@@ -1087,6 +1088,15 @@ FancyZones::OnKeyDown(PKBDLLHOOKSTRUCT info) noexcept
         }
     }
 
+    // Per-page modes: a Stage page has no dock keys, but the page keys still take its window to the page above or below
+    // (otherwise a window carried to a Stage page could not come back)
+    if (!dockKeys && Arrange::MonitorIsStage && win && shift && !ctrl && !alt && FancyZonesSettings::settings().overrideSnapHotkeys &&
+        (info->vkCode == VK_UP || info->vkCode == VK_DOWN) && FancyZonesWindowProcessing::IsProcessableManually(GetForegroundWindow()))
+    {
+        PostMessageW(m_window, WM_PRIV_SNAP_HOTKEY, DockKeyPage, info->vkCode);
+        return true;
+    }
+
     // Win+arrows move the focus from a docked window to the docked window on that side
     if (dockKeys && win && !shift && !ctrl && !alt && FancyZonesSettings::settings().overrideSnapHotkeys)
     {
@@ -1368,6 +1378,10 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             {
                 DockMoveByKey(static_cast<DWORD>(lparam));
             }
+            else if (wparam == DockKeyPage)
+            {
+                DockMoveToPage(GetForegroundWindow(), lparam == VK_UP ? Dock::Edge::Top : Dock::Edge::Bottom);
+            }
             else
             {
                 DockKey(wparam, static_cast<LONG>(lparam));
@@ -1522,7 +1536,17 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                 {
                     DockLayouts::instance().SwitchPage(workArea->UniqueId(), static_cast<int>(lparam));
                     RefreshPageModes();
-                    if (const auto landed = m_desktopScroll->TakeLandedWindow(); landed && landed == m_dockCarried)
+                    if (Arrange::MonitorIsStage && Arrange::IsStageOn(monitor))
+                    {
+                        // A Stage page: nothing is docked here. The window that was carried takes its place in the stage.
+                        const auto landed = m_desktopScroll->TakeLandedWindow();
+                        m_dockCarried = nullptr;
+                        if (landed && m_stageMode && m_stageMode->Active())
+                        {
+                            m_stageMode->WindowAppeared(landed);
+                        }
+                    }
+                    else if (const auto landed = m_desktopScroll->TakeLandedWindow(); landed && landed == m_dockCarried)
                     {
                         DockLayouts::instance().RemoveWindow(landed); // The page it left closes the gap when it is back
                         workArea->DockOnSide(landed, m_dockCarriedSide);
