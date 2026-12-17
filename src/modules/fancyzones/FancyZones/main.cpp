@@ -16,6 +16,7 @@
 #include <FancyZonesLib/FancyZonesWinHookEventIDs.h>
 #include <FancyZonesLib/ModuleConstants.h>
 #include <FancyZonesLib/FancyZonesData/DockLayouts.h>
+#include <FancyZonesLib/AppRules.h>
 #include <FancyZonesLib/Settings.h>
 #include <FancyZonesLib/Tray.h>
 #include <FancyZonesLib/StageMode.h>
@@ -47,6 +48,7 @@ namespace
     }
 
     constexpr wchar_t Usage[] = L"Usage: Muntin.exe list | save <name> | load <name> | delete <name> | restart\n"
+                                L"       Muntin.exe why [text] | rule float|multiwindow|remove <app.exe>\n"
                                 L"A name has at most 100 characters and none of \\ / : * ? \" < > | %\n";
 
     // A GUI app has no console of its own: write to the redirected output, or to the console of the shell that started it
@@ -141,6 +143,11 @@ namespace
         }
 
         const std::wstring verb = args.get()[1];
+        if (verb == L"why" || verb == L"rule")
+        {
+            return std::pair{ verb, std::wstring{} }; // Their arguments are read by WhyOrRule
+        }
+
         if (verb == L"list" || verb == L"restart")
         {
             // These take no name: anything more gets the usage
@@ -460,6 +467,99 @@ namespace
     }
 }
 
+namespace
+{
+    // Muntin.exe why [text]: what Muntin decided about the windows it has seen, newest last. A decision is shown when text is in the
+    // process, class or title.
+    int Why(HWND running, const std::wstring& filter)
+    {
+        if (!running || !SendDockCommand(running, L"inspect", L"all"))
+        {
+            Print(L"Muntin isn't running\n");
+            return 1;
+        }
+
+        const auto journal = json::from_file(PTSettingsHelper::get_module_save_folder_location(NonLocalizable::ModuleKey) + L"\\journal.json");
+        if (!journal || !journal->HasKey(L"entries"))
+        {
+            Print(L"No journal\n");
+            return 1;
+        }
+
+        const auto upper = [](std::wstring text) {
+            CharUpperBuffW(text.data(), static_cast<DWORD>(text.size()));
+            return text;
+        };
+        const auto wanted = upper(filter);
+        std::wstring text;
+        for (const auto& item : journal->GetNamedArray(L"entries"))
+        {
+            const auto entry = item.GetObject();
+            const std::wstring process{ entry.GetNamedString(L"process") };
+            const std::wstring windowClass{ entry.GetNamedString(L"class") };
+            const std::wstring title{ entry.GetNamedString(L"title") };
+            if (!wanted.empty() && upper(process + L"|" + windowClass + L"|" + title).find(wanted) == std::wstring::npos)
+            {
+                continue;
+            }
+
+            text += std::wstring{ entry.GetNamedString(L"verdict") } + L"\t" + process + L"\t" + windowClass + L"\t\"" + title + L"\"\t" +
+                    std::to_wstring(static_cast<int>(entry.GetNamedNumber(L"width"))) + L"x" + std::to_wstring(static_cast<int>(entry.GetNamedNumber(L"height"))) +
+                    L"\t" + std::wstring{ entry.GetNamedString(L"reason") } + L"\n";
+        }
+
+        Print(text.empty() ? L"No matching decisions\n" : text);
+        return 0;
+    }
+
+    // Muntin.exe rule float|multiwindow|remove <app.exe>: edits the app lists in settings.json, which a running Muntin reloads
+    int Rule(const std::wstring& action, const std::wstring& app)
+    {
+        if ((action != L"float" && action != L"multiwindow" && action != L"remove") || !AppRules::IsValidApp(app))
+        {
+            Print(Usage);
+            return 1;
+        }
+
+        const auto file = FancyZonesSettings::GetSettingsFileName();
+        const auto settings = json::from_file(file);
+        const auto read = [&](const wchar_t* id) -> std::wstring {
+            if (settings && json::has(settings.value(), L"properties", json::JsonValueType::Object))
+            {
+                const auto properties = settings->GetNamedObject(L"properties");
+                if (json::has(properties, id, json::JsonValueType::Object))
+                {
+                    return std::wstring{ properties.GetNamedObject(id).GetNamedString(L"value", L"") };
+                }
+            }
+
+            return {};
+        };
+
+        std::wstring floating = read(NonLocalizable::ExcludedAppsID);
+        std::wstring multi = read(NonLocalizable::MultiWindowAppsID);
+        if (action == L"remove")
+        {
+            floating = AppRules::Remove(floating, app);
+            multi = AppRules::Remove(multi, app);
+        }
+        else if (action == L"float")
+        {
+            floating = AppRules::Add(floating, app);
+            multi = AppRules::Remove(multi, app);
+        }
+        else
+        {
+            multi = AppRules::Add(multi, app);
+            floating = AppRules::Remove(floating, app);
+        }
+
+        const bool saved = FancyZonesSettings::SaveValues({ { NonLocalizable::ExcludedAppsID, json::value(floating) }, { NonLocalizable::MultiWindowAppsID, json::value(multi) } }, file);
+        Print(saved ? L"Done: " + action + L" " + app + L"\n" : L"settings.json couldn't be saved\n");
+        return saved ? 0 : 1;
+    }
+}
+
 int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR lpCmdLine, _In_ int nCmdShow)
 {
     // The watchdog uses no logger: it must not touch the log file of Muntin
@@ -482,6 +582,15 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         {
             Print(LayoutNames());
             return 0;
+        }
+
+        if (verb == L"why" || verb == L"rule")
+        {
+            int count = 0;
+            wil::unique_hlocal_ptr<LPWSTR> args(CommandLineToArgvW(GetCommandLineW(), &count));
+            const std::wstring first = args && count > 2 ? args.get()[2] : L"";
+            const std::wstring second = args && count > 3 ? args.get()[3] : L"";
+            return verb == L"rule" ? Rule(first, second) : Why(FindWindowW(DockCommands::WindowClassName, nullptr), first);
         }
 
         if (verb != L"restart" && name.empty())

@@ -20,6 +20,7 @@
 #include <FancyZonesLib/FancyZonesData/CustomLayouts.h>
 #include <FancyZonesLib/FancyZonesData/DefaultLayouts.h>
 #include <FancyZonesLib/FancyZonesData/DockLayouts.h>
+#include <FancyZonesLib/DecisionJournal.h>
 #include <common/utils/elevation.h>
 
 #include <appmodel.h>
@@ -2887,6 +2888,16 @@ namespace
 
 bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name) noexcept
 {
+    if (verb == L"inspect")
+    {
+        // The decision journal for `Muntin why`, written next to the settings
+        const std::wstring path = PTSettingsHelper::get_module_save_folder_location(NonLocalizable::ModuleKey) + L"\\journal.json";
+        const auto text = winrt::to_string(DecisionJournal::instance().ToJson());
+        std::ofstream file(path, std::ios::binary | std::ios::trunc);
+        file.write(text.data(), static_cast<std::streamsize>(text.size()));
+        return file.good();
+    }
+
     auto& layouts = DockLayouts::instance();
     if (Arrange::IsStage() && verb != L"delete")
     {
