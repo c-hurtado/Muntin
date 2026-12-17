@@ -50,6 +50,9 @@ public:
     // animate: a user's switch out of stage mode (the windows glide back); false for a shutdown, a watchdog and the destructor
     void Leave(bool animate = false) noexcept;
     bool Active() const noexcept { return m_active; }
+    // Per-page modes: only the monitors this accepts are the stage's (null: all of them). A window on any other monitor is not adopted.
+    // Takes effect at the next RefreshMonitors (a display change, Enter).
+    void SetMonitorFilter(bool (*accepts)(HMONITOR)) noexcept { m_monitorFilter = accepts; }
 
     // Window events (FancyZones' window procedure, main thread)
     void WindowAppeared(HWND window, bool firstSeen = true) noexcept; // created, shown, uncloaked, restored from minimized (firstSeen false: a window the stage knew)
@@ -221,6 +224,7 @@ private:
     int m_nextId{ 1 };
     StageConfig::Values m_values; // the global values: layout choice, and the default cut and rows of a monitor without an entry
     std::map<std::wstring, StageMonitorValues> m_monitorMap; // per monitor entries, as the settings file has them (plus our own saves not yet reloaded)
+    bool (*m_monitorFilter)(HMONITOR) = nullptr;
     int m_keyRetries{}; // looks left for monitors the display lookup could not identify yet
     bool m_settingsPending{}; // settings.json changed during a drag: applied once it ended
     std::vector<MonitorInfo> m_monitors;

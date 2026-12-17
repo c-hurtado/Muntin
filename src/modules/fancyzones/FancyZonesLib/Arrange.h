@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+#include <atomic>
 #include <mutex>
 #include <set>
 #include <string>
@@ -43,6 +44,27 @@ namespace Arrange
     inline bool IsStage() noexcept
     {
         return FancyZonesSettings::settings().arrangeMode == 1;
+    }
+
+    // Per-page modes (PageModes.h): when FancyZones sets the resolver, each monitor has its own answer (its current page's mode).
+    // Null (the default, and always while the setting is off): the global mode applies to every monitor, as it always did.
+    inline bool (*MonitorIsStage)(HMONITOR) = nullptr;
+    inline std::atomic<bool> AnyMonitorStage{ false }; // kept by FancyZones next to the resolver: some monitor is in Stage now
+
+    inline bool IsStageOn(HMONITOR monitor) noexcept
+    {
+        return MonitorIsStage && monitor ? MonitorIsStage(monitor) : IsStage();
+    }
+
+    inline bool IsStageFor(HWND window) noexcept
+    {
+        return MonitorIsStage && window ? IsStageOn(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST)) : IsStage();
+    }
+
+    // Stage owns at least one monitor: the question for things that are not about one monitor (keys, shutdown, the stage object itself)
+    inline bool AnyStage() noexcept
+    {
+        return MonitorIsStage ? AnyMonitorStage.load() : IsStage();
     }
 
     // Image path whose file name is pwsh.exe or powershell.exe (case-insensitive, either slash)
@@ -104,7 +126,7 @@ namespace Arrange
 
         const HANDLE property = window ? GetPropW(window, HandsOffProperty) : nullptr;
         const bool marked = property && PropertyHandsOff(property, ProcessIsAlive);
-        return Combine(false, IsStage(), IsStage() && Stage::IsHeld(window), marked);
+        return Combine(false, AnyStage(), AnyStage() && Stage::IsHeld(window), marked);
     }
 
     // As HandsOff, but a window Stage itself holds still counts as one to move: the glide of a stage move is Muntin's own

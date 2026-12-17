@@ -375,6 +375,11 @@ void StageMode::RefreshMonitors()
         return; // Keep what is known: a transient state of the display change
     }
 
+    if (m_monitorFilter)
+    {
+        std::erase_if(monitors, [this](const MonitorData& m) { return !m_monitorFilter(m.handle); });
+    }
+
     // Stable monitor identity (no WMI, no retries): the device id and instance, else the rect origin
     std::map<HMONITOR, std::pair<std::wstring, std::wstring>> devices;
     for (const auto& display : MonitorUtils::Display::GetDisplays().second)

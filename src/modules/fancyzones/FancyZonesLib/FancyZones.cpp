@@ -1048,7 +1048,7 @@ FancyZones::OnKeyDown(PKBDLLHOOKSTRUCT info) noexcept
 
     // Stage mode keys: only these chords, only when Stage holds the foreground window (or the last held one while the shell has the focus).
     // Everything else, and the dock keys below, are not touched in stage mode.
-    if (Arrange::IsStage() && m_stageMode && m_stageMode->Active())
+    if (Arrange::AnyStage() && m_stageMode && m_stageMode->Active())
     {
         m_stageKeyGate.Prune([](uint32_t vk) { return (GetAsyncKeyState(static_cast<int>(vk)) & 0x8000) != 0; }, info->vkCode); // A key-up the hook never saw
         const auto action = StageKeys::Lookup(StageKeys::DefaultBindings(), StageKeys::Mods(win, shift, ctrl, alt), info->vkCode);
@@ -1073,7 +1073,7 @@ FancyZones::OnKeyDown(PKBDLLHOOKSTRUCT info) noexcept
     }
 
     // Shift+Win+arrows move the foreground window in the dock layout
-    const bool dockKeys = !Arrange::IsStage(); // Stage mode freezes the dock trees: the dock keys keep their Windows meaning
+    const bool dockKeys = !Arrange::IsStageFor(GetForegroundWindow()); // Stage mode freezes the dock trees: the dock keys keep their Windows meaning
     if (dockKeys && win && shift && !ctrl && !alt && FancyZonesSettings::settings().overrideSnapHotkeys)
     {
         if (info->vkCode == VK_LEFT || info->vkCode == VK_RIGHT || info->vkCode == VK_UP || info->vkCode == VK_DOWN)
@@ -1405,7 +1405,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             OnDisplayChange(DisplayChangeType::Initialization);
             MiddleClick::Hook(m_window);
         }
-        else if (message == WM_PRIV_DOCK_EXPAND && !Arrange::IsStage() && FancyZonesSettings::settings().dockMiddleClickExpand)
+        else if (message == WM_PRIV_DOCK_EXPAND && !Arrange::IsStageOn(MonitorFromPoint(POINT{ GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam) }, MONITOR_DEFAULTTONEAREST)) && FancyZonesSettings::settings().dockMiddleClickExpand)
         {
             const POINT pt{ GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam) };
             DockExpand(GetAncestor(WindowFromPoint(pt), GA_ROOT), pt);
@@ -1424,12 +1424,12 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         {
             auto hwnd = reinterpret_cast<HWND>(wparam);
             // Stage mode: the drag is not dock-by-drag's, the stage follows it (a held window; others are left alone)
-            if (m_stageMode && Arrange::IsStage())
+            if (m_stageMode && Arrange::AnyStage())
             {
                 m_stageMode->DragStart(hwnd);
             }
 
-            if (auto monitor = Arrange::IsStage() ? nullptr : MonitorFromPoint(ptScreen, MONITOR_DEFAULTTONULL))
+            if (auto monitor = Arrange::IsStageOn(MonitorFromPoint(ptScreen, MONITOR_DEFAULTTONEAREST)) ? nullptr : MonitorFromPoint(ptScreen, MONITOR_DEFAULTTONULL))
             {
                 MoveSizeStart(hwnd, monitor);
                 MoveSizeUpdate(monitor, ptScreen);
@@ -1438,7 +1438,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         else if (message == WM_PRIV_MOVESIZEEND)
         {
             MoveSizeEnd();
-            if (m_stageMode && Arrange::IsStage())
+            if (m_stageMode && Arrange::AnyStage())
             {
                 m_stageMode->DragEnd(reinterpret_cast<HWND>(wparam)); // Swap, shared-edge resize or snap back; else it may have been dropped on the other monitor
             }
@@ -1465,7 +1465,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         {
             auto hwnd = reinterpret_cast<HWND>(wparam);
             WindowCreated(hwnd);
-            if (m_stageMode && Arrange::IsStage())
+            if (m_stageMode && Arrange::AnyStage())
             {
                 m_stageMode->WindowAppeared(hwnd);
             }
@@ -1508,7 +1508,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         {
             const auto hwnd = reinterpret_cast<HWND>(wparam);
             DockVisibility(hwnd, lparam != 0);
-            if (m_stageMode && Arrange::IsStage())
+            if (m_stageMode && Arrange::AnyStage())
             {
                 m_stageMode->WindowVisibility(hwnd, lparam != 0);
             }
@@ -1613,7 +1613,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         }
         else if (message == WM_PRIV_CAPTION_BUTTONS_REFRESH || (message == WM_TIMER && wparam == CaptionButtonsTimerId))
         {
-            if (message == WM_PRIV_CAPTION_BUTTONS_REFRESH && m_stageMode && Arrange::IsStage())
+            if (message == WM_PRIV_CAPTION_BUTTONS_REFRESH && m_stageMode && Arrange::AnyStage())
             {
                 m_stageMode->ScheduleRehome(); // Posted on a foreground change: a window may have been moved to the other monitor
                 m_stageMode->NoteForeground(reinterpret_cast<HWND>(wparam)); // The last managed foreground, for the keys
@@ -1630,7 +1630,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         else if (message == WM_PRIV_DOCK_NEW_WINDOW)
         {
             const auto created = reinterpret_cast<HWND>(wparam);
-            if (!Arrange::IsStage() && FancyZonesSettings::settings().dockAutoTile && GetAncestor(created, GA_ROOT) == created)
+            if (!Arrange::IsStageFor(created) && FancyZonesSettings::settings().dockAutoTile && GetAncestor(created, GA_ROOT) == created)
             {
                 if (m_dockNewWindows.empty())
                 {
@@ -1659,7 +1659,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         {
             KillTimer(m_window, StageEnterTimerId);
             Logger::info(L"Stage: enter timer fired, stage mode is {}", Arrange::IsStage() ? L"on" : L"off");
-            if (m_stageMode && Arrange::IsStage())
+            if (m_stageMode && Arrange::AnyStage())
             {
                 m_stageMode->Enter();
             }
@@ -2373,7 +2373,7 @@ void FancyZones::FlashZones() noexcept
 void FancyZones::DockClaim(HWND window) noexcept
 {
     // Events come for every child window and control too. A window on another scroll page isn't free to take a slot.
-    if (Arrange::IsStage() || GetAncestor(window, GA_ROOT) != window || Arrange::HandsOff(window))
+    if (Arrange::IsStageFor(window) || GetAncestor(window, GA_ROOT) != window || Arrange::HandsOff(window))
     {
         return;
     }
@@ -2526,7 +2526,7 @@ void FancyZones::DockKey(WPARAM kind, LONG pixels) noexcept
 
 void FancyZones::DockNewWindows() noexcept
 {
-    if (Arrange::IsStage())
+    if (!Arrange::MonitorIsStage && Arrange::IsStage()) // Per-page modes: DockClaim leaves a window of a Stage monitor alone
     {
         m_dockNewWindows.clear();
         KillTimer(m_window, DockNewWindowTimerId);
@@ -2620,13 +2620,13 @@ void FancyZones::UpdateCaptionButtons() noexcept
     }
 
     std::vector<HWND> windows;
-    if (!Arrange::IsStage() && FancyZonesSettings::settings().dockCaptionButtons && !FancyZonesSettings::settings().spanZonesAcrossMonitors)
+    if ((Arrange::MonitorIsStage || !Arrange::IsStage()) && FancyZonesSettings::settings().dockCaptionButtons && !FancyZonesSettings::settings().spanZonesAcrossMonitors)
     {
         for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
         {
             for (const auto leaf : workArea ? workArea->DockTree().Leaves() : std::vector<Dock::Node*>{})
             {
-                if (leaf->window && !leaf->hidden)
+                if (leaf->window && !leaf->hidden && !Arrange::IsStageFor(leaf->window))
                 {
                     windows.push_back(leaf->window);
                 }
@@ -2657,7 +2657,7 @@ void FancyZones::DockMoveWindow(HWND window, Dock::Edge edge) noexcept
 
     bool moved = false;
     const bool sideways = edge == Dock::Edge::Left || edge == Dock::Edge::Right;
-    if (!Arrange::IsStage() && FancyZonesSettings::settings().dockAnimation && m_dockMotion && (sideways || IsDocked(window)))
+    if (!Arrange::IsStageFor(window) && FancyZonesSettings::settings().dockAnimation && m_dockMotion && (sideways || IsDocked(window)))
     {
         std::vector<HWND> windows{ window };
         for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
