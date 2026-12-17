@@ -58,6 +58,8 @@ internal sealed class SettingsView
                 "Dock" => BuildDock(),
                 "Animations" => BuildAnimations(),
                 "Spacing" => BuildSpacing(),
+                "Pages" => BuildPages(),
+                "Scenes" => BuildScenes(),
                 "Inspector" => BuildInspector(),
                 _ => BuildStartup(),
             };
@@ -538,6 +540,140 @@ internal sealed class SettingsView
 
         items.Add(Advanced("Exact values, beyond the slider's reach", [.. S.Spacings.Select(s => Number(s.Setting, "The exact value; settings.json allows more than the slider reaches."))]));
         return Page("Gap and margins", [.. items]);
+    }
+
+    // ---- Pages: a mode for each desktop page
+
+    private static string DockLayoutsPath => Path.Combine(Scenes.Folder, "dock-layouts.json");
+
+    private FrameworkElement BuildPages()
+    {
+        var toggle = new ToggleSwitch();
+        var card = new SettingsCard { Header = "Each page has its own mode", Description = "Off: every page follows the global arrange mode.", Content = toggle };
+        toggle.Toggled += (_, _) =>
+        {
+            if (!_updating && !PageModes.SetEnabled(_store, toggle.IsOn))
+            {
+                SaveFailed?.Invoke("settings.json can't be written.");
+            }
+        };
+        var host = new StackPanel { Spacing = 4 };
+        string[] labels = ["Same as the global mode", "Dock", "Stage"];
+
+        _refreshers.Add(() =>
+        {
+            var on = PageModes.Enabled(_properties);
+            toggle.IsOn = on;
+            host.Children.Clear();
+            var monitors = PageModes.Monitors(DockLayoutsPath);
+            var pages = SettingsStore.ReadInt(_properties, S.DesktopScrollPages).Value;
+            if (monitors.Count == 0)
+            {
+                host.Children.Add(SecondaryText());
+                ((TextBlock)host.Children[0]).Text = "No monitors seen yet: start Muntin once.";
+            }
+
+            foreach (var monitor in monitors)
+            {
+                for (var page = 0; page < pages; page++)
+                {
+                    var (m, pg) = (monitor, page);
+                    var combo = new ComboBox { MinWidth = 200, IsEnabled = on && _editable };
+                    foreach (var label in labels)
+                    {
+                        combo.Items.Add(label);
+                    }
+
+                    combo.SelectedIndex = (PageModes.ModeOf(_properties, m, pg) ?? -1) + 1;
+                    combo.SelectionChanged += (_, _) =>
+                    {
+                        if (_updating || combo.SelectedIndex < 0)
+                        {
+                            return;
+                        }
+
+                        int? mode = combo.SelectedIndex == 0 ? null : combo.SelectedIndex - 1;
+                        var reload = _store.Load();
+                        if (reload.Status != LoadStatus.Ok || !PageModes.Set(_store, reload.Properties, m, pg, mode))
+                        {
+                            SaveFailed?.Invoke("The page mode wasn't saved: settings.json can't be read or written.");
+                            return;
+                        }
+
+                        _properties = _store.Load().Properties;
+                    };
+                    host.Children.Add(new SettingsCard { Header = $"{PageModes.DisplayName(m)}, page {pg + 1}", Content = combo });
+                }
+            }
+        });
+
+        return Page("Pages", card, Group("Mode for each page"), host);
+    }
+
+    // ---- Scenes: save, load and delete named layouts with their page modes (done by the running Muntin)
+
+    private static readonly string[] ReservedNames = ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"];
+
+    internal static bool IsValidSceneName(string name) =>
+        name.Length is > 0 and <= 100
+        && !name.Any(c => c < ' ' || "\\/:*?\"<>|%".Contains(c))
+        && !name.EndsWith(' ') && !name.EndsWith('.')
+        && !ReservedNames.Contains(name, StringComparer.OrdinalIgnoreCase);
+
+    private FrameworkElement BuildScenes()
+    {
+        var status = SecondaryText();
+        var host = new StackPanel { Spacing = 4 };
+        var nameBox = new TextBox { PlaceholderText = "Scene name", MinWidth = 220 };
+        var save = new Button { Content = "Save current as scene" };
+
+        void Send(string verb, string name)
+        {
+            status.Text = !InspectorClient.IsRunning ? "Muntin isn't running."
+                : InspectorClient.Command(verb, name) ? $"{verb} {name}: done."
+                : $"{verb} {name}: Muntin said no (older build, unknown name or busy).";
+            Fill();
+        }
+
+        void Fill()
+        {
+            host.Children.Clear();
+            var running = InspectorClient.IsRunning;
+            foreach (var scene in Scenes.List(DockLayoutsPath, Path.Combine(Scenes.Folder, "scenes.json")))
+            {
+                var name = scene.Name;
+                var load = new Button { Content = "Load", IsEnabled = running };
+                var delete = new Button { Content = "Delete", IsEnabled = running };
+                load.Click += (_, _) => Send("load", name);
+                delete.Click += (_, _) => Send("delete", name);
+                var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { load, delete } };
+                host.Children.Add(new SettingsCard { Header = name, Description = scene.Summary, Content = buttons });
+            }
+
+            if (host.Children.Count == 0)
+            {
+                var none = SecondaryText();
+                none.Text = "No scenes yet.";
+                host.Children.Add(none);
+            }
+
+            save.IsEnabled = running && IsValidSceneName(nameBox.Text.Trim());
+        }
+
+        nameBox.TextChanged += (_, _) => save.IsEnabled = InspectorClient.IsRunning && IsValidSceneName(nameBox.Text.Trim());
+        save.Click += (_, _) =>
+        {
+            var name = nameBox.Text.Trim();
+            if (IsValidSceneName(name))
+            {
+                Send("save", name);
+                nameBox.Text = string.Empty;
+            }
+        };
+        _refreshers.Add(Fill);
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { nameBox, save } };
+        return Page("Scenes", row, status, Group("Saved scenes"), host);
     }
 
     // ---- Inspector: why Muntin tiles a window or leaves it alone, with one-click app rules

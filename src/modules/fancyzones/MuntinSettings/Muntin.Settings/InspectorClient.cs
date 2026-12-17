@@ -20,7 +20,10 @@ internal static partial class InspectorClient
     public static bool IsRunning => FindWindowW("Muntin", null) != 0;
 
     /// <summary>True when Muntin wrote the journal. False: it isn't running, doesn't know the command (an older build) or is hung.</summary>
-    public static bool Request()
+    public static bool Request() => Command("inspect", "all");
+
+    /// <summary>Sends "verb\nname" (save, load, delete, inspect) to the running Muntin; true when it answered yes.</summary>
+    public static bool Command(string verb, string name)
     {
         var window = FindWindowW("Muntin", null);
         if (window == 0)
@@ -28,7 +31,7 @@ internal static partial class InspectorClient
             return false;
         }
 
-        const string text = "inspect\nall";
+        var text = verb + "\n" + name;
         var chars = Marshal.StringToHGlobalUni(text);
         try
         {
