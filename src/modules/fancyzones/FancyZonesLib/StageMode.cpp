@@ -2638,7 +2638,7 @@ void StageMode::OnTimer() noexcept
             if (m_enterAt && now >= m_enterAt)
             {
                 m_enterAt = 0;
-                if (Arrange::IsStage())
+                if (Arrange::AnyStage())
                 {
                     Enter(); // Was waiting for a Leave or the desktop scroll to finish; it schedules what it needs itself
                     if (m_active)
