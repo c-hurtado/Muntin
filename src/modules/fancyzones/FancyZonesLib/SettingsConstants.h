@@ -46,6 +46,7 @@ enum class SettingId
     DisableRoundCornersOnSnapping,
     ArrangeMode,
     MultiWindowApps,
+    PageModes, // muntin_perPageModes or muntin_pageModes changed
 };
 
 // The names of the settings in settings.json
@@ -88,6 +89,9 @@ namespace NonLocalizable
     const wchar_t ExcludedAppsID[] = L"fancyzones_excluded_apps";
     // Apps whose owned windows, popups and small tool windows are tiled like top-level windows (Unreal Editor): one process name per line
     const wchar_t MultiWindowAppsID[] = L"muntin_multiwindow_apps";
+    // Per-page modes: the flag (off: the global arrange mode rules every page) and the table "<monitor key>#<page>" -> {"mode":0|1,"layout":"stage|pair|master"}
+    const wchar_t PerPageModesID[] = L"muntin_perPageModes";
+    const wchar_t PageModesID[] = L"muntin_pageModes";
     const wchar_t ZoneHighlightOpacityID[] = L"fancyzones_highlight_opacity";
     const wchar_t DockCaptionButtonsID[] = L"fancyzones_dockCaptionButtons";
     const wchar_t DockAutoTileID[] = L"fancyzones_dockAutoTile";

@@ -3,6 +3,7 @@
 #include <windows.h>
 
 #include <atomic>
+#include <map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -50,6 +51,27 @@ namespace Arrange
     // Null (the default, and always while the setting is off): the global mode applies to every monitor, as it always did.
     inline bool (*MonitorIsStage)(HMONITOR) = nullptr;
     inline std::atomic<bool> AnyMonitorStage{ false }; // kept by FancyZones next to the resolver: some monitor is in Stage now
+
+    // The answers per monitor while per-page modes are on, published by FancyZones (main thread) and read from any thread.
+    // A monitor that has no answer follows the global mode.
+    namespace PerPage
+    {
+        inline std::mutex lock;
+        inline std::map<HMONITOR, bool> stage;
+
+        inline bool Lookup(HMONITOR monitor) noexcept
+        {
+            {
+                std::lock_guard guard(lock);
+                if (const auto it = stage.find(monitor); it != stage.end())
+                {
+                    return it->second;
+                }
+            }
+
+            return IsStage();
+        }
+    }
 
     inline bool IsStageOn(HMONITOR monitor) noexcept
     {

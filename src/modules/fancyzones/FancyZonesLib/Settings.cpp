@@ -289,6 +289,23 @@ void FancyZonesSettings::LoadSettings()
             m_settings.stageMonitors.clear(); // Removed by hand: every monitor follows the global values again
         }
 
+        {
+            const bool perPage = values.get_bool_value(NonLocalizable::PerPageModesID).value_or(false);
+            PageModes::Table table;
+            if (const auto val = values.get_json(NonLocalizable::PageModesID))
+            {
+                table = ParsePageModes(*val);
+            }
+
+            const bool changed = perPage != m_settings.perPageModes || table.Entries() != m_settings.pageModes.Entries();
+            m_settings.perPageModes = perPage;
+            m_settings.pageModes = std::move(table);
+            if (changed)
+            {
+                NotifyObservers(SettingId::PageModes);
+            }
+        }
+
         if (auto val = values.get_int_value(NonLocalizable::DockGapID))
         {
             m_settings.dockGap = std::clamp(*val, 0, 100);
@@ -563,6 +580,35 @@ bool FancyZonesSettings::Write(json::JsonObject settings, const std::vector<std:
     // The file watcher reloads the settings
     json::to_file(file, settings);
     return true;
+}
+
+PageModes::Table FancyZonesSettings::ParsePageModes(const json::JsonObject& modes)
+{
+    PageModes::Table table;
+    for (const auto& pair : modes)
+    {
+        if (pair.Value().ValueType() != json::JsonValueType::Object)
+        {
+            continue;
+        }
+
+        const auto entry = pair.Value().GetObjectW();
+        if (!json::has(entry, L"mode", json::JsonValueType::Number))
+        {
+            continue;
+        }
+
+        PageModes::Mode mode;
+        mode.arrange = std::clamp(static_cast<int>(entry.GetNamedNumber(L"mode")), 0, 1);
+        if (json::has(entry, L"layout", json::JsonValueType::String))
+        {
+            mode.layout = entry.GetNamedString(L"layout").c_str();
+        }
+
+        table.SetRaw(pair.Key().c_str(), mode);
+    }
+
+    return table;
 }
 
 std::map<std::wstring, StageMonitorValues> FancyZonesSettings::ParseStageMonitors(const json::JsonObject& monitors)

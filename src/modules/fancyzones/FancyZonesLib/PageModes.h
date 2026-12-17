@@ -55,6 +55,9 @@ namespace PageModes
             }
         }
 
+        // An entry as the settings file has it, keyed "<monitor key>#<page>"
+        void SetRaw(const std::wstring& key, const Mode& mode) { m_modes[key] = mode; }
+
         void Clear(const std::wstring& monitorKey, int page) { m_modes.erase(Key(monitorKey, page)); }
         size_t Size() const noexcept { return m_modes.size(); }
         const std::map<std::wstring, Mode>& Entries() const noexcept { return m_modes; }

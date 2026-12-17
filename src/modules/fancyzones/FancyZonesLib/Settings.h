@@ -9,6 +9,7 @@
 #include <common/SettingsAPI/settings_objects.h>
 
 #include <FancyZonesLib/ModuleConstants.h>
+#include <FancyZonesLib/PageModes.h>
 #include <FancyZonesLib/SettingsConstants.h>
 
 // Stage mode: what one monitor overrides of the global stagePairCut / stageMasterCut / stageRows. A field that is not set follows the global value.
@@ -126,6 +127,8 @@ struct Settings
     int stageMoveStyle = 0; // How a window moves between docked slots: 0 slide, 1 crossfade
     int stageStripRadius = 12; // Corner radius of the Stage strip tiles in pixels, 0 .. 40
     bool dockMiddleClickExpand = true; // A middle click on a title bar expands its window into the empty space
+    bool perPageModes = false; // Each scroll page of a monitor has its own arrange mode (pageModes); off: the global mode rules every page
+    PageModes::Table pageModes;
     bool desktopScrollOverview = false; // Scrolling the desktop zooms out to the pages, and ends on a page
     int desktopScrollPages = 2; // Pages each monitor scrolls through, the first included, at most MaxDesktopScrollPages. 1: no scrolling.
     bool dockEdgeSnap = true; // A window dragged to the left or right edge docks there without Shift, like Windows snap
@@ -224,6 +227,8 @@ public:
 
     // The stage monitor entries of a settings "properties" object (the "fancyzones_stageMonitors" value); bad entries and fields are skipped
     static std::map<std::wstring, StageMonitorValues> ParseStageMonitors(const json::JsonObject& monitors);
+    // The "muntin_pageModes" value; bad entries are skipped
+    static PageModes::Table ParsePageModes(const json::JsonObject& modes);
     static json::JsonObject StageMonitorJson(const StageMonitorValues& values);
     // Writes the set fields of change into the entry of one monitor, keeping the other fields and monitors of the file. False as SaveValue.
     static bool SaveStageMonitor(const std::wstring& key, const StageMonitorValues& change, const std::wstring& file = GetSettingsFileName());

@@ -396,7 +396,7 @@ struct FancyZones : public winrt::implements<FancyZones, IFancyZones, IFancyZone
 {
 public:
     FancyZones(HINSTANCE hinstance, std::function<void()> disableModuleCallbackFunction) noexcept :
-        SettingsObserver({ SettingId::EditorHotkey, SettingId::WindowSwitching, SettingId::PrevTabHotkey, SettingId::NextTabHotkey, SettingId::SpanZonesAcrossMonitors, SettingId::MonitorRotation, SettingId::MonitorRotationHotkey, SettingId::ArrangeMode }),
+        SettingsObserver({ SettingId::EditorHotkey, SettingId::WindowSwitching, SettingId::PrevTabHotkey, SettingId::NextTabHotkey, SettingId::SpanZonesAcrossMonitors, SettingId::MonitorRotation, SettingId::MonitorRotationHotkey, SettingId::ArrangeMode, SettingId::PageModes }),
         m_hinstance(hinstance),
         m_draggingState([this]() {
             PostMessageW(m_window, WM_PRIV_LOCATIONCHANGE, NULL, NULL);
@@ -561,6 +561,8 @@ private:
     void DockMoveToPage(HWND window, Dock::Edge edge) noexcept;
     bool CanDockMove(HWND window) const noexcept;
     void UpdateCaptionButtons() noexcept;
+    // Per-page modes: which monitors are in Stage now (their current page's mode); restarts Stage when that changed or force is set
+    void RefreshPageModes(bool force = false) noexcept;
     void SyncCaptionButtonsTimer() noexcept;
     void DockFocusByKey(DWORD vkCode) noexcept;
     bool DockCommand(const std::wstring& verb, const std::wstring& name) noexcept;
@@ -1518,6 +1520,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                 if (auto workArea = m_workAreaConfiguration.GetWorkArea(monitor))
                 {
                     DockLayouts::instance().SwitchPage(workArea->UniqueId(), static_cast<int>(lparam));
+                    RefreshPageModes();
                     if (const auto landed = m_desktopScroll->TakeLandedWindow(); landed && landed == m_dockCarried)
                     {
                         DockLayouts::instance().RemoveWindow(landed); // The page it left closes the gap when it is back
@@ -1534,6 +1537,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             {
                 m_dockCarried = nullptr;
                 DockLayouts::instance().SwitchPagesHome();
+                RefreshPageModes();
                 for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
                 {
                     if (workArea)
@@ -1885,6 +1889,72 @@ void FancyZones::UpdateWorkAreas(bool updateWindowPositions) noexcept
             workArea->ApplyDockLayout();
         }
     }
+
+    RefreshPageModes();
+}
+
+void FancyZones::RefreshPageModes(bool force) noexcept
+{
+    const auto& settings = FancyZonesSettings::settings();
+    std::map<HMONITOR, bool> next;
+    bool any = false;
+    if (settings.perPageModes)
+    {
+        const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
+        for (const auto& [monitor, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        {
+            if (!workArea)
+            {
+                continue;
+            }
+
+            const auto id = workArea->UniqueId();
+            const auto mode = settings.pageModes.Resolve(id.monitorId.toString(), DockLayouts::instance().Page(id), global);
+            next[monitor] = mode.arrange == 1;
+            any = any || mode.arrange == 1;
+        }
+    }
+
+    const bool wasOn = Arrange::MonitorIsStage != nullptr;
+    bool changed;
+    {
+        std::lock_guard guard(Arrange::PerPage::lock);
+        changed = Arrange::PerPage::stage != next;
+        Arrange::PerPage::stage = std::move(next);
+    }
+
+    Arrange::AnyMonitorStage = any;
+    Arrange::MonitorIsStage = settings.perPageModes ? &Arrange::PerPage::Lookup : nullptr;
+    if (m_stageMode)
+    {
+        m_stageMode->SetMonitorFilter(settings.perPageModes ? &Arrange::PerPage::Lookup : nullptr);
+    }
+
+    if (!force && !changed && wasOn == settings.perPageModes)
+    {
+        return;
+    }
+
+    // The monitors Stage owns changed: it lets go of its windows and takes the ones on its monitors again (a page that left
+    // Stage gets its windows back where they were, as when the arrange mode is switched)
+    Logger::info(L"Per-page modes: {} monitor(s) in Stage", any ? 1 : 0);
+    AbortMoveSize();
+    KillTimer(m_window, StageEnterTimerId);
+    if (m_stageMode)
+    {
+        m_stageMode->Leave(true);
+    }
+
+    m_stageKeyGate.Reset();
+    m_stageMaskSent = false;
+    if (Arrange::AnyStage())
+    {
+        m_dockNewWindows.clear();
+        KillTimer(m_window, DockNewWindowTimerId);
+        SetTimer(m_window, StageEnterTimerId, StageEnterDelayMillis, nullptr);
+    }
+
+    UpdateCaptionButtons();
 }
 
 bool FancyZones::ShouldWorkAreasBeRecreated(const std::vector<FancyZonesDataTypes::MonitorId>& monitors, const GUID& virtualDesktop, const std::unordered_map<HMONITOR, std::unique_ptr<WorkArea>>& workAreas) noexcept
@@ -2189,8 +2259,17 @@ void FancyZones::SettingsUpdate(SettingId id)
         }
     }
     break;
+    case SettingId::PageModes:
+        RefreshPageModes(true);
+        break;
     case SettingId::ArrangeMode:
     {
+        if (FancyZonesSettings::settings().perPageModes)
+        {
+            RefreshPageModes(true); // The global mode is only the default of the pages now
+            break;
+        }
+
         // Entering Stage mode brings back what the desktop scroll parked; a drag in flight isn't the new mode's
         Logger::info(L"Stage: arrange mode is now {}", Arrange::IsStage() ? L"stage" : L"dock");
         if (Arrange::IsStage())
