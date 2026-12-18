@@ -3065,35 +3065,51 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
         return false;
     }
 
+    // Page 0 is the tree of the monitor, as named layouts always were; pages 1 and up go beside them
     std::map<std::wstring, Dock::Tree> trees;
+    DockLayouts::PageTreeMap pageTrees;
     for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
     {
-        if (workArea && workArea->DockTree().root)
+        if (!workArea)
         {
-            auto tree = workArea->DockTree().Clone();
+            continue;
+        }
+
+        const auto monitorKey = workArea->UniqueId().monitorId.toString();
+        for (auto& [page, tree] : layouts.PageTrees(workArea->UniqueId()))
+        {
             for (auto leaf : tree.Leaves())
             {
                 leaf->launch = LaunchCommandOf(*leaf);
             }
 
-            trees[workArea->UniqueId().monitorId.toString()] = std::move(tree);
+            if (page == 0)
+            {
+                trees[monitorKey] = std::move(tree);
+            }
+            else
+            {
+                pageTrees[{ monitorKey, page }] = std::move(tree);
+            }
         }
     }
+
+    const bool anything = !trees.empty() || !pageTrees.empty();
 
     for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
     {
         if (workArea)
         {
-            workArea->ShowLayoutNameLabel(trees.empty() ? L"No docked windows to save" : L"Layout " + name + L" saved");
+            workArea->ShowLayoutNameLabel(!anything ? L"No docked windows to save" : L"Layout " + name + L" saved");
         }
     }
 
-    if (trees.empty())
+    if (!anything)
     {
         return false;
     }
 
-    layouts.SaveNamed(name, std::move(trees));
+    layouts.SaveNamed(name, std::move(trees), std::move(pageTrees));
 
     // The mode of every page, so that the scene brings back how each page is arranged and not only what is docked
     {
@@ -3135,18 +3151,72 @@ void FancyZones::DockLoad(std::wstring name) noexcept
 {
     m_dockLoadName.clear();
     auto trees = DockLayouts::instance().Named(name);
+    auto pageTrees = DockLayouts::instance().NamedPages(name);
     const auto& workAreas = m_workAreaConfiguration.GetAllWorkAreas();
     std::vector<WorkArea*> loaded;
     for (const auto& [_, workArea] : workAreas)
     {
-        const auto iter = workArea ? DockCommands::FindMonitor(trees, workArea->UniqueId().monitorId) : trees.end();
-        if (iter == trees.end())
+        if (!workArea)
+        {
+            continue;
+        }
+
+        // The other pages of the monitor get their trees now (slots for the apps, no windows: a window of the saved layout is not on that page
+        // now). The page the monitor is on takes its tree below, with its windows.
+        const auto& monitor = workArea->UniqueId().monitorId;
+        const int current = DockLayouts::instance().Page(workArea->UniqueId());
+        std::optional<Dock::Tree> currentTree;
+        const auto home = DockCommands::FindMonitor(trees, monitor);
+        // A layout saved before pages (or with page 0 only) has one tree per monitor, and it goes where the monitor is, as it always did
+        const bool hasPages = std::any_of(pageTrees.begin(), pageTrees.end(), [&](const auto& entry) {
+            return entry.first.first == monitor.toString() || DockCommands::IsKeyOfMonitor(entry.first.first, monitor);
+        });
+        if (home != trees.end() && (current == 0 || !hasPages))
+        {
+            currentTree = std::move(home->second);
+        }
+
+        for (auto& [pageKey, tree] : pageTrees)
+        {
+            if (pageKey.first != monitor.toString() && !DockCommands::IsKeyOfMonitor(pageKey.first, monitor))
+            {
+                continue;
+            }
+
+            if (pageKey.second == current)
+            {
+                currentTree = std::move(tree);
+            }
+            else
+            {
+                for (auto leaf : tree.Leaves())
+                {
+                    leaf->window = nullptr;
+                }
+
+                DockLayouts::instance().SetPageTree(workArea->UniqueId(), pageKey.second, std::move(tree));
+            }
+        }
+
+        if (home != trees.end() && current != 0 && hasPages)
+        {
+            // Page 0 is not the one shown
+            auto first = std::move(home->second);
+            for (auto leaf : first.Leaves())
+            {
+                leaf->window = nullptr;
+            }
+
+            DockLayouts::instance().SetPageTree(workArea->UniqueId(), 0, std::move(first));
+        }
+
+        if (!currentTree)
         {
             continue;
         }
 
         // A window is docked in one place only
-        for (const auto leaf : iter->second.Leaves())
+        for (const auto leaf : currentTree->Leaves())
         {
             for (const auto& [otherKey, other] : workAreas)
             {
@@ -3157,7 +3227,7 @@ void FancyZones::DockLoad(std::wstring name) noexcept
             }
         }
 
-        workArea->DockRecall(std::move(iter->second));
+        workArea->DockRecall(std::move(*currentTree));
         loaded.push_back(workArea.get());
     }
 

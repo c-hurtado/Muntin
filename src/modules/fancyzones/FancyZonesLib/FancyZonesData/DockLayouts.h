@@ -18,6 +18,7 @@ namespace NonLocalizable
         const static wchar_t* WorkAreasID = L"work-areas";
         const static wchar_t* SlotsID = L"slots";
         const static wchar_t* NamedID = L"named";
+        const static wchar_t* NamedPagesID = L"named-pages";
         const static wchar_t* AppID = L"app";
         const static wchar_t* LaunchID = L"launch";
         const static wchar_t* WindowID = L"window";
@@ -110,9 +111,17 @@ public:
 
     // A named layout holds a tree per monitor, keyed by MonitorId::toString(), whatever the virtual desktop
     bool HasNamed(const std::wstring& name) const noexcept;
-    void SaveNamed(const std::wstring& name, std::map<std::wstring, Dock::Tree> trees);
     bool DeleteNamed(const std::wstring& name);
     std::map<std::wstring, Dock::Tree> Named(const std::wstring& name) const;
+
+    // The trees of pages 1 and up of a named layout, keyed by (MonitorId::toString(), page). Page 0 is in the tree of the monitor above.
+    using PageTreeMap = std::map<std::pair<std::wstring, int>, Dock::Tree>;
+    void SaveNamed(const std::wstring& name, std::map<std::wstring, Dock::Tree> trees, PageTreeMap pageTrees);
+    PageTreeMap NamedPages(const std::wstring& name) const;
+    // Every page of a work area with a layout, the current one included (clones); the page of the tree under "current" is the work area's page
+    std::map<int, Dock::Tree> PageTrees(const FancyZonesDataTypes::WorkAreaId& id) const;
+    // Puts a tree on a page of the work area: the current page's tree is replaced, another page's is kept for when the scroll gets there
+    void SetPageTree(const FancyZonesDataTypes::WorkAreaId& id, int page, Dock::Tree tree);
 
     // Each scroll page of a work area has its own layout, kept only while Muntin runs. The saved layout is the one of page 0.
     void SwitchPage(const FancyZonesDataTypes::WorkAreaId& id, int page);
@@ -132,4 +141,5 @@ private:
     std::map<std::pair<std::wstring, int>, Dock::Tree> m_pageTrees; // Layouts of the pages that aren't the current one
     std::map<int, Dock::Tree> m_slots;
     std::map<std::wstring, std::map<std::wstring, Dock::Tree>, DockCommands::NameLess> m_named;
+    std::map<std::wstring, PageTreeMap, DockCommands::NameLess> m_namedPages;
 };

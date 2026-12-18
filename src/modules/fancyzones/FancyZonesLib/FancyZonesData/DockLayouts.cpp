@@ -159,6 +159,41 @@ DockLayouts::DockLayouts()
             });
         }
     }
+
+    // { name: { monitorKey: { "1": tree, "2": tree } } }
+    if (json::has(data.value(), NonLocalizable::DockLayoutsIds::NamedPagesID))
+    {
+        const auto namedPages = data->GetNamedObject(NonLocalizable::DockLayoutsIds::NamedPagesID);
+        for (const auto& nameEntry : namedPages)
+        {
+            if (nameEntry.Value().ValueType() != json::JsonValueType::Object)
+            {
+                continue;
+            }
+
+            const std::wstring name{ nameEntry.Key() };
+            const auto monitors = nameEntry.Value().GetObjectW();
+            for (const auto& monitorEntry : monitors)
+            {
+                if (monitorEntry.Value().ValueType() != json::JsonValueType::Object)
+                {
+                    continue;
+                }
+
+                const std::wstring monitorKey{ monitorEntry.Key() };
+                JsonUtils::ReadTrees(monitors, monitorKey.c_str(), [&](const std::wstring& pageKey, Dock::Tree tree) {
+                    size_t parsed = 0;
+                    const int page = std::stoi(pageKey, &parsed);
+                    if (parsed != pageKey.size() || page < 1 || page > 64)
+                    {
+                        throw std::invalid_argument("page key");
+                    }
+
+                    m_namedPages[name][{ monitorKey, page }] = std::move(tree);
+                });
+            }
+        }
+    }
 }
 
 DockLayouts& DockLayouts::instance()
@@ -367,16 +402,80 @@ bool DockLayouts::HasNamed(const std::wstring& name) const noexcept
     return m_named.contains(name);
 }
 
-void DockLayouts::SaveNamed(const std::wstring& name, std::map<std::wstring, Dock::Tree> trees)
+void DockLayouts::SaveNamed(const std::wstring& name, std::map<std::wstring, Dock::Tree> trees, PageTreeMap pageTrees)
 {
     m_named[name] = std::move(trees);
+    if (pageTrees.empty())
+    {
+        m_namedPages.erase(name);
+    }
+    else
+    {
+        m_namedPages[name] = std::move(pageTrees);
+    }
+
     SaveData();
+}
+
+DockLayouts::PageTreeMap DockLayouts::NamedPages(const std::wstring& name) const
+{
+    PageTreeMap result;
+    if (const auto iter = m_namedPages.find(name); iter != m_namedPages.end())
+    {
+        for (const auto& [key, tree] : iter->second)
+        {
+            auto copy = tree.Clone();
+            Refresh(copy); // Saved window handles are only kept for the windows that are still the same
+            result[key] = std::move(copy);
+        }
+    }
+
+    return result;
+}
+
+std::map<int, Dock::Tree> DockLayouts::PageTrees(const FancyZonesDataTypes::WorkAreaId& id) const
+{
+    const auto key = id.toString();
+    std::map<int, Dock::Tree> result;
+    if (const auto current = m_trees.find(key); current != m_trees.end() && current->second.root)
+    {
+        result[Page(id)] = current->second.Clone();
+    }
+
+    for (const auto& [pageKey, tree] : m_pageTrees)
+    {
+        if (pageKey.first == key && tree.root)
+        {
+            result[pageKey.second] = tree.Clone();
+        }
+    }
+
+    return result;
+}
+
+void DockLayouts::SetPageTree(const FancyZonesDataTypes::WorkAreaId& id, int page, Dock::Tree tree)
+{
+    const auto key = id.toString();
+    if (page == Page(id))
+    {
+        m_trees[key] = std::move(tree);
+    }
+    else
+    {
+        m_pageTrees[{ key, page }] = std::move(tree);
+    }
 }
 
 bool DockLayouts::DeleteNamed(const std::wstring& name)
 {
+    const bool hadPages = m_namedPages.erase(name) != 0;
     if (m_named.erase(name) == 0)
     {
+        if (hadPages)
+        {
+            SaveData();
+        }
+
         return false;
     }
 
@@ -465,6 +564,26 @@ void DockLayouts::SaveData() const
     }
 
     root.SetNamedValue(NonLocalizable::DockLayoutsIds::NamedID, named);
+
+    json::JsonObject namedPages{};
+    for (const auto& [name, pageTrees] : m_namedPages)
+    {
+        std::map<std::wstring, std::map<std::wstring, Dock::Tree>> byMonitor; // Only for the shape of the JSON; the trees are cloned
+        for (const auto& [key, tree] : pageTrees)
+        {
+            byMonitor[key.first][std::to_wstring(key.second)] = tree.Clone();
+        }
+
+        json::JsonObject monitors{};
+        for (const auto& [monitorKey, trees] : byMonitor)
+        {
+            monitors.SetNamedValue(monitorKey, JsonUtils::ToJson(trees, [](const std::wstring& page) { return page; }));
+        }
+
+        namedPages.SetNamedValue(name, monitors);
+    }
+
+    root.SetNamedValue(NonLocalizable::DockLayoutsIds::NamedPagesID, namedPages);
 
     // Written aside and swapped in, so that a crash while writing doesn't lose the layouts
     const auto fileName = DockLayoutsFileName();
