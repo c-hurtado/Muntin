@@ -329,7 +329,6 @@ D2D1_RECT_F ZonesOverlay::OffsetRect(D2D1_RECT_F rect, float x, float y)
 
 ZonesOverlay::ZonesOverlay(HWND window)
 {
-    HRESULT hr;
     m_window = window;
     m_renderTarget = nullptr;
     m_shouldRender = false;
@@ -340,8 +339,12 @@ ZonesOverlay::ZonesOverlay(HWND window)
         Logger::error(L"couldn't initialize ZonesOverlay: GetClientRect failed");
         return;
     }
+}
 
-    // Create a Direct2D render target
+// Runs on the render thread. The graphics driver brings dozens of threads and tens of MB, so the
+// target exists only while the overlay is in use (RenderLoop releases it).
+bool ZonesOverlay::CreateRenderTarget() noexcept
+{
     // We should always use the DPI value of 96 since we're running in DPI aware mode
     auto renderTargetProperties = D2D1::RenderTargetProperties(
         D2D1_RENDER_TARGET_TYPE_DEFAULT,
@@ -350,10 +353,16 @@ ZonesOverlay::ZonesOverlay(HWND window)
         96.f);
 
     auto renderTargetSize = D2D1::SizeU(m_clientRect.right - m_clientRect.left, m_clientRect.bottom - m_clientRect.top);
-    auto hwndRenderTargetProperties = D2D1::HwndRenderTargetProperties(window, renderTargetSize);
+    auto hwndRenderTargetProperties = D2D1::HwndRenderTargetProperties(m_window, renderTargetSize);
 
     ID2D1Factory* factory = nullptr;
-    D2D1CreateFactory(D2D1_FACTORY_TYPE_MULTI_THREADED, &factory);
+    HRESULT hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_MULTI_THREADED, &factory);
+    if (FAILED(hr))
+    {
+        Logger::error(L"couldn't initialize ZonesOverlay: D2D1CreateFactory failed with {}", hr);
+        return false;
+    }
+
     hr = factory->CreateHwndRenderTarget(renderTargetProperties, hwndRenderTargetProperties, &m_renderTarget);
     factory->Release();
     factory = nullptr;
@@ -361,10 +370,31 @@ ZonesOverlay::ZonesOverlay(HWND window)
     if (!SUCCEEDED(hr))
     {
         Logger::error(L"couldn't initialize ZonesOverlay: CreateHwndRenderTarget failed with {}", hr);
-        return;
+        m_renderTarget = nullptr;
+        return false;
     }
 
-    m_renderThread = std::thread([this]() { RenderLoop(); });
+    return true;
+}
+
+// Called with m_mutex held
+void ZonesOverlay::StartRenderThread()
+{
+    if (!m_renderThread.joinable() && m_clientRect.right > m_clientRect.left)
+    {
+        m_renderThread = std::thread([this]() { RenderLoop(); });
+    }
+}
+
+void ZonesOverlay::Warm()
+{
+    {
+        std::unique_lock lock(m_mutex);
+        m_warm = true;
+        StartRenderThread();
+    }
+
+    m_cv.notify_all();
 }
 
 ZonesOverlay::RenderResult ZonesOverlay::Render()
@@ -781,10 +811,49 @@ void ZonesOverlay::RenderLoop()
 {
     while (!m_abortThread)
     {
+        bool idle = false;
+        bool render = false;
         {
             // Wait here while rendering is disabled
             std::unique_lock lock(m_mutex);
-            m_cv.wait(lock, [this]() { return (bool)m_shouldRender; });
+            const auto wanted = [this]() { return m_abortThread || m_shouldRender || m_warm; };
+            if (m_renderTarget)
+            {
+                idle = !m_cv.wait_for(lock, std::chrono::seconds(RenderTargetIdleSeconds), wanted);
+            }
+            else
+            {
+                m_cv.wait(lock, wanted);
+            }
+
+            m_warm = false;
+            render = m_shouldRender;
+        }
+
+        if (m_abortThread)
+        {
+            break;
+        }
+
+        if (idle)
+        {
+            ReleaseRenderTarget();
+            continue;
+        }
+
+        if (!m_renderTarget && !CreateRenderTarget())
+        {
+            if (render)
+            {
+                Hide(); // Tried again the next time the overlay is shown
+            }
+
+            continue;
+        }
+
+        if (!render)
+        {
+            continue;
         }
 
         auto result = Render();
@@ -821,6 +890,7 @@ void ZonesOverlay::Show()
         std::unique_lock lock(m_mutex);
         shouldShowWindow = !m_shouldRender;
         m_shouldRender = true;
+        StartRenderThread();
 
         if (!m_animation)
         {
@@ -854,6 +924,7 @@ void ZonesOverlay::Flash()
         std::unique_lock lock(m_mutex);
         shouldShowWindow = !m_shouldRender;
         m_shouldRender = true;
+        StartRenderThread();
 
         m_animation.emplace(AnimationInfo{ .tStart = std::chrono::steady_clock().now(), .autoHide = true });
     }
@@ -1003,20 +1074,33 @@ void ZonesOverlay::ShowLayoutName(const std::wstring& text, const LayoutNameLabe
 
 ZonesOverlay::~ZonesOverlay()
 {
-    // Constructor early-returns (e.g. CreateHwndRenderTarget failing during a
-    // display-driver TDR) leave m_renderThread default-constructed; calling
+    // An overlay that was never shown has no render thread; calling
     // join() on a non-joinable thread terminates the process.
     if (m_renderThread.joinable())
     {
         {
             std::unique_lock lock(m_mutex);
             m_abortThread = true;
-            m_shouldRender = true;
         }
         m_cv.notify_all();
+
+        // Creating or releasing the target, or hiding the window, sends messages to this thread:
+        // they are answered while waiting, a plain join could hang
+        const HANDLE thread = m_renderThread.native_handle();
+        while (MsgWaitForMultipleObjects(1, &thread, FALSE, INFINITE, QS_SENDMESSAGE) == WAIT_OBJECT_0 + 1)
+        {
+            MSG msg;
+            PeekMessageW(&msg, nullptr, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+        }
+
         m_renderThread.join();
     }
 
+    ReleaseRenderTarget();
+}
+
+void ZonesOverlay::ReleaseRenderTarget() noexcept
+{
     if (m_renderTarget)
     {
         m_renderTarget->Release();

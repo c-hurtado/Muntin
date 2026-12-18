@@ -184,7 +184,7 @@ namespace
     constexpr UINT MonitorRotationCommitDelayMillis = 760;
 
     constexpr UINT_PTR CaptionButtonsTimerId = 0x43425455;
-    constexpr UINT CaptionButtonsRefreshMillis = 100; // Nothing reports a window that moved by itself outside a drag, so the buttons are polled
+    constexpr UINT CaptionButtonsRefreshMillis = 1000; // Moves are reported by events; this catches what none reports (title bar color, z-order)
 
     constexpr UINT_PTR DockClaimTimerId = 0x444B434C;
     constexpr UINT DockClaimRetryMillis = 500;
@@ -591,6 +591,9 @@ FancyZones::Run() noexcept
             DockMoveWindow(window, edge);
             UpdateCaptionButtons();
         }
+    }, [window = m_window]() {
+        // As a tick of the timer: the refresh message means the foreground changed, which Stage mode acts on
+        PostMessageW(window, WM_TIMER, CaptionButtonsTimerId, 0);
     });
     SyncCaptionButtonsTimer();
 
@@ -695,6 +698,14 @@ void FancyZones::MoveSizeStart(HWND window, HMONITOR monitor)
         if (FancyZonesSettings::settings().spanZonesAcrossMonitors)
         {
             monitor = NULL;
+        }
+
+        for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        {
+            if (workArea)
+            {
+                workArea->WarmOverlay();
+            }
         }
 
         m_draggingState.Enable();

@@ -140,6 +140,14 @@ void WorkArea::HideZones()
     }
 }
 
+void WorkArea::WarmOverlay()
+{
+    if (m_zonesOverlay)
+    {
+        m_zonesOverlay->Warm();
+    }
+}
+
 void WorkArea::ShowLayoutNameLabel(const std::wstring& name)
 {
     if (m_zonesOverlay && FancyZonesSettings::settings().layoutNameLabelEnabled)

@@ -49,6 +49,7 @@ public:
 
 
     void HideZones();
+    void WarmOverlay(); // A drag started: the overlay gets ready before it is asked to draw
     void ShowLayoutNameLabel(const std::wstring& name);
     void ShowMonitorRotationPreview(const std::vector<RECT>& windowRects, size_t monitorNumber, std::optional<bool> reverse, bool animateRotation);
     

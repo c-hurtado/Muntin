@@ -101,7 +101,12 @@ private:
     static D2D1_RECT_F OffsetRect(D2D1_RECT_F rect, float x, float y);
     RenderResult Render();
     void RenderLoop();
+    void StartRenderThread();
+    bool CreateRenderTarget() noexcept;
+    void ReleaseRenderTarget() noexcept;
 
+    static constexpr int RenderTargetIdleSeconds = 60;
+    bool m_warm{};
     std::atomic<bool> m_shouldRender = false;
     std::atomic<bool> m_abortThread = false;
     std::condition_variable m_cv;
@@ -123,6 +128,7 @@ public:
     void Hide();
     void Show();
     void Flash();
+    void Warm(); // Creates the render target ahead of the first draw
     void SetEdgeGuide(std::optional<EdgeGuide> guide);
     void DrawActiveZoneSet(const ZonesMap& zones,
                            const ZoneIndexSet& highlightZones,
