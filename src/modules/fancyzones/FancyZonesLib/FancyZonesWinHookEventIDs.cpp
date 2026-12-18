@@ -24,6 +24,7 @@ UINT WM_PRIV_DOCK_SLOT;
 UINT WM_PRIV_DOCK_EXPAND;
 UINT WM_PRIV_CAPTION_BUTTONS_REFRESH;
 UINT WM_PRIV_DOCK_LOAD;
+UINT WM_PRIV_DESKTOP_DROP;
 
 std::once_flag init_flag;
 
@@ -51,6 +52,7 @@ void InitializeWinhookEventIds()
         WM_PRIV_DOCK_SLOT = RegisterWindowMessage(L"{b84e2a1c-0d0f-4c57-8a36-5e2f9c7d1e63}");
         WM_PRIV_CAPTION_BUTTONS_REFRESH = RegisterWindowMessage(L"{9c1f3a52-7d84-4b0e-a6c3-2f5e8d1b4a70}");
         WM_PRIV_DOCK_EXPAND = RegisterWindowMessage(L"{d2a7c4e1-5b39-4f6a-8e0d-7c1b9a3f5e28}");
+        WM_PRIV_DESKTOP_DROP = RegisterWindowMessage(L"{a4f0c6d8-51b2-4e7a-9c13-2d8e6b9f4a70}");
         WM_PRIV_DOCK_LOAD = RegisterWindowMessage(L"{6e0d6c52-2f4b-4c1e-9a7d-3b8e5f1a9c24}");
     });
 }

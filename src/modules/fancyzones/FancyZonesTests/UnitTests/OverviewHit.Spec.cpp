@@ -71,5 +71,22 @@ namespace FancyZonesUnitTests
             // The same page index maps to bands of each monitor's own height
             Assert::IsTrue(OverviewHit::PageBand(views[1], 0).bottom > OverviewHit::PageBand(views[0], 0).bottom);
         }
+
+        TEST_METHOD (APressIsADragOnlyBeyondTheDragBox)
+        {
+            Assert::IsFalse(OverviewHit::IsDrag({ 100, 100 }, { 104, 96 }, 4, 4));
+            Assert::IsTrue(OverviewHit::IsDrag({ 100, 100 }, { 105, 100 }, 4, 4));
+            Assert::IsTrue(OverviewHit::IsDrag({ 100, 100 }, { 100, 95 }, 4, 4));
+        }
+
+        TEST_METHOD (ADropMovesOnlyToAnotherPage)
+        {
+            const OverviewHit::View view{ { 0, 0, 1000, 1000 }, 0, DesktopScroll::OverviewZoom };
+            const RECT second = OverviewHit::PageBand(view, 1);
+            const POINT point{ 500, (second.top + second.bottom) / 2 };
+            Assert::AreEqual(1, OverviewHit::DropPage(view, point, 2, 0));
+            Assert::AreEqual(-1, OverviewHit::DropPage(view, point, 2, 1));
+            Assert::AreEqual(-1, OverviewHit::DropPage(view, { -5, point.y }, 2, 0));
+        }
     };
 }

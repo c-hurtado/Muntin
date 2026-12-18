@@ -17,7 +17,11 @@ public:
     // Runs on the scroll thread. monitor: the monitor that now shows mostly that page. Null: everything is back on page 0.
     using PageChanged = std::function<void(HMONITOR monitor, int page)>;
 
-    DesktopScroll(HINSTANCE instance, PageChanged pageChanged);
+    // Runs on the scroll thread, after the page change if there is one. A window was dragged in the overview to another page of
+    // the monitor, or to the monitor named here; it is already there, what remains is its place in the layouts.
+    using Dropped = std::function<void(HWND window, HMONITOR monitor)>;
+
+    DesktopScroll(HINSTANCE instance, PageChanged pageChanged, Dropped dropped);
     // Brings every window back to its place
     ~DesktopScroll();
 

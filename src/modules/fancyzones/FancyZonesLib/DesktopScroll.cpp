@@ -231,6 +231,7 @@ struct DesktopScroll::Impl
 
     HINSTANCE instance{};
     PageChanged pageChanged;
+    Dropped windowDropped;
     HWND window{};
     std::thread thread;
     std::atomic<DWORD> threadId{}; // The destructor ends the message loop through it, whatever became of the window
@@ -250,7 +251,14 @@ struct DesktopScroll::Impl
     int clickedPage{ -1 }; // Where the click in the overview goes
     HWND clickedWindow{}; // And the window it picked, if any
     bool swallowUp{}; // The click's button-up is not delivered either
-    ULONGLONG swallowedAt{};
+    ULONGLONG swallowedAt{}; // 0: the button of a cancelled drag is still held, its up is swallowed however late it comes
+    // A press on a thumbnail: a click when let go where it was, else a drag of that window
+    HWND pressed{};
+    POINT pressPoint{};
+    int pressPage{};
+    bool released{};
+    POINT releasePoint{};
+    bool dragging{};
     bool steering{}; // The wheel drives this scroll: others have a destination
     HWND followed{}; // The scroll goes to the page of this window, which came to the foreground
     HWND pendingFollow{}; // Came to the foreground during a scroll: the next one goes there
@@ -331,11 +339,18 @@ struct DesktopScroll::Impl
                 return 1;
             }
 
+            if (wparam == WM_LBUTTONUP && self->pressed && !self->released)
+            {
+                self->released = true;
+                self->releasePoint = info->pt;
+                return 1;
+            }
+
             // The button-up of a click the overview took: balanced with its down, and never kept for long
             if (wparam == WM_LBUTTONUP && self->swallowUp)
             {
                 self->swallowUp = false;
-                if (GetTickCount64() - self->swallowedAt < SwallowUpMillis)
+                if (!self->swallowedAt || GetTickCount64() - self->swallowedAt < SwallowUpMillis)
                 {
                     return 1;
                 }
@@ -356,8 +371,19 @@ struct DesktopScroll::Impl
                     page = DesktopScroll::PageOf(thumb->canvasTop, thumb->height, OverviewHit::ScreenHeight(self->hitView));
                 }
 
+                if (window)
+                {
+                    // Decided at the button-up: see DragStep
+                    self->pressed = window;
+                    self->pressPoint = info->pt;
+                    self->pressPage = page;
+                    self->released = false;
+                    self->dragging = false;
+                    return 1;
+                }
+
                 self->clickedPage = page;
-                self->clickedWindow = window;
+                self->clickedWindow = nullptr;
                 self->settleNow = true;
                 self->swallowUp = true;
                 self->swallowedAt = GetTickCount64();
@@ -644,6 +670,12 @@ struct DesktopScroll::Impl
         settleNow = false;
         clickedPage = -1;
         clickedWindow = nullptr;
+        pressed = nullptr;
+        dragging = false;
+        HMONITOR droppedOn{}; // Set with droppedWindow: a drag that moves something ends the overview
+        HWND droppedWindow{};
+        POINT grab{}; // Where in its thumbnail the dragged window is held
+        POINT dragAt{};
         steering = !destination;
         scrolledMonitor = monitor;
         Collect(screen, monitor, info);
@@ -739,7 +771,12 @@ struct DesktopScroll::Impl
                 const double page = DesktopScroll::PageOf(canvasY, entry.height, screen.height);
                 const LONG top = std::lround(screen.top + DesktopScroll::OverviewY(canvasY, entry.window == riding ? target : offset, screen.height, page, zoom)) - work.top;
                 const LONG left = std::lround(middle + (entry.left - middle) * zoom) - work.left;
-                const RECT place{ left, top, left + std::lround(entry.width * zoom), top + std::lround(entry.height * zoom) };
+                RECT place{ left, top, left + std::lround(entry.width * zoom), top + std::lround(entry.height * zoom) };
+                if (dragging && entry.window == pressed)
+                {
+                    OffsetRect(&place, dragAt.x - work.left - grab.x - place.left, dragAt.y - work.top - grab.y - place.top);
+                }
+
                 if (EqualRect(&place, &thumbnail.drawn))
                 {
                     continue;
@@ -848,6 +885,74 @@ struct DesktopScroll::Impl
 
             clampTarget();
             const bool wheeling = overview ? (IsDown(VK_LWIN) || IsDown(VK_RWIN)) && IsDown(VK_SHIFT) : GetTickCount64() - lastWheel < SettleMillis;
+            if (pressed)
+            {
+                POINT cursor = releasePoint;
+                if (!released)
+                {
+                    GetCursorPos(&cursor);
+                }
+
+                dragAt = cursor;
+                if (!dragging && OverviewHit::IsDrag(pressPoint, cursor, GetSystemMetrics(SM_CXDRAG), GetSystemMetrics(SM_CYDRAG)))
+                {
+                    dragging = true;
+                    for (auto& thumbnail : thumbnails)
+                    {
+                        if (thumbnail.entry->window == pressed)
+                        {
+                            grab = { pressPoint.x - work.left - thumbnail.drawn.left, pressPoint.y - work.top - thumbnail.drawn.top };
+                            // Registered again: the last one is drawn on top of the others
+                            DwmUnregisterThumbnail(thumbnail.id);
+                            thumbnail.id = nullptr;
+                            DwmRegisterThumbnail(overlay, pressed, &thumbnail.id);
+                            thumbnail.drawn = {};
+                            thumbnail.inSight = false;
+                        }
+                    }
+                }
+
+                const auto entry = std::find_if(screen.entries.begin(), screen.entries.end(), [&](const Entry& candidate) { return candidate.window == pressed; });
+                if (released && !dragging)
+                {
+                    clickedPage = pressPage;
+                    clickedWindow = pressed;
+                    settleNow = true;
+                    pressed = nullptr;
+                }
+                else if (released)
+                {
+                    const auto other = MonitorFromPoint(cursor, MONITOR_DEFAULTTONULL);
+                    const int page = PtInRect(&work, cursor) ? OverviewHit::DropPage(hitView, cursor, hitPages, pressPage) : -1;
+                    if (entry != screen.entries.end() && IsWindow(pressed) && page >= 0)
+                    {
+                        entry->canvasTop = screen.top + DesktopScroll::IntoPage(entry->canvasTop - screen.top, entry->height, page, screen.height);
+                        clickedPage = page;
+                        droppedOn = monitor;
+                    }
+                    else if (entry != screen.entries.end() && IsWindow(pressed) && other && other != monitor && !IsIconic(pressed) && !Arrange::IsStageOn(other)) // Minimized, it would stay parked
+                    {
+                        droppedOn = other;
+                    }
+
+                    if (droppedOn)
+                    {
+                        droppedWindow = clickedWindow = pressed;
+                        settleNow = true;
+                    }
+
+                    pressed = nullptr;
+                    dragging = false; // Back in its place in the picture when nothing moved
+                }
+                else if (settling || settleNow || !wheeling || IsDown(VK_ESCAPE))
+                {
+                    pressed = nullptr;
+                    dragging = false;
+                    swallowUp = true; // Its button-up is still to come
+                    swallowedAt = 0;
+                }
+            }
+
             if (settling && !destination && !settleNow && wheeling)
             {
                 settling = false; // The wheel moved again on its way to rest
@@ -900,6 +1005,14 @@ struct DesktopScroll::Impl
 
         overviewOpen = false;
         hitThumbs.clear();
+        if (pressed)
+        {
+            pressed = nullptr;
+            swallowUp = true;
+            swallowedAt = 0;
+        }
+
+        dragging = false;
         // A clicked thumbnail takes the focus when its page lands
         const HWND followedBefore = followed;
         if (clickedWindow && IsWindow(clickedWindow))
@@ -915,6 +1028,34 @@ struct DesktopScroll::Impl
         for (auto& entry : screen.entries)
         {
             const LONG top = entry.canvasTop - offset;
+            if (entry.window == droppedWindow && droppedOn != monitor)
+            {
+                // Dragged to the other monitor: to the middle of its work area, from where the layouts take it
+                MONITORINFO there{ .cbSize = sizeof(MONITORINFO) };
+                if (GetMonitorInfoW(droppedOn, &there))
+                {
+                    // A maximized window goes with the size it restores to, and is maximized again over there
+                    const LONG width = (std::min)(entry.maximized ? entry.normal.right - entry.normal.left : entry.width, there.rcWork.right - there.rcWork.left);
+                    const LONG height = (std::min)(entry.maximized ? entry.normal.bottom - entry.normal.top : entry.height, there.rcWork.bottom - there.rcWork.top);
+                    if (IsZoomed(entry.window))
+                    {
+                        ShowWindowAsync(entry.window, SW_SHOWNOACTIVATE);
+                    }
+
+                    SetWindowPos(entry.window, nullptr, (there.rcWork.left + there.rcWork.right - width) / 2, (there.rcWork.top + there.rcWork.bottom - height) / 2, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
+                    if (entry.maximized)
+                    {
+                        ShowWindowAsync(entry.window, SW_SHOWMAXIMIZED);
+                    }
+
+                    entry.parked = false;
+                    continue;
+                }
+
+                droppedOn = nullptr;
+                droppedWindow = nullptr;
+            }
+
             if (top < work.bottom && top + entry.height > work.top)
             {
                 // Mostly below a shorter monitor, a window that crosses into the next one would move to that one
@@ -973,12 +1114,22 @@ struct DesktopScroll::Impl
         const bool onPage = screen.offset == page * static_cast<double>(screen.height);
         const bool changed = page != screen.page || (onPage && !wasOnPage); // The layout comes back in force
         screen.page = page;
+        if (droppedWindow && droppedOn != monitor)
+        {
+            std::erase_if(screen.entries, [&](const Entry& entry) { return entry.window == droppedWindow; });
+        }
+
         PublishParked();
         SaveParked();
         scrolling = false;
         if (changed)
         {
             pageChanged(monitor, page);
+        }
+
+        if (droppedWindow)
+        {
+            windowDropped(droppedWindow, droppedOn);
         }
 
         FinishReturn();
@@ -1192,11 +1343,12 @@ void DesktopScroll::RestOnPage(HMONITOR monitor, HWND window) noexcept
     }
 }
 
-DesktopScroll::DesktopScroll(HINSTANCE instance, PageChanged pageChanged) :
+DesktopScroll::DesktopScroll(HINSTANCE instance, PageChanged pageChanged, Dropped dropped) :
     m_impl(std::make_unique<Impl>())
 {
     m_impl->instance = instance;
     m_impl->pageChanged = std::move(pageChanged);
+    m_impl->windowDropped = std::move(dropped);
 
     std::promise<void> ready;
     m_impl->thread = std::thread([this, &ready] { m_impl->Run(ready); });

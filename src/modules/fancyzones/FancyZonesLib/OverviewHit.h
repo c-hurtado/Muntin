@@ -96,6 +96,19 @@ namespace OverviewHit
         return bestDistance <= ScreenHeight(view) * 0.25 ? best : -1;
     }
 
+    // A press that moved this far is a drag, not a click (cx, cy: the system's drag box, SM_CXDRAG and SM_CYDRAG)
+    inline bool IsDrag(POINT from, POINT to, int cx, int cy) noexcept
+    {
+        return std::abs(to.x - from.x) > cx || std::abs(to.y - from.y) > cy;
+    }
+
+    // The page a window dragged from sourcePage lands on when let go at the point; -1: nothing moves
+    inline int DropPage(const View& view, POINT point, int pages, int sourcePage) noexcept
+    {
+        const int page = PageAt(view, point, pages);
+        return page == sourcePage ? -1 : page;
+    }
+
     // Which monitor a point is on, of several overviews (cross-monitor drops); -1 when none
     inline int ViewAt(const std::vector<View>& views, POINT point) noexcept
     {

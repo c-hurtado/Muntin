@@ -622,6 +622,8 @@ FancyZones::Run() noexcept
 
     m_desktopScroll = std::make_unique<DesktopScroll>(m_hinstance, [window = m_window](HMONITOR monitor, int page) {
         PostMessageW(window, WM_PRIV_DESKTOP_SCROLL, reinterpret_cast<WPARAM>(monitor), page);
+    }, [window = m_window](HWND dropped, HMONITOR monitor) {
+        PostMessageW(window, WM_PRIV_DESKTOP_DROP, reinterpret_cast<WPARAM>(monitor), reinterpret_cast<LPARAM>(dropped));
     });
 
     if (!KeyboardInput::Initialize(m_window))
@@ -1351,6 +1353,40 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             if (!m_statusFeed || !m_statusFeed->HasClients())
             {
                 KillTimer(m_window, StatusTimerId);
+            }
+        }
+        else if (message == WM_PRIV_DESKTOP_DROP)
+        {
+            // After the page change, when there was one: the work area's tree is that of the page the window was dropped on
+            const auto monitor = reinterpret_cast<HMONITOR>(wparam);
+            const auto dropped = reinterpret_cast<HWND>(lparam);
+            const auto workArea = m_workAreaConfiguration.GetWorkArea(monitor);
+            if (workArea && IsWindow(dropped))
+            {
+                // A window that floated stays floating; one that was docked leaves its place and takes one here, as a new window does
+                const bool wasDocked = DockLayouts::instance().RemoveWindow(dropped);
+                if (Arrange::IsStageOn(monitor))
+                {
+                    if (m_stageMode && m_stageMode->Active())
+                    {
+                        m_stageMode->WindowAppeared(dropped);
+                    }
+                }
+                else if (wasDocked)
+                {
+                    workArea->DockAuto(dropped, nullptr);
+                }
+
+                for (const auto& [_, other] : m_workAreaConfiguration.GetAllWorkAreas())
+                {
+                    if (other)
+                    {
+                        other->ApplyDockLayout();
+                    }
+                }
+
+                DockLayouts::instance().SaveData();
+                UpdateCaptionButtons();
             }
         }
         else if (message == WM_PRIV_DOCK_LOAD)
