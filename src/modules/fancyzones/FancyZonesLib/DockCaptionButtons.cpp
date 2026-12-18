@@ -165,17 +165,10 @@ namespace DockCaptionButtons
         }
     };
 
-    namespace
-    {
-        Overlays* s_overlays{}; // For the event hook, which carries no context. There is one instance.
-    }
-
-    Overlays::Overlays(HINSTANCE hinstance, Click onClick, std::function<void()> onMoved) :
+    Overlays::Overlays(HINSTANCE hinstance, Click onClick) :
         m_hinstance(hinstance),
-        m_onClick(std::move(onClick)),
-        m_onMoved(std::move(onMoved))
+        m_onClick(std::move(onClick))
     {
-        s_overlays = this;
         WNDCLASSEXW wcex{};
         wcex.cbSize = sizeof(wcex);
         wcex.lpfnWndProc = WndProc;
@@ -187,8 +180,7 @@ namespace DockCaptionButtons
 
     Overlays::~Overlays()
     {
-        Clear();
-        s_overlays = nullptr;
+        m_overlays.clear();
         UnregisterClassW(WindowClassName, m_hinstance);
     }
 
@@ -203,49 +195,6 @@ namespace DockCaptionButtons
     void Overlays::Clear() noexcept
     {
         m_overlays.clear();
-        FollowProcesses();
-        m_movedPending = false;
-    }
-
-    void Overlays::FollowProcesses() noexcept
-    {
-        std::map<DWORD, HWINEVENTHOOK> hooks;
-        for (const auto& [target, _] : m_overlays)
-        {
-            DWORD process = 0;
-            if (!GetWindowThreadProcessId(target, &process) || !process || hooks.contains(process))
-            {
-                continue;
-            }
-
-            if (const auto found = m_hooks.find(process); found != m_hooks.end())
-            {
-                hooks.insert(*found);
-                m_hooks.erase(found);
-            }
-            else if (const auto hook = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, LocationChanged, process, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS))
-            {
-                hooks.emplace(process, hook);
-            }
-        }
-
-        for (const auto& [_, hook] : m_hooks)
-        {
-            UnhookWinEvent(hook);
-        }
-
-        m_hooks = std::move(hooks);
-    }
-
-    void CALLBACK Overlays::LocationChanged(HWINEVENTHOOK, DWORD, HWND window, LONG idObject, LONG idChild, DWORD, DWORD) noexcept
-    {
-        if (idObject != OBJID_WINDOW || idChild != CHILDID_SELF || !s_overlays || s_overlays->m_movedPending || !s_overlays->m_overlays.contains(window))
-        {
-            return;
-        }
-
-        s_overlays->m_movedPending = true;
-        s_overlays->m_onMoved();
     }
 
     // Screen rect of the minimize button that an app draws itself, found through UI Automation: nothing else tells where it is
@@ -284,14 +233,6 @@ namespace DockCaptionButtons
 
     void Overlays::Update(const std::vector<HWND>& windows) noexcept
     {
-        // UI Automation pumps messages: a refresh handled in there must not take away the overlay in hand
-        if (m_updating)
-        {
-            return;
-        }
-
-        m_updating = true;
-        m_movedPending = false;
         std::erase_if(m_overlays, [&](const auto& entry) {
             return std::find(windows.begin(), windows.end(), entry.first) == windows.end();
         });
@@ -411,7 +352,7 @@ namespace DockCaptionButtons
             {
                 flags |= SWP_NOZORDER;
 
-                // Already shown there, right above the window: nothing to do on this tick (this runs on every move of the window).
+                // Already shown there, right above the window: nothing to do on this tick (it comes 10 times a second).
                 // The real rect, not the last one asked for: something else (a display change) may have moved the overlay.
                 RECT current{};
                 if (IsWindowVisible(overlay.window) && GetWindowRect(overlay.window, &current) && EqualRect(&current, &rect))
@@ -422,9 +363,6 @@ namespace DockCaptionButtons
 
             SetWindowPos(overlay.window, above ? above : (topmost ? HWND_TOPMOST : HWND_TOP), rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, flags);
         }
-
-        FollowProcesses();
-        m_updating = false;
     }
 
     void Overlays::Render(Overlay& overlay) noexcept

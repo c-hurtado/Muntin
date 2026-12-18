@@ -54,8 +54,7 @@ namespace DockCaptionButtons
     public:
         using Click = std::function<void(HWND window, Dock::Edge edge)>;
 
-        // onMoved: a window with buttons moved or resized, Update is due. Called once until the next Update.
-        Overlays(HINSTANCE hinstance, Click onClick, std::function<void()> onMoved);
+        Overlays(HINSTANCE hinstance, Click onClick);
         ~Overlays();
 
         // Shows the buttons on these windows and removes them from all others. Meant to be called often.
@@ -70,18 +69,11 @@ namespace DockCaptionButtons
 
         static LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM) noexcept;
         void Render(Overlay& overlay) noexcept;
-        // Location events only from the processes of the windows with buttons: the system-wide stream is far too busy
-        void FollowProcesses() noexcept;
-        static void CALLBACK LocationChanged(HWINEVENTHOOK, DWORD, HWND window, LONG idObject, LONG idChild, DWORD, DWORD) noexcept;
         std::optional<RECT> FindOwnMinimizeButton(HWND window) noexcept;
 
         HINSTANCE m_hinstance{};
         winrt::com_ptr<IUIAutomation> m_automation; // Created when first needed
         Click m_onClick;
-        std::function<void()> m_onMoved;
-        bool m_movedPending{};
-        bool m_updating{};
-        std::map<DWORD, HWINEVENTHOOK> m_hooks; // by process id
         std::map<HWND, std::unique_ptr<Overlay>> m_overlays; // by docked window
     };
 }
