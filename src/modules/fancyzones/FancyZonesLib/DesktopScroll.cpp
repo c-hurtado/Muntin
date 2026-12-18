@@ -96,6 +96,7 @@ namespace
 
     std::mutex stagePagesLock;
     std::map<HMONITOR, unsigned> publishedStagePages;
+    std::wstring publishedScene; // Under stagePagesLock too: both are what the chips show
 
     std::wstring ParkedFileName()
     {
@@ -111,7 +112,12 @@ namespace
         return result == ERROR_SUCCESS ? color & 0xFFFFFF : RGB(255, 255, 255);
     }
 
-    // A mode chip of the overview. GWLP_USERDATA: its page is in Stage mode.
+    HFONT ChipFont(HWND window) noexcept
+    {
+        return CreateFontW(-MulDiv(14, GetDpiForWindow(window), USER_DEFAULT_SCREEN_DPI), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+    }
+
+    // A chip of the overview: its window text on a dark ground, or on the accent color when GWLP_USERDATA is set
     LRESULT CALLBACK ChipProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) noexcept
     {
         if (message != WM_PAINT)
@@ -123,22 +129,31 @@ namespace
         const HDC dc = BeginPaint(window, &paint);
         RECT rect{};
         GetClientRect(window, &rect);
-        const bool stage = GetWindowLongPtrW(window, GWLP_USERDATA) != 0;
-        const COLORREF back = stage ? AccentColor() : RGB(32, 32, 32);
+        const bool accented = GetWindowLongPtrW(window, GWLP_USERDATA) != 0;
+        const COLORREF back = accented ? AccentColor() : RGB(32, 32, 32);
         const HBRUSH brush = CreateSolidBrush(back);
         FillRect(dc, &rect, brush);
         DeleteObject(brush);
 
-        const HFONT font = CreateFontW(-MulDiv(14, GetDpiForWindow(window), USER_DEFAULT_SCREEN_DPI), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+        const HFONT font = ChipFont(window);
         const auto previous = SelectObject(dc, font);
         const bool light = GetRValue(back) * 299 + GetGValue(back) * 587 + GetBValue(back) * 114 > 150 * 1000;
         SetTextColor(dc, light ? RGB(0, 0, 0) : RGB(255, 255, 255));
         SetBkMode(dc, TRANSPARENT);
-        DrawTextW(dc, stage ? L"Stage" : L"Dock", -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        wchar_t text[512]{};
+        InternalGetWindowText(window, text, ARRAYSIZE(text));
+        DrawTextW(dc, text, -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
         SelectObject(dc, previous);
         DeleteObject(font);
         EndPaint(window, &paint);
         return 0;
+    }
+
+    void ShowModeOnChip(HWND chip, bool stage) noexcept
+    {
+        SetWindowLongPtrW(chip, GWLP_USERDATA, stage);
+        SetWindowTextW(chip, stage ? L"Stage" : L"Dock");
+        InvalidateRect(chip, nullptr, FALSE);
     }
 
     bool IsDown(int key) noexcept
@@ -290,6 +305,7 @@ struct DesktopScroll::Impl
     SIZE chipSize{};
     LONG chipInset{};
     unsigned stagePages{}; // What the chips show
+    RECT sceneRect{}; // The scene chip, which only shows: a click on it does nothing. Empty without one.
     int clickedPage{ -1 }; // Where the click in the overview goes
     HWND clickedWindow{}; // And the window it picked, if any
     bool swallowUp{}; // The click's button-up is not delivered either
@@ -416,8 +432,14 @@ struct DesktopScroll::Impl
                 if (chip >= 0 && OverviewHit::ChipShown(OverviewHit::ChipRect(self->hitView, chip, self->chipSize.cx, self->chipSize.cy, self->chipInset), self->hitWork))
                 {
                     self->stagePages ^= 1u << chip;
-                    SetWindowLongPtrW(self->chips[chip], GWLP_USERDATA, (self->stagePages >> chip) & 1u);
-                    InvalidateRect(self->chips[chip], nullptr, FALSE);
+                    ShowModeOnChip(self->chips[chip], (self->stagePages >> chip) & 1u);
+                    self->swallowUp = true;
+                    self->swallowedAt = GetTickCount64();
+                    return 1;
+                }
+
+                if (PtInRect(&self->sceneRect, info->pt))
+                {
                     self->swallowUp = true;
                     self->swallowedAt = GetTickCount64();
                     return 1;
@@ -819,17 +841,50 @@ struct DesktopScroll::Impl
 
         // A chip per page with its arrange mode, above everything else of the overview
         unsigned publishedStage = 0;
+        std::wstring scene;
         {
             std::lock_guard lock(stagePagesLock);
             if (const auto found = publishedStagePages.find(monitor); found != publishedStagePages.end())
             {
                 publishedStage = found->second;
             }
+
+            scene = publishedScene;
+        }
+
+        const bool showChips = border && FancyZonesSettings::settings().overviewChips;
+
+        // Top left of the work area, beside the zoomed pages
+        sceneRect = {};
+        const HWND sceneChip = showChips ? CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, ChipClassName, L"", WS_POPUP, work.left, work.top, 0, 0, nullptr, nullptr, instance, nullptr) : nullptr;
+        if (sceneChip)
+        {
+            const auto label = scene.empty() ? std::wstring{ L"No scene" } : L"Scene: " + scene;
+            SetWindowTextW(sceneChip, label.c_str());
+            const auto dpi = GetDpiForWindow(sceneChip);
+            SIZE text{};
+            const HDC dc = GetDC(sceneChip);
+            const HFONT font = ChipFont(sceneChip);
+            const auto previous = SelectObject(dc, font);
+            GetTextExtentPoint32W(dc, label.c_str(), static_cast<int>(label.size()), &text);
+            SelectObject(dc, previous);
+            DeleteObject(font);
+            ReleaseDC(sceneChip, dc);
+
+            const LONG inset = MulDiv(ChipInset * 2, dpi, USER_DEFAULT_SCREEN_DPI);
+            // No wider than the room beside the open overview: it must not cover the pages or take their clicks
+            const double middleX = (static_cast<double>(info.rcMonitor.left) + info.rcMonitor.right) / 2;
+            const LONG pageLeft = std::lround(middleX + (info.rcMonitor.left - middleX) * DesktopScroll::OverviewZoom);
+            const LONG room = pageLeft - std::lround(BorderMargin) - inset - (work.left + inset);
+            const LONG width = (std::max)(0L, (std::min)(text.cx + inset * 2, room));
+            sceneRect = { work.left + inset, work.top + inset, work.left + inset + width, work.top + inset + MulDiv(ChipHeight, dpi, USER_DEFAULT_SCREEN_DPI) };
+            SetLayeredWindowAttributes(sceneChip, 0, 0, LWA_ALPHA);
+            ShowWindow(sceneChip, SW_SHOWNOACTIVATE);
         }
 
         stagePages = publishedStage;
         chips.clear();
-        const int chipCount = border ? (std::min)(static_cast<int>(std::lround(limit / screen.height)) + 1, ChipPages) : 0;
+        const int chipCount = showChips ? (std::min)(static_cast<int>(std::lround(limit / screen.height)) + 1, ChipPages) : 0;
         for (int page = 0; page < chipCount; page++)
         {
             const HWND chip = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, ChipClassName, L"", WS_POPUP, work.left, work.top, 0, 0, nullptr, nullptr, instance, nullptr);
@@ -841,7 +896,7 @@ struct DesktopScroll::Impl
             const auto dpi = GetDpiForWindow(chip);
             chipSize = { MulDiv(ChipWidth, dpi, USER_DEFAULT_SCREEN_DPI), MulDiv(ChipHeight, dpi, USER_DEFAULT_SCREEN_DPI) };
             chipInset = MulDiv(ChipInset, dpi, USER_DEFAULT_SCREEN_DPI);
-            SetWindowLongPtrW(chip, GWLP_USERDATA, (stagePages >> page) & 1u);
+            ShowModeOnChip(chip, (stagePages >> page) & 1u);
             SetLayeredWindowAttributes(chip, 0, 0, LWA_ALPHA);
             ShowWindow(chip, SW_SHOWNOACTIVATE);
             chips.push_back(chip);
@@ -914,6 +969,12 @@ struct DesktopScroll::Impl
                     DeleteObject(pages);
                     SetWindowRgn(shade, outside, FALSE);
                     SetLayeredWindowAttributes(shade, 0, static_cast<BYTE>(std::lround(ShadeOpacity * opened)), LWA_ALPHA);
+                }
+
+                if (sceneChip)
+                {
+                    SetLayeredWindowAttributes(sceneChip, 0, static_cast<BYTE>(std::lround(255 * opened)), LWA_ALPHA);
+                    SetWindowPos(sceneChip, HWND_TOPMOST, sceneRect.left, sceneRect.top, sceneRect.right - sceneRect.left, sceneRect.bottom - sceneRect.top, SWP_NOACTIVATE);
                 }
 
                 // With the border, which was just raised: the chips move when it does
@@ -1193,6 +1254,12 @@ struct DesktopScroll::Impl
             DestroyWindow(chip);
         }
 
+        if (sceneChip)
+        {
+            DestroyWindow(sceneChip);
+        }
+
+        sceneRect = {};
         const unsigned chosenStage = stagePages;
         const unsigned chosen = chips.empty() ? 0 : chosenStage ^ publishedStage;
         chips.clear();
@@ -1439,6 +1506,12 @@ void DesktopScroll::PublishStagePages(std::map<HMONITOR, unsigned> pages) noexce
 {
     std::lock_guard lock(stagePagesLock);
     publishedStagePages = std::move(pages);
+}
+
+void DesktopScroll::PublishScene(std::wstring name) noexcept
+{
+    std::lock_guard lock(stagePagesLock);
+    publishedScene = std::move(name);
 }
 
 HWND DesktopScroll::TakeLandedWindow() noexcept

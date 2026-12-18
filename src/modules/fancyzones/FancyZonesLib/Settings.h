@@ -125,6 +125,7 @@ struct Settings
     bool perPageModes = false; // Each scroll page of a monitor has its own arrange mode (pageModes); off: the global mode rules every page
     PageModes::Table pageModes;
     bool desktopScrollOverview = false; // Scrolling the desktop zooms out to the pages, and ends on a page
+    bool overviewChips = true; // The overview shows the scene chip and a mode chip per page
     int desktopScrollPages = 2; // Pages each monitor scrolls through, the first included, at most MaxDesktopScrollPages. 1: no scrolling.
     bool dockEdgeSnap = true; // A window dragged to the left or right edge docks there without Shift, like Windows snap
     int dockEdgeSnapBand = 12; // Pixels from that edge within which it docks

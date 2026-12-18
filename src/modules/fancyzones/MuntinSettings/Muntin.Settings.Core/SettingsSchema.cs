@@ -43,11 +43,13 @@ public static class SettingsSchema
     public static readonly SettingDef DockAnticipation = new("fancyzones_dockAnticipation", SettingKind.Bool, false, "Pull back slightly before a move");
     public static readonly SettingDef StageAnimatePromote = new("fancyzones_stageAnimatePromote", SettingKind.Bool, false, "Animate promoting from the strip");
     public static readonly SettingDef DesktopScrollOverview = new("fancyzones_desktopScrollOverview", SettingKind.Bool, false, "Zoom out while scrolling the desktop");
+    public static readonly SettingDef OverviewChips = new("fancyzones_overviewChips", SettingKind.Bool, true, "Show scene and mode chips in the overview");
 
     public static readonly SettingDef[] Toggles =
     [
         ShiftDrag, DockEdgeSnap, DockAutoTile, OverrideSnapHotkeys, DockCaptionButtons, DockMiddleClickExpand,
         DockAnimation, DockAnticipation, StageAnimatePromote, DesktopScrollOverview,
+        OverviewChips,
     ];
 
     // Choices (Settings.cpp clamps each to its table's range)

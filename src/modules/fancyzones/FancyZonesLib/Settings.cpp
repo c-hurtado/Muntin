@@ -168,6 +168,8 @@ void FancyZonesSettings::LoadSettings()
             m_settings.desktopScrollOverview = *val;
         }
 
+        m_settings.overviewChips = values.get_bool_value(NonLocalizable::OverviewChipsID).value_or(true);
+
         if (auto val = values.get_int_value(NonLocalizable::DesktopScrollPagesID))
         {
             m_settings.desktopScrollPages = *val > 0 ? (std::min)(*val, MaxDesktopScrollPages) : MaxDesktopScrollPages; // 0 meant no limit before

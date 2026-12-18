@@ -526,7 +526,8 @@ internal sealed class SettingsView
             Icon(Toggle(S.DockAnimation, "Windows glide to their new places."), ""),
             Icon(Toggle(S.DockAnticipation, null, () => Animations, needsAnimations), ""),
             Icon(Combo(S.DockMotionCurve, S.MotionChoices, "Spring overshoots a little; Ease settles without overshoot."), ""), // Not greyed, like the tray
-            Icon(Toggle(S.DesktopScrollOverview), ""));
+            Icon(Toggle(S.DesktopScrollOverview), ""),
+            Icon(Toggle(S.OverviewChips, "The scene name, and a Dock/Stage switch on each page."), "\uE8EC"));
     }
 
     private FrameworkElement BuildSpacing()

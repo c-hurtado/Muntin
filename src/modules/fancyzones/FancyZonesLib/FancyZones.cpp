@@ -207,7 +207,7 @@ namespace
     constexpr UINT_PTR StageEnterTimerId = 0x53544732;
     constexpr UINT_PTR StageDragTimerId = 0x53544733; // live feedback of an edge drag, ~25 Hz
     constexpr UINT StageEnterDelayMillis = 700;
-    constexpr UINT StageModeChangeDelayMillis = 100; // Modes changed by the user: nothing is starting up, and Enter itself waits for windows on their way back
+    constexpr UINT StageModeChangeDelayMillis = 100; // Modes changed by the user: nothing is starting up, and Enter still waits out a Leave's restores
 
     // wparam of WM_PRIV_SNAP_HOTKEY; lparam is the key for the first two and the pixels for the last two
     constexpr WPARAM DockKeyMove = 0;
@@ -1764,6 +1764,12 @@ void FancyZones::RefreshPageModes(bool force) noexcept
 
     m_stageKeyGate.Reset();
     m_stageMaskSent = false;
+    // Per-page modes off over a global Stage: no page scrolls any more, so what waits on the other pages comes back now
+    if (wasOn && !settings.perPageModes && Arrange::IsStage() && m_desktopScroll)
+    {
+        m_desktopScroll->ReturnAll();
+    }
+
     if (Arrange::AnyStage())
     {
         m_dockNewWindows.clear();
@@ -2675,6 +2681,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
         if (CompareStringOrdinal(m_sceneName.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL)
         {
             m_sceneName.clear();
+            DesktopScroll::PublishScene(m_sceneName);
         }
 
         return layouts.DeleteNamed(name);
@@ -2709,6 +2716,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
         {
             m_dockLoadName = name;
             m_sceneName = layouts.StoredName(name);
+            DesktopScroll::PublishScene(m_sceneName);
             PostMessageW(m_window, WM_PRIV_DOCK_LOAD, 0, 0);
         }
 
@@ -2766,6 +2774,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
 
     layouts.SaveNamed(name, std::move(trees), std::move(pageTrees));
     m_sceneName = layouts.StoredName(name);
+    DesktopScroll::PublishScene(m_sceneName);
 
     // The mode of every page, so that the scene brings back how each page is arranged and not only what is docked
     {

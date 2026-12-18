@@ -229,6 +229,7 @@ A value outside the allowed range is brought back to the nearest allowed value.
 | `fancyzones_dockAnticipation` | Windows pull back slightly before they move. Moves to a desktop page pull back only with the ease curve. Nothing moves without `fancyzones_dockAnimation`, so the settings window grays it out then. | `false` |
 | `fancyzones_dockMiddleClickExpand` | A middle click on a title bar expands its window into the open space | `true` |
 | `fancyzones_desktopScrollOverview` | Scrolling the desktop zooms out to the pages (see "Scroll the desktop") | `false` |
+| `fancyzones_overviewChips` | The overview shows the name of the scene in force, and on each page a chip that switches it between Dock and Stage | `true` |
 | `fancyzones_desktopScrollPages` | How many pages each monitor scrolls through, the first included, empty pages too: 1 to 4. 1 turns scrolling off, and Shift+Win+Down doesn't take a window past the last page. | 2 |
 | `fancyzones_dockEdgeSnap` | A window dragged to the left or right edge of a screen docks there without Shift, like Windows snap. The top edge is left to Windows (it maximizes), and the bottom edge is the taskbar. Only with `fancyzones_shiftDrag` on. | `true` |
 | `fancyzones_dockEdgeSnapBand` | How close to that edge, in pixels, the cursor must be (1 to 100) | 12 |

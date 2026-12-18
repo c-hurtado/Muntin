@@ -253,8 +253,8 @@ public sealed class SettingsSchemaTests
     [Fact]
     public void TogglesMatchTheTrayOrder()
     {
-        Assert.Equal(10, SettingsSchema.Toggles.Length);
+        Assert.Equal(11, SettingsSchema.Toggles.Length);
         Assert.Equal("fancyzones_shiftDrag", SettingsSchema.Toggles[0].Key);
-        Assert.Equal("fancyzones_desktopScrollOverview", SettingsSchema.Toggles[^1].Key);
+        Assert.Equal("fancyzones_overviewChips", SettingsSchema.Toggles[^1].Key);
     }
 }
