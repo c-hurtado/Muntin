@@ -22,6 +22,7 @@
 #include <FancyZonesLib/Arrange.h>
 #include <FancyZonesLib/DockMotion.h>
 #include <FancyZonesLib/ModuleConstants.h>
+#include <FancyZonesLib/OverviewHit.h>
 #include <FancyZonesLib/Settings.h>
 #include <FancyZonesLib/WindowUtils.h>
 
@@ -42,6 +43,8 @@ namespace
     constexpr double EasePerFrame = 0.3; // Going to the page of a window
     constexpr double GlidePerFrame = 0.1; // Under the wheel: the windows keep gliding after the last notch
     constexpr double ZoomPerFrame = 0.2;
+    constexpr double OverviewClickZoom = 0.9; // The overview is open enough to be clicked: before that a click goes to the windows
+    constexpr ULONGLONG SwallowUpMillis = 5000; // A swallowed click's button-up is swallowed too, if it comes within this
     constexpr double ArrivedPixels = 1.0;
     constexpr double ArrivedZoom = 0.002;
     constexpr LONG BorderPixels = 2;
@@ -238,6 +241,16 @@ struct DesktopScroll::Impl
     bool scrolling{};
     bool returnPending{};
     bool settleNow{};
+    // Interactive overview: only touched on the scroll thread (the hook runs on it, through Pump)
+    bool overviewOpen{};
+    OverviewHit::View hitView{};
+    std::vector<OverviewHit::Thumb> hitThumbs;
+    RECT hitWork{}; // Only this part of the monitor is covered by the overview: the taskbar keeps its clicks
+    int hitPages{};
+    int clickedPage{ -1 }; // Where the click in the overview goes
+    HWND clickedWindow{}; // And the window it picked, if any
+    bool swallowUp{}; // The click's button-up is not delivered either
+    ULONGLONG swallowedAt{};
     bool steering{}; // The wheel drives this scroll: others have a destination
     HWND followed{}; // The scroll goes to the page of this window, which came to the foreground
     HWND pendingFollow{}; // Came to the foreground during a scroll: the next one goes there
@@ -315,6 +328,39 @@ struct DesktopScroll::Impl
             if (wparam == WM_MOUSEWHEEL && !Arrange::IsStage() && (IsDown(VK_LWIN) || IsDown(VK_RWIN)) && IsDown(VK_SHIFT) && !IsDown(VK_CONTROL) && !IsDown(VK_MENU) && !IsDown(VK_LBUTTON))
             {
                 PostMessageW(self->window, WM_SCROLL_WHEEL, static_cast<WPARAM>(static_cast<short>(HIWORD(info->mouseData))), MAKELPARAM(info->pt.x, info->pt.y));
+                return 1;
+            }
+
+            // The button-up of a click the overview took: balanced with its down, and never kept for long
+            if (wparam == WM_LBUTTONUP && self->swallowUp)
+            {
+                self->swallowUp = false;
+                if (GetTickCount64() - self->swallowedAt < SwallowUpMillis)
+                {
+                    return 1;
+                }
+            }
+
+            if (wparam == WM_LBUTTONDOWN)
+            {
+                self->swallowUp = false; // A new down means the old up is gone
+            }
+
+            if (wparam == WM_LBUTTONDOWN && self->overviewOpen && self->hitView.zoom < OverviewClickZoom && !self->settleNow && PtInRect(&self->hitWork, info->pt))
+            {
+                const auto window = OverviewHit::WindowAt(self->hitView, self->hitThumbs, info->pt);
+                int page = OverviewHit::PageAt(self->hitView, info->pt, self->hitPages);
+                if (window)
+                {
+                    const auto thumb = std::find_if(self->hitThumbs.begin(), self->hitThumbs.end(), [&](const OverviewHit::Thumb& candidate) { return candidate.window == window; });
+                    page = DesktopScroll::PageOf(thumb->canvasTop, thumb->height, OverviewHit::ScreenHeight(self->hitView));
+                }
+
+                self->clickedPage = page;
+                self->clickedWindow = window;
+                self->settleNow = true;
+                self->swallowUp = true;
+                self->swallowedAt = GetTickCount64();
                 return 1;
             }
 
@@ -596,6 +642,8 @@ struct DesktopScroll::Impl
 
         scrolling = true;
         settleNow = false;
+        clickedPage = -1;
+        clickedWindow = nullptr;
         steering = !destination;
         scrolledMonitor = monitor;
         Collect(screen, monitor, info);
@@ -682,6 +730,8 @@ struct DesktopScroll::Impl
         const double middle = (static_cast<double>(info.rcMonitor.left) + info.rcMonitor.right) / 2;
         const double monitorWidth = static_cast<double>(info.rcMonitor.right) - info.rcMonitor.left;
         const auto draw = [&](double offset, double zoom) {
+            hitView.offset = offset;
+            hitView.zoom = zoom;
             for (auto& thumbnail : thumbnails)
             {
                 const auto& entry = *thumbnail.entry;
@@ -743,6 +793,17 @@ struct DesktopScroll::Impl
 
         double position = screen.offset;
         double zoom = 1.0;
+        // The same rect and offsets the drawing uses, so the hit test and the picture agree
+        hitView = { info.rcMonitor, position, zoom };
+        hitWork = work;
+        hitThumbs.clear();
+        for (const auto& thumbnail : thumbnails)
+        {
+            const auto& entry = *thumbnail.entry;
+            hitThumbs.push_back({ entry.window, entry.canvasTop - screen.top, entry.left, entry.width, entry.height });
+        }
+
+        hitPages = static_cast<int>(std::lround(limit / screen.height)) + 1;
         draw(position, zoom);
         DwmFlush();
         if (overlay)
@@ -771,6 +832,7 @@ struct DesktopScroll::Impl
 
         bool settling = destination.has_value() || !overlay;
         bool quit = false;
+        overviewOpen = overview;
         // Going to a page: with the ease curve the position follows it over time, instead of closing in by a share per frame
         const bool easing = destination && FancyZonesSettings::settings().dockMotionCurve == 1;
         const bool pullBack = FancyZonesSettings::settings().dockAnticipation;
@@ -796,7 +858,7 @@ struct DesktopScroll::Impl
                 // A click stops the glide: only the real windows can take the next one
                 if (!destination)
                 {
-                    target = restingOffset(position);
+                    target = clickedPage >= 0 ? std::clamp(static_cast<double>(clickedPage) * screen.height, 0.0, limit) : restingOffset(position);
                 }
 
                 position = target;
@@ -834,6 +896,15 @@ struct DesktopScroll::Impl
 
             draw(position, zoom);
             DwmFlush();
+        }
+
+        overviewOpen = false;
+        hitThumbs.clear();
+        // A clicked thumbnail takes the focus when its page lands
+        const HWND followedBefore = followed;
+        if (clickedWindow && IsWindow(clickedWindow))
+        {
+            followed = clickedWindow;
         }
 
         const HWND foregroundBefore = GetForegroundWindow();
@@ -895,6 +966,8 @@ struct DesktopScroll::Impl
             Refocus(screen, monitor, shown);
         }
 
+        followed = followedBefore;
+        clickedWindow = nullptr;
         const int page = static_cast<int>(std::lround(screen.offset / screen.height));
         const bool wasOnPage = previousOffset == std::floor(previousOffset / screen.height) * screen.height;
         const bool onPage = screen.offset == page * static_cast<double>(screen.height);
