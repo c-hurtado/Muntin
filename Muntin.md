@@ -67,6 +67,8 @@ Three more shortcuts act on a docked window, and on any other window the keys ke
 | Add Alt | 25 pixels |
 | Add Ctrl | 300 pixels |
 
+**Put it back:** Win+Ctrl+Z undoes the last move: a drag, a resize, a dock key, a middle-click expand or a recalled layout, with the neighbors as they were. Press it again to go further back, up to 20 moves. It needs `fancyzones_overrideSnapHotkeys`, and it does nothing in Stage mode. Moves between scroll pages and windows docked by themselves as they open are not undone.
+
 Nothing happens when no split runs in that direction next to the window. Win+plus and Win+minus are the Windows Magnifier keys: on a docked window Muntin takes them.
 
 ### Dock new windows by themselves

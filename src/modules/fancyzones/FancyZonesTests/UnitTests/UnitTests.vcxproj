@@ -50,6 +50,7 @@
     <ClCompile Include="Scenes.Spec.cpp" />
     <ClCompile Include="StatusFeed.Spec.cpp" />
     <ClCompile Include="OverviewHit.Spec.cpp" />
+    <ClCompile Include="PlacementHistory.Spec.cpp" />
     <ClCompile Include="StageKeys.Spec.cpp" />
     <ClCompile Include="StageMouse.Spec.cpp" />
     <ClCompile Include="StageStripPlan.Spec.cpp" />

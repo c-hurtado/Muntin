@@ -10,6 +10,7 @@
 
 #include <FancyZonesLib/Arrange.h>
 #include <FancyZonesLib/DesktopScroll.h>
+#include <FancyZonesLib/PlacementHistory.h>
 #include <FancyZonesLib/DockMotion.h>
 #include <FancyZonesLib/DockCaptionButtons.h>
 #include <FancyZonesLib/DraggingState.h>
@@ -213,6 +214,7 @@ namespace
     constexpr WPARAM DockKeyMove = 0;
     constexpr WPARAM DockKeyFocus = 1;
     constexpr WPARAM DockKeyFlip = 2;
+    constexpr WPARAM DockKeyUndo = 6; // Win+Ctrl+Z
     constexpr WPARAM DockKeyGrowWidth = 3;
     constexpr WPARAM DockKeyGrowHeight = 4;
     constexpr WPARAM DockKeyPage = 5; // Shift+Win+Up/Down on a Stage page: take the window to the page above or below
@@ -501,6 +503,11 @@ private:
     void DockClaim(HWND window) noexcept;
     void DockVisibility(HWND window, bool minimizing) noexcept;
     void DockSlot(int key, bool save) noexcept;
+    // Placement undo: called before a move, with the windows it is about
+    void RememberPlacement(HWND window) noexcept;
+    void RememberWindow(PlacementHistory::Entry& entry, HWND window) const noexcept;
+    std::optional<bool> PlacementDiffers(const PlacementHistory::Entry& entry) const noexcept; // Empty: it isn't on screen now
+    void UndoPlacement() noexcept;
     void DockMoveByKey(DWORD vkCode) noexcept;
     void DockExpand(HWND window, POINT click) noexcept; // A middle click at that point, on the window or not
     void DockKey(WPARAM kind, LONG pixels) noexcept;
@@ -535,6 +542,8 @@ private:
     StageKeys::Gate m_stageKeyGate; // The stage chords that were swallowed (their key-up is swallowed too) and the actions waiting
     bool m_stageMaskSent{}; // A mask key went out during this Win press
     DWORD m_dockSlotKey{}; // Key of the dock hotkey that is held down, for those that act once per press
+    PlacementHistory::Stack m_placements;
+    std::pair<HWND, ULONGLONG> m_lastResize{}; // A held resize key is one move, not one per repeat
     struct DockNewWindow
     {
         HWND window;
@@ -707,6 +716,11 @@ FancyZones::VirtualDesktopChanged() noexcept
 void FancyZones::MoveSizeStart(HWND window, HMONITOR monitor)
 {
     m_resizedWindow = nullptr;
+    if (CanDockMove(window))
+    {
+        RememberPlacement(window); // Before the drag takes it out of its place
+    }
+
     m_windowMouseSnapper = WindowMouseSnap::Create(window, m_workAreaConfiguration.GetAllWorkAreas());
     if (m_windowMouseSnapper)
     {
@@ -954,6 +968,18 @@ FancyZones::OnKeyDown(PKBDLLHOOKSTRUCT info) noexcept
         }
     }
 
+    // Win+Ctrl+Z puts the last move back. With nothing to put back the keys stay with Windows.
+    if (dockKeys && win && ctrl && !alt && !shift && info->vkCode == 'Z' && !Arrange::IsStage() && FancyZonesSettings::settings().overrideSnapHotkeys && !m_windowMouseSnapper && !m_placements.Empty())
+    {
+        if (m_dockSlotKey != info->vkCode)
+        {
+            m_dockSlotKey = info->vkCode;
+            PostMessageW(m_window, WM_PRIV_SNAP_HOTKEY, DockKeyUndo, 0);
+        }
+
+        return true;
+    }
+
     // Win+J turns the split of a docked window. Win+minus and Win+plus resize it: its width, with Shift its height; by a little with Alt,
     // by a lot with Ctrl. They repeat while held, and on any other window the keys keep their Windows meaning.
     if (dockKeys && win && FancyZonesSettings::settings().overrideSnapHotkeys && !m_windowMouseSnapper)
@@ -1130,6 +1156,10 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             {
                 DockMoveByKey(static_cast<DWORD>(lparam));
             }
+            else if (wparam == DockKeyUndo)
+            {
+                UndoPlacement();
+            }
             else if (wparam == DockKeyPage)
             {
                 DockMoveToPage(GetForegroundWindow(), lparam == VK_UP ? Dock::Edge::Top : Dock::Edge::Bottom);
@@ -1297,6 +1327,7 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                     {
                         DockLayouts::instance().RemoveWindow(landed); // The page it left closes the gap when it is back
                         workArea->DockOnSide(landed, m_dockCarriedSide);
+                        m_placements.Arrived(landed);
                         m_dockCarried = nullptr;
                     }
                     else
@@ -2147,6 +2178,7 @@ void FancyZones::DockExpand(HWND window, POINT click) noexcept
         return;
     }
 
+    RememberPlacement(window);
     if (FancyZonesWindowUtils::IsWindowMaximized(window))
     {
         ShowWindow(window, SW_RESTORE);
@@ -2188,6 +2220,11 @@ void FancyZones::DockExpand(HWND window, POINT click) noexcept
     const auto& area = target->GetWorkAreaRect();
     const bool sideBySide = area.width() >= area.height();
     const bool first = sideBySide ? rect.left + rect.right < area.left() + area.right() : rect.top + rect.bottom < area.top() + area.bottom();
+    if (const auto remembered = m_placements.Top())
+    {
+        RememberWindow(*remembered, partner);
+    }
+
     if (FancyZonesWindowUtils::IsWindowMaximized(partner))
     {
         ShowWindow(partner, SW_SHOWNOACTIVATE); // The layout skips maximized windows
@@ -2213,6 +2250,14 @@ void FancyZones::DockKey(WPARAM kind, LONG pixels) noexcept
     {
         if (workArea && workArea->DockTree().Find(window))
         {
+            constexpr ULONGLONG repeatMillis = 600; // Longer than the delay before a held key repeats
+            const auto now = GetTickCount64();
+            if (kind == DockKeyFlip || m_lastResize.first != window || now - m_lastResize.second > repeatMillis)
+            {
+                RememberPlacement(window);
+            }
+
+            m_lastResize = { kind == DockKeyFlip ? nullptr : window, now };
             if (kind == DockKeyFlip)
             {
                 workArea->DockToggleSplit(window);
@@ -2263,7 +2308,13 @@ void FancyZones::DockNewWindows() noexcept
 
         // A window that opens maximized or can't be resized stays as it is
         const bool resizable = FancyZonesWindowUtils::HasStyle(GetWindowLong(window, GWL_STYLE), WS_THICKFRAME) && !FancyZonesWindowUtils::IsWindowMaximized(window);
-        return !m_windowMouseSnapper && resizable && FancyZonesWindowProcessing::IsProcessableAutomatically(window) && CanDockMove(window) && DockAuto(window);
+        if (m_windowMouseSnapper || !resizable || !FancyZonesWindowProcessing::IsProcessableAutomatically(window) || !CanDockMove(window) || !DockAuto(window))
+        {
+            return false;
+        }
+
+        m_placements.Arrived(window);
+        return true;
     });
 
     if (m_dockNewWindows.empty())
@@ -2359,6 +2410,7 @@ void FancyZones::DockMoveWindow(HWND window, Dock::Edge edge) noexcept
         return;
     }
 
+    RememberPlacement(window);
     bool moved = false;
     const bool sideways = edge == Dock::Edge::Left || edge == Dock::Edge::Right;
     if (!Arrange::IsStageFor(window) && FancyZonesSettings::settings().dockAnimation && m_dockMotion && (sideways || IsDocked(window)))
@@ -2815,6 +2867,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
 void FancyZones::DockLoad(std::wstring name) noexcept
 {
     m_dockLoadName.clear();
+    RememberPlacement(nullptr);
     auto trees = DockLayouts::instance().Named(name);
     auto pageTrees = DockLayouts::instance().NamedPages(name);
     const auto& workAreas = m_workAreaConfiguration.GetAllWorkAreas();
@@ -2972,6 +3025,8 @@ void FancyZones::DockSlot(int key, bool save) noexcept
         return;
     }
 
+    RememberPlacement(nullptr);
+
     // A window is docked in one place only
     for (const auto leaf : tree->Leaves())
     {
@@ -2992,6 +3047,199 @@ void FancyZones::DockSlot(int key, bool save) noexcept
     }
 
     workArea->ShowLayoutNameLabel(L"Dock layout " + std::to_wstring(key));
+}
+
+void FancyZones::RememberWindow(PlacementHistory::Entry& entry, HWND window) const noexcept
+{
+    PlacementHistory::Moved moved{ window };
+    if (window && GetWindowRect(window, &moved.rect))
+    {
+        moved.placement.length = sizeof(WINDOWPLACEMENT);
+        GetWindowPlacement(window, &moved.placement);
+        moved.maximized = FancyZonesWindowUtils::IsWindowMaximized(window);
+        entry.windows.push_back(moved);
+    }
+}
+
+void FancyZones::RememberPlacement(HWND window) noexcept
+{
+    // A click on a title bar, or a key with nowhere to go, moved nothing: what was remembered for it would only take up a step
+    if (const auto top = m_placements.Top(); top && PlacementDiffers(*top) == false)
+    {
+        m_placements.DropTop();
+    }
+
+    PlacementHistory::Entry entry;
+    for (const auto& [monitor, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+    {
+        if (workArea && !Arrange::IsStageOn(monitor))
+        {
+            entry.layouts.push_back({ workArea->UniqueId().toString(), DockLayouts::instance().Page(workArea->UniqueId()), workArea->DockTree().Clone() });
+        }
+    }
+
+    if (!entry.layouts.empty())
+    {
+        RememberWindow(entry, window);
+        m_placements.Push(std::move(entry));
+    }
+}
+
+namespace
+{
+    // A window an old layout can't have back: closed, parked on another page, or on another virtual desktop
+    bool IsOutOfReach(HWND window) noexcept
+    {
+        return !IsWindow(window) || DesktopScroll::IsParked(window) || !VirtualDesktop::instance().IsWindowOnCurrentDesktop(window);
+    }
+}
+
+// Whether putting the entry back would change anything: every layout of it must be on screen (its desktop, its page)
+std::optional<bool> FancyZones::PlacementDiffers(const PlacementHistory::Entry& entry) const noexcept
+{
+    bool differs = false;
+    std::set<HWND> docked;
+    for (const auto& layout : entry.layouts)
+    {
+        const WorkArea* target = nullptr;
+        for (const auto& [monitor, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        {
+            if (workArea && !Arrange::IsStageOn(monitor) && workArea->UniqueId().toString() == layout.key)
+            {
+                target = workArea.get();
+            }
+        }
+
+        if (!target || DockLayouts::instance().Page(target->UniqueId()) != layout.page)
+        {
+            return std::nullopt;
+        }
+
+        auto before = layout.tree.Clone();
+        PlacementHistory::Prune(before, IsOutOfReach);
+        for (const auto leaf : before.Leaves())
+        {
+            if (leaf->window)
+            {
+                docked.insert(leaf->window);
+            }
+        }
+
+        auto current = target->DockTree().Clone();
+        PlacementHistory::Prune(current, [&](HWND window) { return !before.Find(window) && std::find(entry.arrived.begin(), entry.arrived.end(), window) != entry.arrived.end(); });
+        differs = differs || !PlacementHistory::SameShape(before.root.get(), current.root.get());
+    }
+
+    for (const auto& moved : entry.windows)
+    {
+        RECT rect{};
+        if (!docked.contains(moved.window) && !DesktopScroll::IsParked(moved.window) && GetWindowRect(moved.window, &rect))
+        {
+            differs = differs || !EqualRect(&rect, &moved.rect) || moved.maximized != FancyZonesWindowUtils::IsWindowMaximized(moved.window);
+        }
+    }
+
+    return differs;
+}
+
+void FancyZones::UndoPlacement() noexcept
+{
+    if (Arrange::IsStage() || m_windowMouseSnapper)
+    {
+        return;
+    }
+
+    auto entry = m_placements.TakeNewest([this](const PlacementHistory::Entry& candidate) { return PlacementDiffers(candidate) == true; });
+    if (!entry)
+    {
+        return;
+    }
+
+    // All the trees first, then the windows: a window that changed monitors must not be in two of them when one is applied
+    std::vector<WorkArea*> restored;
+    std::set<HWND> docked;
+    std::vector<std::pair<WorkArea*, HWND>> newcomers;
+    for (auto& layout : entry->layouts)
+    {
+        for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        {
+            if (!workArea || workArea->UniqueId().toString() != layout.key)
+            {
+                continue;
+            }
+
+            PlacementHistory::Prune(layout.tree, IsOutOfReach);
+            for (const auto window : entry->arrived)
+            {
+                if (workArea->DockTree().Find(window) && !layout.tree.Find(window))
+                {
+                    newcomers.emplace_back(workArea.get(), window);
+                }
+            }
+
+            for (const auto leaf : layout.tree.Leaves())
+            {
+                leaf->placedAt = 0; // Not yet where the layout says: that doesn't make it a window that was moved away
+                if (leaf->window)
+                {
+                    docked.insert(leaf->window);
+                }
+            }
+
+            workArea->DockTree() = std::move(layout.tree);
+            restored.push_back(workArea.get());
+        }
+    }
+
+    // A tree that isn't part of the entry may hold one of these windows by now
+    for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+    {
+        if (workArea && std::find(restored.begin(), restored.end(), workArea.get()) == restored.end())
+        {
+            for (const auto window : docked)
+            {
+                workArea->UndockWindow(window);
+            }
+        }
+    }
+
+    for (const auto workArea : restored)
+    {
+        workArea->ApplyDockLayout();
+    }
+
+    for (const auto& [workArea, window] : newcomers)
+    {
+        if (!docked.contains(window) && !IsOutOfReach(window))
+        {
+            workArea->DockAuto(window, nullptr);
+        }
+    }
+
+    for (const auto& moved : entry->windows)
+    {
+        if (docked.contains(moved.window) || !IsWindow(moved.window) || IsIconic(moved.window) || DesktopScroll::IsParked(moved.window))
+        {
+            continue;
+        }
+
+        if (moved.maximized)
+        {
+            auto placement = moved.placement;
+            placement.flags |= WPF_ASYNCWINDOWPLACEMENT;
+            SetWindowPlacement(moved.window, &placement);
+            continue;
+        }
+
+        if (FancyZonesWindowUtils::IsWindowMaximized(moved.window))
+        {
+            ShowWindow(moved.window, SW_RESTORE);
+        }
+
+        SetWindowPos(moved.window, nullptr, moved.rect.left, moved.rect.top, moved.rect.right - moved.rect.left, moved.rect.bottom - moved.rect.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);    }
+
+    DockLayouts::instance().SaveData();
+    UpdateCaptionButtons();
 }
 
 HMONITOR FancyZones::WorkAreaKeyFromWindow(HWND window) noexcept

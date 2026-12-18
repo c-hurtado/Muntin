@@ -73,6 +73,7 @@
     <ClInclude Include="StatusFeed.h" />
     <ClInclude Include="DecisionJournal.h" />
     <ClInclude Include="DockTree.h" />
+    <ClInclude Include="PlacementHistory.h" />
     <ClInclude Include="FancyZonesData\DockLayouts.h" />
     <ClInclude Include="ModuleConstants.h" />
     <ClInclude Include="MonitorUtils.h" />
