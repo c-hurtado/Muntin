@@ -326,7 +326,7 @@ std::optional<Target> Tree::TargetFromPoint(const RECT& area, POINT pt, int gap,
     bool found = edgesOnly || nearestAreaEdge.first < edgeBand;
     if (nearestAreaEdge.first < edgeBand)
     {
-        target = Target{ .node = nullptr, .edge = nearestAreaEdge.second, .fill = false, .preview = HalfAt(area, nearestAreaEdge.second) };
+        target = Target{ .node = nullptr, .edge = nearestAreaEdge.second, .fill = false, .preview = HalfAt(area, nearestAreaEdge.second), .edgeDrop = true };
     }
 
     const auto hitTest = [&](Node& node, const RECT& rect, size_t) {
@@ -424,15 +424,16 @@ void Tree::Insert(HWND window, const std::wstring& app, const Target& target)
     }
 
     // A window docked against the whole work area leaves no hole: without this, the empty half next to the first window would stay
-    // as a quarter of the screen that nothing uses. With nothing on screen there is no such hole to close; the whole tree is reset below.
+    // as a quarter of the screen that nothing uses. With only hidden windows the slot stays, and they keep their place for when they return.
     if (!target.node && root && Occupies(*root))
     {
         DropOpenSlots(root);
     }
 
-    // Nothing on screen (only hidden windows and empty slots, kept for apps or not): at an edge the window docks as on an empty
-    // work area, the half it was dropped on. Their places are forgotten; keeping them would give the window the whole work area.
-    if (!target.node && root && !Occupies(*root))
+    // Docked windows that are all hidden (minimized, closed to the tray) would give the window the whole work area:
+    // with no empty slot beside them they leave the layout, and the window docks as on an empty work area. Any empty slot keeps the tree.
+    // A drop by hand at an edge asks for that half, so with nothing on screen it forgets those slots too.
+    if (!target.node && root && !Occupies(*root) && (target.edgeDrop || !HasEmptySlot(*root)))
     {
         root.reset();
     }

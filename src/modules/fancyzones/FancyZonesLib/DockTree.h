@@ -42,6 +42,7 @@ namespace Dock
         Edge edge{};
         bool fill{}; // node is an empty slot taken over by the window
         RECT preview{};
+        bool edgeDrop{}; // dropped by hand at an edge of the work area
     };
 
     class Tree

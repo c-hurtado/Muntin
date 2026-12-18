@@ -405,6 +405,18 @@ namespace FancyZonesUnitTests
             Assert::IsFalse(tree.HasSlotKeptForApp());
         }
 
+        TEST_METHOD (DockingWithoutADragKeepsSlotsWhenNoWindowTakesSpace)
+        {
+            auto tree = SideBySide();
+            KeepSlot(tree, m_a, L"a.exe");
+            tree.Find(m_b)->hidden = true;
+
+            tree.InsertAtEdge(m_c, L"", m_area, 0, Dock::Edge::Left);
+
+            Assert::IsNotNull(tree.Find(m_b));
+            Assert::IsTrue(tree.HasSlotKeptForApp());
+        }
+
         TEST_METHOD (EdgeDropClosesNestedEmptySlots)
         {
             Dock::Tree tree;
@@ -859,15 +871,15 @@ namespace FancyZonesUnitTests
             CustomAssert::AreEqual(RECT{ 500, 400, 1000, 800 }, RectOf(tree, m_c));
         }
 
-        TEST_METHOD (DockingAtAnEdgeWithOnlyHiddenWindowsTakesHalf)
+        TEST_METHOD (DockingAtAnEdgeWithOnlyHiddenWindowsTakesTheArea)
         {
             Dock::Tree tree;
             DockAt(tree, m_a, { 10, 400 });
             tree.Find(m_a)->hidden = true;
 
             tree.InsertAtEdge(m_c, L"", m_area, 0, Dock::Edge::Right);
-            CustomAssert::AreEqual(RECT{ 500, 0, 1000, 800 }, RectOf(tree, m_c));
-            Assert::IsNull(tree.Find(m_a));
+            CustomAssert::AreEqual(RECT{ 0, 0, 1000, 800 }, RectOf(tree, m_c));
+            Assert::IsNotNull(tree.Find(m_a));
         }
 
         TEST_METHOD (HiddenWindowsAndKeptSlotsShowNothing)
