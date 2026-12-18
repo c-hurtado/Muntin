@@ -14,13 +14,10 @@ public :
     std::map<HWND, ZoneIndexSet> SnappedWindows() const noexcept;
     ZoneIndexSet GetZoneIndexSetFromWindow(HWND window) const noexcept;
     bool IsZoneEmpty(ZoneIndex zoneIndex) const noexcept;
-    
-    void CycleWindows(HWND window, bool reverse);
 
 private:
     std::map<HWND, ZoneIndexSet> m_windowIndexSet{};
     std::map<ZoneIndexSet, std::vector<HWND>> m_windowsByIndexSets{};
 
     void InsertWindowIntoZone(HWND window, std::optional<size_t> tabSortKeyWithinZone, const ZoneIndexSet& indexSet);
-    HWND GetNextZoneWindow(ZoneIndexSet indexSet, HWND current, bool reverse) noexcept;
 };

@@ -64,7 +64,6 @@ public:
     void ShowLayoutNameLabel(const std::wstring& name);
     void ShowMonitorRotationPreview(const std::vector<RECT>& windowRects, size_t monitorNumber, std::optional<bool> reverse, bool animateRotation);
     
-    void CycleWindows(HWND window, bool reverse);
 
     // Docking. Points are in work area window coordinates.
     Dock::Tree& DockTree() const;

@@ -36,9 +36,6 @@ enum class SettingId
     SystemTheme,
     ShowZoneNumber,
     EditorHotkey,
-    WindowSwitching,
-    NextTabHotkey,
-    PrevTabHotkey,
     MonitorRotation,
     MonitorRotationHotkey,
     ExcludedApps,
@@ -81,9 +78,6 @@ namespace NonLocalizable
     const wchar_t ZoneHighlightColorID[] = L"fancyzones_zoneHighlightColor";
     const wchar_t ZoneNumberColorID[] = L"fancyzones_zoneNumberColor";
     const wchar_t EditorHotkeyID[] = L"fancyzones_editor_hotkey";
-    const wchar_t WindowSwitchingToggleID[] = L"fancyzones_windowSwitching";
-    const wchar_t NextTabHotkeyID[] = L"fancyzones_nextTab_hotkey";
-    const wchar_t PrevTabHotkeyID[] = L"fancyzones_prevTab_hotkey";
     const wchar_t MonitorRotationID[] = L"fancyzones_monitorRotation";
     const wchar_t MonitorRotationHotkeyID[] = L"fancyzones_monitorRotation_hotkey";
     const wchar_t ExcludedAppsID[] = L"fancyzones_excluded_apps";

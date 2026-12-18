@@ -66,9 +66,6 @@
 #define ZoneHighlightColorKey "ZoneHighlightColor"
 #define ZoneHighlightOpacityKey "ZoneHighlightOpacity"
 #define EditorHotkeyKey "EditorHotkey"
-#define WindowSwitchingToggleKey "WindowSwitchingToggle"
-#define NextTabHotkey "NextTabHotkey"
-#define PrevTabHotkey "PrevTabHotkey"
 #define ExcludedAppsCountKey "ExcludedAppsCount"
 #define KeyboardValueKey "KeyboardValue"
 #define ActiveSetKey "ActiveSet"
@@ -289,8 +286,6 @@ static std::wstring HotKeyToString(const PowerToysSettings::HotkeyObject& hotkey
 void Trace::SettingsTelemetry(const Settings& settings) noexcept
 {
     auto editorHotkeyStr = HotKeyToString(settings.editorHotkey);
-    auto nextTabHotkeyStr = HotKeyToString(settings.nextTabHotkey);
-    auto prevTabHotkeyStr = HotKeyToString(settings.prevTabHotkey);
 
     TraceLoggingWriteWrapper(
         g_hProvider,
@@ -323,9 +318,6 @@ void Trace::SettingsTelemetry(const Settings& settings) noexcept
         TraceLoggingInt32(settings.zoneHighlightOpacity, ZoneHighlightOpacityKey),
         TraceLoggingInt32((int)settings.overlappingZonesAlgorithm, OverlappingZonesAlgorithmKey),
         TraceLoggingWideString(editorHotkeyStr.c_str(), EditorHotkeyKey),
-        TraceLoggingBoolean(settings.windowSwitching, WindowSwitchingToggleKey),
-        TraceLoggingWideString(nextTabHotkeyStr.c_str(), NextTabHotkey),
-        TraceLoggingWideString(prevTabHotkeyStr.c_str(), PrevTabHotkey),
         TraceLoggingInt32(static_cast<int>(settings.excludedAppsArray.size()), ExcludedAppsCountKey));
 }
 

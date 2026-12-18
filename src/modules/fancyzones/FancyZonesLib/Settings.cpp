@@ -102,7 +102,6 @@ void FancyZonesSettings::LoadSettings()
         SetBoolFlag(values, NonLocalizable::ShowOnAllMonitorsID, SettingId::ShowOnAllMonitors, m_settings.showZonesOnAllMonitors);
         SetBoolFlag(values, NonLocalizable::SpanZonesAcrossMonitorsID, SettingId::SpanZonesAcrossMonitors, m_settings.spanZonesAcrossMonitors);
         SetBoolFlag(values, NonLocalizable::MakeDraggedWindowTransparentID, SettingId::MakeDraggedWindowsTransparent, m_settings.makeDraggedWindowTransparent);
-        SetBoolFlag(values, NonLocalizable::WindowSwitchingToggleID, SettingId::WindowSwitching, m_settings.windowSwitching);
         SetBoolFlag(values, NonLocalizable::MonitorRotationID, SettingId::MonitorRotation, m_settings.monitorRotation);
         SetBoolFlag(values, NonLocalizable::SystemThemeID, SettingId::SystemTheme, m_settings.systemTheme);
         SetBoolFlag(values, NonLocalizable::ShowZoneNumberID, SettingId::ShowZoneNumber, m_settings.showZoneNumber);
@@ -405,26 +404,6 @@ void FancyZonesSettings::LoadSettings()
             {
                 m_settings.editorHotkey = std::move(hotkey);
                 NotifyObservers(SettingId::EditorHotkey);
-            }
-        }
-
-        if (const auto val = values.get_json(NonLocalizable::NextTabHotkeyID))
-        {
-            auto hotkey = PowerToysSettings::HotkeyObject::from_json(*val);
-            if (m_settings.nextTabHotkey.get_modifiers() != hotkey.get_modifiers() || m_settings.nextTabHotkey.get_key() != hotkey.get_key() || m_settings.nextTabHotkey.get_code() != hotkey.get_code())
-            {
-                m_settings.nextTabHotkey = PowerToysSettings::HotkeyObject::from_json(*val);
-                NotifyObservers(SettingId::NextTabHotkey);
-            }
-        }
-
-        if (const auto val = values.get_json(NonLocalizable::PrevTabHotkeyID))
-        {
-            auto hotkey = PowerToysSettings::HotkeyObject::from_json(*val);
-            if (m_settings.prevTabHotkey.get_modifiers() != hotkey.get_modifiers() || m_settings.prevTabHotkey.get_key() != hotkey.get_key() || m_settings.prevTabHotkey.get_code() != hotkey.get_code())
-            {
-                m_settings.prevTabHotkey = PowerToysSettings::HotkeyObject::from_json(*val);
-                NotifyObservers(SettingId::PrevTabHotkey);
             }
         }
 

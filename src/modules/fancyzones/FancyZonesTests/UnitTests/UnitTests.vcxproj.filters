@@ -108,9 +108,6 @@
     <ClCompile Include="DefaultLayoutsTests.Spec.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="WindowKeyboardSnap.Spec.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="WindowProcessingTests.Spec.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

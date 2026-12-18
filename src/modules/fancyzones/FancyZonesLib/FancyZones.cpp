@@ -398,7 +398,7 @@ struct FancyZones : public winrt::implements<FancyZones, IFancyZones, IFancyZone
 {
 public:
     FancyZones(HINSTANCE hinstance, std::function<void()> disableModuleCallbackFunction) noexcept :
-        SettingsObserver({ SettingId::EditorHotkey, SettingId::WindowSwitching, SettingId::PrevTabHotkey, SettingId::NextTabHotkey, SettingId::SpanZonesAcrossMonitors, SettingId::MonitorRotation, SettingId::MonitorRotationHotkey, SettingId::ArrangeMode, SettingId::PageModes }),
+        SettingsObserver({ SettingId::EditorHotkey, SettingId::SpanZonesAcrossMonitors, SettingId::MonitorRotation, SettingId::MonitorRotationHotkey, SettingId::ArrangeMode, SettingId::PageModes }),
         m_hinstance(hinstance),
         m_draggingState([this]() {
             PostMessageW(m_window, WM_PRIV_LOCATIONCHANGE, NULL, NULL);
@@ -528,7 +528,6 @@ protected:
 private:
     void UpdateWorkAreas(bool updateWindowPositions) noexcept;
     bool ShouldWorkAreasBeRecreated(const std::vector<FancyZonesDataTypes::MonitorId>& monitors, const GUID& virtualDesktop, const std::unordered_map<HMONITOR, std::unique_ptr<WorkArea>>& workAreas) noexcept;
-    void CycleWindows(bool reverse) noexcept;
     void RotateWindowsAcrossMonitors(bool reverse) noexcept;
     void ShowMonitorRotationPreview(std::optional<bool> reverse = std::nullopt, bool animateRotation = false) noexcept;
     void HideMonitorRotationPreview() noexcept;
@@ -539,7 +538,6 @@ private:
 
     void SyncVirtualDesktops() noexcept;
 
-    void UpdateHotkey(int hotkeyId, const PowerToysSettings::HotkeyObject& hotkeyObject, bool enable) noexcept;
     
     bool MoveToAppLastZone(HWND window, HMONITOR monitor, GUID currentVirtualDesktop) noexcept;
 
@@ -626,8 +624,6 @@ private:
     enum class HotkeyId : int
     {
         Editor = 1,
-        NextTab = 2,
-        PrevTab = 3,
     };
 };
 
@@ -697,8 +693,6 @@ FancyZones::Run() noexcept
     }
 
     // The zone editor hotkey isn't registered: there is no zone editor, and the key would be taken from other apps
-    UpdateHotkey(static_cast<int>(HotkeyId::PrevTab), FancyZonesSettings::settings().prevTabHotkey, false);
-    UpdateHotkey(static_cast<int>(HotkeyId::NextTab), FancyZonesSettings::settings().nextTabHotkey, false);
 
     // Initialize COM. Needed for WMI monitor identifying
     HRESULT comInitHres = CoInitializeEx(0, COINIT_MULTITHREADED);
@@ -1316,11 +1310,6 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         if (wparam == static_cast<WPARAM>(HotkeyId::Editor))
         {
             ToggleEditor();
-        }
-        else if (wparam == static_cast<WPARAM>(HotkeyId::NextTab) || wparam == static_cast<WPARAM>(HotkeyId::PrevTab))
-        {
-            bool reverse = wparam == static_cast<WPARAM>(HotkeyId::PrevTab);
-            CycleWindows(reverse);
         }
     }
     break;
@@ -2028,18 +2017,6 @@ bool FancyZones::ShouldWorkAreasBeRecreated(const std::vector<FancyZonesDataType
     return false;
 }
 
-void FancyZones::CycleWindows(bool reverse) noexcept
-{
-    auto window = GetForegroundWindow();
-    HMONITOR current = WorkAreaKeyFromWindow(window);
-
-    auto workArea = m_workAreaConfiguration.GetWorkArea(current);
-    if (workArea)
-    {
-        workArea->CycleWindows(window, reverse);
-    }
-}
-
 void FancyZones::ShowMonitorRotationPreview(std::optional<bool> reverse, bool animateRotation) noexcept
 {
     auto windows = CollectWindowRotationSnapshots();
@@ -2228,50 +2205,10 @@ void FancyZones::SyncVirtualDesktops() noexcept
     DockLayouts::instance().SyncVirtualDesktops(current, guids);
 }
 
-void FancyZones::UpdateHotkey(int hotkeyId, const PowerToysSettings::HotkeyObject& hotkeyObject, bool enable) noexcept
-{
-    if (!m_window)
-    {
-        return;
-    }
-
-    UnregisterHotKey(m_window, hotkeyId);
-
-    if (!enable)
-    {
-        return;
-    }
-
-    auto modifiers = hotkeyObject.get_modifiers();
-    auto code = hotkeyObject.get_code();
-    auto result = RegisterHotKey(m_window, hotkeyId, modifiers, code);
-
-    if (!result)
-    {
-        Logger::error(L"Failed to register hotkey: {}", get_last_error_or_default(GetLastError()));
-    }
-}
-
 void FancyZones::SettingsUpdate(SettingId id)
 {
     switch (id)
     {
-    case SettingId::WindowSwitching:
-    {
-        UpdateHotkey(static_cast<int>(HotkeyId::PrevTab), FancyZonesSettings::settings().prevTabHotkey, false);
-        UpdateHotkey(static_cast<int>(HotkeyId::NextTab), FancyZonesSettings::settings().nextTabHotkey, false);
-    }
-    break;
-    case SettingId::PrevTabHotkey:
-    {
-        UpdateHotkey(static_cast<int>(HotkeyId::PrevTab), FancyZonesSettings::settings().prevTabHotkey, false);
-    }
-    break;
-    case SettingId::NextTabHotkey:
-    {
-        UpdateHotkey(static_cast<int>(HotkeyId::NextTab), FancyZonesSettings::settings().nextTabHotkey, false);
-    }
-    break;
     case SettingId::MonitorRotation:
     case SettingId::MonitorRotationHotkey:
     {

@@ -276,11 +276,6 @@ void WorkArea::UpdateWindowPositions()
     }
 }
 
-void WorkArea::CycleWindows(HWND window, bool reverse)
-{
-    m_layoutWindows.CycleWindows(window, reverse);
-}
-
 #pragma region docking
 
 namespace

@@ -3,7 +3,6 @@
 
 #include <FancyZonesLib/FancyZonesWindowProperties.h>
 #include <FancyZonesLib/Settings.h>
-#include <FancyZonesLib/VirtualDesktop.h>
 #include <FancyZonesLib/WindowUtils.h>
 
 void LayoutAssignedWindows::Assign(HWND window, const ZoneIndexSet& zones)
@@ -71,41 +70,6 @@ bool LayoutAssignedWindows::IsZoneEmpty(ZoneIndex zoneIndex) const noexcept
     return true;
 }
 
-void LayoutAssignedWindows::CycleWindows(HWND window, bool reverse)
-{
-    auto indexSet = GetZoneIndexSetFromWindow(window);
-
-    // Do nothing in case the window is not recognized
-    if (indexSet.empty())
-    {
-        return;
-    }
-
-    for (;;)
-    {
-        auto next = GetNextZoneWindow(indexSet, window, reverse);
-        if (!next)
-        {
-            break;
-        }
-
-        // Determine whether the window still exists
-        if (!IsWindow(next))
-        {
-            // Dismiss the encountered window since it was probably closed
-            Dismiss(next);
-            continue;
-        }
-
-        if (VirtualDesktop::instance().IsWindowOnCurrentDesktop(next))
-        {
-            FancyZonesWindowUtils::SwitchToWindow(next);
-        }
-
-        break;
-    }
-}
-
 void LayoutAssignedWindows::InsertWindowIntoZone(HWND window, std::optional<size_t> tabSortKeyWithinZone, const ZoneIndexSet& indexSet)
 {
     if (tabSortKeyWithinZone.has_value())
@@ -146,27 +110,3 @@ void LayoutAssignedWindows::InsertWindowIntoZone(HWND window, std::optional<size
     FancyZonesWindowProperties::SetTabSortKeyWithinZone(window, tabSortKeyWithinZone);
 }
 
-HWND LayoutAssignedWindows::GetNextZoneWindow(ZoneIndexSet indexSet, HWND current, bool reverse) noexcept
-{
-    if (!m_windowsByIndexSets.contains(indexSet))
-    {
-        return nullptr;
-    }
-
-    const auto& assignedWindows = m_windowsByIndexSets[indexSet];
-    if (assignedWindows.empty())
-    {
-        return nullptr;
-    }
-
-    auto iter = std::find(assignedWindows.begin(), assignedWindows.end(), current);
-    if (!reverse)
-    {
-        ++iter;
-        return iter == assignedWindows.end() ? assignedWindows.front() : *iter;
-    }
-    else
-    {
-        return iter == assignedWindows.begin() ? assignedWindows.back() : *(--iter);
-    }
-}
