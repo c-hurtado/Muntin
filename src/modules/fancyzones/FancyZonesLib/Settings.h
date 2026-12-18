@@ -92,18 +92,13 @@ struct Settings
     bool shiftDrag = true;
     bool mouseSwitch = false;
     bool mouseMiddleClickSpanningMultipleZones = false;
-    bool mouseWheelLayoutSwitch = false;
     bool displayOrWorkAreaChange_moveWindows = true;
     bool zoneSetChange_flashZones = false;
-    bool zoneSetChange_moveWindows = false;
     bool overrideSnapHotkeys = false;
     bool moveWindowAcrossMonitors = false;
     bool moveWindowsBasedOnPosition = false;
-    bool appLastZone_moveWindows = false;
     bool openWindowOnActiveMonitor = false;
     bool restoreSize = false;
-    bool quickLayoutSwitch = true;
-    bool flashZonesOnQuickSwitch = true;
     bool use_cursorpos_editor_startupscreen = true;
     bool showZonesOnAllMonitors = false;
     bool spanZonesAcrossMonitors = false;
@@ -155,7 +150,6 @@ struct Settings
     int layoutNameLabelPadding = 12;
     int layoutNameLabelDuration = 1500; // milliseconds
     OverlappingZonesAlgorithm overlappingZonesAlgorithm = OverlappingZonesAlgorithm::Smallest;
-    PowerToysSettings::HotkeyObject editorHotkey = PowerToysSettings::HotkeyObject::from_settings(true, false, false, true, VK_OEM_3);
     bool monitorRotation = false;
     PowerToysSettings::HotkeyObject monitorRotationHotkey = PowerToysSettings::HotkeyObject::from_settings(false, false, true, false, 'X');
     std::wstring excludedApps = L"";

@@ -18,10 +18,6 @@ namespace ZonedWindowProperties
 
 namespace FancyZonesWindowProperties
 {
-    bool StampZoneIndexProperty(HWND window, const ZoneIndexSet& zoneSet);
-    void RemoveZoneIndexProperty(HWND window);
-    ZoneIndexSet RetrieveZoneIndexProperty(HWND window);
-
     void StampMovedOnOpeningProperty(HWND window);
     bool RetrieveMovedOnOpeningProperty(HWND window);
 

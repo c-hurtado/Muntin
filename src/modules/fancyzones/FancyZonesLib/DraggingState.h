@@ -6,7 +6,7 @@
 class DraggingState
 {
 public:
-    DraggingState(const std::function<void()>& keyUpdateCallback, const std::function<bool(bool)>& layoutSwitchByWheelCallback);
+    DraggingState(const std::function<void()>& keyUpdateCallback);
     ~DraggingState() = default;
 
     void Enable();
@@ -21,7 +21,6 @@ public:
 private:
     void OnSecondaryMouseDown();
     void OnMiddleMouseDown();
-    bool OnMouseWheel(bool up);
 
     std::atomic<bool> m_secondaryMouseState;
     std::atomic<bool> m_middleMouseState;
@@ -31,7 +30,6 @@ private:
     bool m_shift{};
 
     std::function<void()> m_keyUpdateCallback;
-    std::function<bool(bool)> m_layoutSwitchByWheelCallback;
 
     bool m_dragging{}; // True if we should be showing zone hints while dragging
 };

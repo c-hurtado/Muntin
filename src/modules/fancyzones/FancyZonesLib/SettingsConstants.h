@@ -5,18 +5,13 @@ enum class SettingId
     ShiftDrag = 0,
     MouseSwitch,
     MouseMiddleClickSpanningMultipleZones,
-    MouseWheelLayoutSwitch,
     OverrideSnapHotkeys,
     MoveWindowAcrossMonitors,
     MoveWindowsBasedOnPosition,
     OverlappingZonesAlgorithm,
     DisplayOrWorkAreaChangeMoveWindows,
-    ZoneSetChangeMoveWindows,
-    AppLastZoneMoveWindows,
     OpenWindowOnActiveMonitor,
     RestoreWindowSize,
-    QuickLayoutSwitch,
-    FlashZonesOnQuickSwitch,
     LaunchEditorOnScreenWhereCursorPlaced,
     ShowOnAllMonitors,
     SpanZonesAcrossMonitors,
@@ -35,7 +30,6 @@ enum class SettingId
     ZoneNumberColor,
     SystemTheme,
     ShowZoneNumber,
-    EditorHotkey,
     MonitorRotation,
     MonitorRotationHotkey,
     ExcludedApps,
@@ -53,18 +47,13 @@ namespace NonLocalizable
     const wchar_t ShiftDragID[] = L"fancyzones_shiftDrag";
     const wchar_t MouseSwitchID[] = L"fancyzones_mouseSwitch";
     const wchar_t MouseMiddleClickSpanningMultipleZonesID[] = L"fancyzones_mouseMiddleClickSpanningMultipleZones";
-    const wchar_t MouseWheelLayoutSwitchID[] = L"fancyzones_mouseWheelLayoutSwitch";
     const wchar_t OverrideSnapHotKeysID[] = L"fancyzones_overrideSnapHotkeys";
     const wchar_t MoveWindowAcrossMonitorsID[] = L"fancyzones_moveWindowAcrossMonitors";
     const wchar_t MoveWindowsBasedOnPositionID[] = L"fancyzones_moveWindowsBasedOnPosition";
     const wchar_t OverlappingZonesAlgorithmID[] = L"fancyzones_overlappingZonesAlgorithm";
     const wchar_t DisplayOrWorkAreaChangeMoveWindowsID[] = L"fancyzones_displayOrWorkAreaChange_moveWindows";
-    const wchar_t ZoneSetChangeMoveWindowsID[] = L"fancyzones_zoneSetChange_moveWindows";
-    const wchar_t AppLastZoneMoveWindowsID[] = L"fancyzones_appLastZone_moveWindows";
     const wchar_t OpenWindowOnActiveMonitorID[] = L"fancyzones_openWindowOnActiveMonitor";
     const wchar_t RestoreSizeID[] = L"fancyzones_restoreSize";
-    const wchar_t QuickLayoutSwitch[] = L"fancyzones_quickLayoutSwitch";
-    const wchar_t FlashZonesOnQuickSwitch[] = L"fancyzones_flashZonesOnQuickSwitch";
     const wchar_t UseCursorPosEditorStartupScreenID[] = L"use_cursorpos_editor_startupscreen";
     const wchar_t ShowOnAllMonitorsID[] = L"fancyzones_show_on_all_monitors";
     const wchar_t SpanZonesAcrossMonitorsID[] = L"fancyzones_span_zones_across_monitors";
@@ -77,7 +66,6 @@ namespace NonLocalizable
     const wchar_t ZoneBorderColorID[] = L"fancyzones_zoneBorderColor";
     const wchar_t ZoneHighlightColorID[] = L"fancyzones_zoneHighlightColor";
     const wchar_t ZoneNumberColorID[] = L"fancyzones_zoneNumberColor";
-    const wchar_t EditorHotkeyID[] = L"fancyzones_editor_hotkey";
     const wchar_t MonitorRotationID[] = L"fancyzones_monitorRotation";
     const wchar_t MonitorRotationHotkeyID[] = L"fancyzones_monitorRotation_hotkey";
     const wchar_t ExcludedAppsID[] = L"fancyzones_excluded_apps";

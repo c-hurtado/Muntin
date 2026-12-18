@@ -29,14 +29,11 @@ namespace FancyZonesUnitTests
     {
         Assert::AreEqual(expected.shiftDrag, actual.shiftDrag);
         Assert::AreEqual(expected.mouseSwitch, actual.mouseSwitch);
-        Assert::AreEqual(expected.mouseWheelLayoutSwitch, actual.mouseWheelLayoutSwitch);
         Assert::AreEqual(expected.displayOrWorkAreaChange_moveWindows, actual.displayOrWorkAreaChange_moveWindows);
         Assert::AreEqual(expected.zoneSetChange_flashZones, actual.zoneSetChange_flashZones);
-        Assert::AreEqual(expected.zoneSetChange_moveWindows, actual.zoneSetChange_moveWindows);
         Assert::AreEqual(expected.overrideSnapHotkeys, actual.overrideSnapHotkeys);
         Assert::AreEqual(expected.moveWindowAcrossMonitors, actual.moveWindowAcrossMonitors);
         Assert::AreEqual(expected.moveWindowsBasedOnPosition, actual.moveWindowsBasedOnPosition);
-        Assert::AreEqual(expected.appLastZone_moveWindows, actual.appLastZone_moveWindows);
         Assert::AreEqual(expected.openWindowOnActiveMonitor, actual.openWindowOnActiveMonitor);
         Assert::AreEqual(expected.restoreSize, actual.restoreSize);
         Assert::AreEqual(expected.use_cursorpos_editor_startupscreen, actual.use_cursorpos_editor_startupscreen);
@@ -62,7 +59,6 @@ namespace FancyZonesUnitTests
             Assert::AreEqual(expected.excludedAppsArray[i].c_str(), actual.excludedAppsArray[i].c_str());
         }
 
-        compareHotkeyObjects(expected.editorHotkey, actual.editorHotkey);
         compareHotkeyObjects(expected.monitorRotationHotkey, actual.monitorRotationHotkey);
     }
 
@@ -76,14 +72,11 @@ namespace FancyZonesUnitTests
             PowerToysSettings::PowerToyValues values(NonLocalizable::ModuleKey, NonLocalizable::ModuleKey);
             values.add_property(L"fancyzones_shiftDrag", m_defaultSettings.shiftDrag);
             values.add_property(L"fancyzones_mouseSwitch", m_defaultSettings.mouseSwitch);
-            values.add_property(L"fancyzones_mouseWheelLayoutSwitch", m_defaultSettings.mouseWheelLayoutSwitch);
             values.add_property(L"fancyzones_displayOrWorkAreaChange_moveWindows", m_defaultSettings.displayOrWorkAreaChange_moveWindows);
             values.add_property(L"fancyzones_zoneSetChange_flashZones", m_defaultSettings.zoneSetChange_flashZones);
-            values.add_property(L"fancyzones_zoneSetChange_moveWindows", m_defaultSettings.zoneSetChange_moveWindows);
             values.add_property(L"fancyzones_overrideSnapHotkeys", m_defaultSettings.overrideSnapHotkeys);
             values.add_property(L"fancyzones_moveWindowAcrossMonitors", m_defaultSettings.moveWindowAcrossMonitors);
             values.add_property(L"fancyzones_moveWindowsBasedOnPosition", m_defaultSettings.moveWindowsBasedOnPosition);
-            values.add_property(L"fancyzones_appLastZone_moveWindows", m_defaultSettings.appLastZone_moveWindows);
             values.add_property(L"fancyzones_openWindowOnActiveMonitor", m_defaultSettings.openWindowOnActiveMonitor);
             values.add_property(L"fancyzones_restoreSize", m_defaultSettings.restoreSize);
             values.add_property(L"use_cursorpos_editor_startupscreen", m_defaultSettings.use_cursorpos_editor_startupscreen);
@@ -101,7 +94,6 @@ namespace FancyZonesUnitTests
             values.add_property(L"fancyzones_layoutNameLabelFontSize", m_defaultSettings.layoutNameLabelFontSize);
             values.add_property(L"fancyzones_layoutNameLabelPadding", m_defaultSettings.layoutNameLabelPadding);
             values.add_property(L"fancyzones_layoutNameLabelDuration", m_defaultSettings.layoutNameLabelDuration);
-            values.add_property(L"fancyzones_editor_hotkey", m_defaultSettings.editorHotkey.get_json());
             values.add_property(L"fancyzones_monitorRotation", m_defaultSettings.monitorRotation);
             values.add_property(L"fancyzones_monitorRotation_hotkey", m_defaultSettings.monitorRotationHotkey.get_json());
             values.add_property(L"fancyzones_excluded_apps", m_defaultSettings.excludedApps);
@@ -126,14 +118,11 @@ namespace FancyZonesUnitTests
             PowerToysSettings::PowerToyValues values(NonLocalizable::ModuleKey, NonLocalizable::ModuleKey);
             values.add_property(L"fancyzones_shiftDrag", expected.shiftDrag);
             values.add_property(L"fancyzones_mouseSwitch", expected.mouseSwitch);
-            values.add_property(L"fancyzones_mouseWheelLayoutSwitch", expected.mouseWheelLayoutSwitch);
             values.add_property(L"fancyzones_displayOrWorkAreaChange_moveWindows", expected.displayOrWorkAreaChange_moveWindows);
             values.add_property(L"fancyzones_zoneSetChange_flashZones", expected.zoneSetChange_flashZones);
-            values.add_property(L"fancyzones_zoneSetChange_moveWindows", expected.zoneSetChange_moveWindows);
             values.add_property(L"fancyzones_overrideSnapHotkeys", expected.overrideSnapHotkeys);
             values.add_property(L"fancyzones_moveWindowAcrossMonitors", expected.moveWindowAcrossMonitors);
             values.add_property(L"fancyzones_moveWindowsBasedOnPosition", expected.moveWindowsBasedOnPosition);
-            values.add_property(L"fancyzones_appLastZone_moveWindows", expected.appLastZone_moveWindows);
             values.add_property(L"fancyzones_openWindowOnActiveMonitor", expected.openWindowOnActiveMonitor);
             values.add_property(L"fancyzones_restoreSize", expected.restoreSize);
             values.add_property(L"use_cursorpos_editor_startupscreen", expected.use_cursorpos_editor_startupscreen);
@@ -144,7 +133,6 @@ namespace FancyZonesUnitTests
             values.add_property(L"fancyzones_zoneBorderColor", expected.zoneBorderColor);
             values.add_property(L"fancyzones_zoneHighlightColor", expected.zoneHighlightColor);
             values.add_property(L"fancyzones_highlight_opacity", expected.zoneHighlightOpacity);
-            values.add_property(L"fancyzones_editor_hotkey", expected.editorHotkey.get_json());
             values.add_property(L"fancyzones_monitorRotation", expected.monitorRotation);
             values.add_property(L"fancyzones_monitorRotation_hotkey", expected.monitorRotationHotkey.get_json());
             values.add_property(L"fancyzones_excluded_apps", expected.excludedApps);
@@ -190,17 +178,6 @@ namespace FancyZonesUnitTests
             FancyZonesSettings::instance().LoadSettings();
             // Invalid values are ignored, the default is kept
             Assert::AreEqual(static_cast<int>(m_defaultSettings.layoutNameLabelPlacement), static_cast<int>(FancyZonesSettings::settings().layoutNameLabelPlacement));
-        }
-
-        TEST_METHOD (ParseMouseWheelLayoutSwitch)
-        {
-            PowerToysSettings::PowerToyValues values(NonLocalizable::ModuleKey, NonLocalizable::ModuleKey);
-            values.add_property(L"fancyzones_mouseWheelLayoutSwitch", true);
-
-            json::to_file(FancyZonesSettings::GetSettingsFileName(), values.get_raw_json());
-
-            FancyZonesSettings::instance().LoadSettings();
-            Assert::IsTrue(FancyZonesSettings::settings().mouseWheelLayoutSwitch);
         }
 
         TEST_METHOD (ParseInvalid)

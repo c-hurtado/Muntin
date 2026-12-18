@@ -36,23 +36,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="DraggingState.h" />
-    <ClInclude Include="EditorParameters.h" />
-    <ClInclude Include="FancyZonesData\CustomLayouts.h" />
-    <ClInclude Include="FancyZonesData\AppliedLayouts.h" />
-    <ClInclude Include="FancyZonesData\AppZoneHistory.h" />
     <ClInclude Include="FancyZones.h" />
     <ClInclude Include="FancyZonesDataTypes.h" />
-    <ClInclude Include="FancyZonesData\DefaultLayouts.h" />
     <ClInclude Include="FancyZonesData\LastUsedVirtualDesktop.h" />
-    <ClInclude Include="FancyZonesData\LayoutData.h" />
-    <ClInclude Include="FancyZonesData\LayoutDefaults.h" />
-    <ClInclude Include="FancyZonesData\LayoutTemplates.h" />
     <ClInclude Include="FancyZonesWindowProcessing.h" />
     <ClInclude Include="FancyZonesWinHookEventIDs.h" />
     <ClInclude Include="GenericKeyHook.h" />
-    <ClInclude Include="FancyZonesData.h" />
     <ClInclude Include="GuidUtils.h" />
-    <ClInclude Include="JsonHelpers.h" />
     <ClInclude Include="KeyboardInput.h" />
     <ClInclude Include="KeyState.h" />
     <ClInclude Include="Arrange.h" />
@@ -83,10 +73,6 @@
     <ClInclude Include="DecisionJournal.h" />
     <ClInclude Include="DockTree.h" />
     <ClInclude Include="FancyZonesData\DockLayouts.h" />
-    <ClInclude Include="FancyZonesData\LayoutHotkeys.h" />
-    <ClInclude Include="Layout.h" />
-    <ClInclude Include="LayoutConfigurator.h" />
-    <ClInclude Include="LayoutAssignedWindows.h" />
     <ClInclude Include="ModuleConstants.h" />
     <ClInclude Include="MonitorUtils.h" />
     <ClInclude Include="WorkAreaConfiguration.h" />
@@ -105,39 +91,20 @@
     <ClInclude Include="WindowUtils.h" />
     <ClInclude Include="Zone.h" />
     <ClInclude Include="Colors.h" />
-    <ClInclude Include="ZoneIndexSetBitmask.h" />
     <ClInclude Include="WorkArea.h" />
     <ClInclude Include="ZonesOverlay.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Colors.cpp" />
     <ClCompile Include="DraggingState.cpp" />
-    <ClCompile Include="EditorParameters.cpp" />
-    <ClCompile Include="FancyZonesData\AppZoneHistory.cpp">
-      <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\CustomLayouts.cpp">
-      <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
-    </ClCompile>
     <ClCompile Include="FancyZones.cpp" />
     <ClCompile Include="FancyZonesDataTypes.cpp" />
-    <ClCompile Include="FancyZonesData\AppliedLayouts.cpp">
-      <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\DefaultLayouts.cpp">
-      <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
-    </ClCompile>
     <ClCompile Include="FancyZonesData\LastUsedVirtualDesktop.cpp">
-      <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\LayoutTemplates.cpp">
       <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <ClCompile Include="FancyZonesWindowProcessing.cpp" />
     <ClCompile Include="FancyZonesWindowProperties.cpp" />
     <ClCompile Include="FancyZonesWinHookEventIDs.cpp" />
-    <ClCompile Include="FancyZonesData.cpp" />
-    <ClCompile Include="JsonHelpers.cpp" />
     <ClCompile Include="DesktopScroll.cpp" />
     <ClCompile Include="StageMode.cpp" />
     <ClCompile Include="StageStrip.cpp" />
@@ -148,13 +115,7 @@
     <ClCompile Include="FancyZonesData\DockLayouts.cpp">
       <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="FancyZonesData\LayoutHotkeys.cpp">
-      <PrecompiledHeaderFile>../pch.h</PrecompiledHeaderFile>
-    </ClCompile>
     <ClCompile Include="KeyboardInput.cpp" />
-    <ClCompile Include="Layout.cpp" />
-    <ClCompile Include="LayoutConfigurator.cpp" />
-    <ClCompile Include="LayoutAssignedWindows.cpp" />
     <ClCompile Include="MonitorUtils.cpp" />
     <ClCompile Include="WorkAreaConfiguration.cpp" />
     <ClCompile Include="OnThreadExecutor.cpp" />

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <map>
+
 namespace ZoneConstants
 {
     constexpr int MAX_NEGATIVE_SPACING = -20;
@@ -29,3 +31,6 @@ private:
 
     bool isValid() const noexcept;
 };
+
+// Mapping zone id to zone
+using ZonesMap = std::map<ZoneIndex, Zone>;

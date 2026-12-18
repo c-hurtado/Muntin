@@ -7,9 +7,6 @@
 #include <common/utils/elevation.h>
 #include <common/utils/process_path.h>
 
-#include "FancyZonesData/AppliedLayouts.h"
-#include "FancyZonesData/AppZoneHistory.h"
-#include "FancyZonesData/CustomLayouts.h"
 #include "Arrange.h"
 #include "DesktopScroll.h"
 #include "FancyZonesData/DockLayouts.h"
@@ -133,69 +130,6 @@ WorkArea::~WorkArea()
     windowPool.FreeZonesOverlayWindow(m_window);
 }
 
-bool WorkArea::Snap(HWND window, const ZoneIndexSet& zones, bool updatePosition)
-{
-    if (!m_layout || zones.empty())
-    {
-        return false;
-    }
-
-    for (ZoneIndex zone : zones)
-    {
-        if (static_cast<size_t>(zone) >= m_layout->Zones().size())
-        {
-            return false;
-        }
-    }
-
-    m_layoutWindows.Assign(window, zones);
-    AppZoneHistory::instance().SetAppLastZones(window, m_uniqueId, m_layout->Id(), zones);
-
-    if (updatePosition)
-    {
-        const auto rect = m_layout->GetCombinedZonesRect(zones);
-        const auto adjustedRect = FancyZonesWindowUtils::AdjustRectForSizeWindowToRect(window, rect, m_window);
-        FancyZonesWindowUtils::SaveWindowSizeAndOrigin(window);
-        FancyZonesWindowUtils::SizeWindowToRect(window, adjustedRect);
-    }
-
-    return FancyZonesWindowProperties::StampZoneIndexProperty(window, zones);
-}
-
-bool WorkArea::Unsnap(HWND window)
-{
-    if (!m_layout)
-    {
-        return false;
-    }
-    
-    m_layoutWindows.Dismiss(window);
-    AppZoneHistory::instance().RemoveAppLastZone(window, m_uniqueId, m_layout->Id());
-    FancyZonesWindowProperties::RemoveZoneIndexProperty(window);
-
-    return true;
-}
-
-const GUID WorkArea::GetLayoutId() const noexcept
-{
-    if (m_layout)
-    {
-        return m_layout->Id();
-    }
-
-    return GUID{};
-}
-
-void WorkArea::ShowZones(const ZoneIndexSet& highlight, HWND draggedWindow/* = nullptr*/)
-{
-    if (m_layout && m_zonesOverlay)
-    {
-        SetWorkAreaWindowAsTopmost(draggedWindow);
-        m_zonesOverlay->DrawActiveZoneSet(m_layout->Zones(), highlight, Colors::GetZoneColors(), FancyZonesSettings::settings().showZoneNumber);
-        m_zonesOverlay->Show();
-    }
-}
-
 void WorkArea::HideZones()
 {
     m_dockPreview.reset();
@@ -203,16 +137,6 @@ void WorkArea::HideZones()
     if (m_zonesOverlay)
     {
         m_zonesOverlay->Hide();
-    }
-}
-
-void WorkArea::FlashZones()
-{
-    if (m_layout && m_zonesOverlay)
-    {
-        SetWorkAreaWindowAsTopmost(nullptr);
-        m_zonesOverlay->DrawActiveZoneSet(m_layout->Zones(), {}, Colors::GetZoneColors(), FancyZonesSettings::settings().showZoneNumber);
-        m_zonesOverlay->Flash();
     }
 }
 
@@ -255,25 +179,6 @@ void WorkArea::ShowMonitorRotationPreview(const std::vector<RECT>& windowRects, 
     SetWorkAreaWindowAsTopmost(nullptr);
     m_zonesOverlay->DrawMonitorRotationPreview(localWindowRects, monitorNumber, reverse, animateRotation);
     m_zonesOverlay->Show();
-}
-
-void WorkArea::InitLayout()
-{
-    InitLayout({});
-
-    if (m_window && m_layout)
-    {
-        m_zonesOverlay->DrawActiveZoneSet(m_layout->Zones(), {}, Colors::GetZoneColors(), FancyZonesSettings::settings().showZoneNumber);
-    }
-}
-
-void WorkArea::UpdateWindowPositions()
-{
-    const auto& snappedWindows = m_layoutWindows.SnappedWindows();
-    for (const auto& [window, zones] : snappedWindows)
-    {
-        Snap(window, zones, true);
-    }
 }
 
 #pragma region docking
@@ -789,92 +694,6 @@ bool WorkArea::InitWindow(HINSTANCE hinstance)
 
     m_zonesOverlay = std::make_unique<ZonesOverlay>(m_window);
     return true;
-}
-
-void WorkArea::InitLayout(const FancyZonesDataTypes::WorkAreaId& parentUniqueId)
-{
-    Logger::info(L"Initialize layout on {}, work area rect = {}x{}", m_uniqueId.toString(), m_workAreaRect.width(), m_workAreaRect.height());
-
-    const bool isLayoutAlreadyApplied = AppliedLayouts::instance().IsLayoutApplied(m_uniqueId);
-    if (!isLayoutAlreadyApplied)
-    {
-        if (!AppliedLayouts::instance().CloneLayout(parentUniqueId, m_uniqueId))
-        {
-            AppliedLayouts::instance().ApplyDefaultLayout(m_uniqueId);
-        }
-
-        AppliedLayouts::instance().SaveData();
-    }
-
-    CalculateZoneSet();
-}
-
-void WorkArea::InitSnappedWindows()
-{
-    static bool updatePositionOnceOnStartFlag = true;
-    Logger::info(L"Init work area {} windows, update positions = {}", m_uniqueId.toString(), updatePositionOnceOnStartFlag);
-
-    for (const auto& window : VirtualDesktop::instance().GetWindowsFromCurrentDesktop())
-    {
-        auto indexes = FancyZonesWindowProperties::RetrieveZoneIndexProperty(window);
-        if (indexes.size() == 0)
-        {
-            continue;
-        }
-
-        if (!m_uniqueId.monitorId.monitor) // one work area across monitors
-        {
-            Snap(window, indexes, updatePositionOnceOnStartFlag);
-        }
-        else
-        {
-            const auto monitor = MonitorFromWindow(window, MONITOR_DEFAULTTONULL);
-            if (monitor && m_uniqueId.monitorId.monitor == monitor)
-            {
-                // prioritize snapping on the current monitor if the window was snapped to several work areas
-                Snap(window, indexes, updatePositionOnceOnStartFlag);
-            }
-            else
-            {
-                // if the window is not snapped on the current monitor, then check the others
-                auto savedIndexes = AppZoneHistory::instance().GetAppLastZoneIndexSet(window, m_uniqueId, GetLayoutId());
-                if (savedIndexes == indexes)
-                {
-                    Snap(window, indexes, updatePositionOnceOnStartFlag);
-                }
-            }
-        }
-    }
-
-    updatePositionOnceOnStartFlag = false;
-}
-
-void WorkArea::CalculateZoneSet()
-{
-    auto appliedLayout = AppliedLayouts::instance().GetDeviceLayout(m_uniqueId);
-    if (!appliedLayout.has_value())
-    {
-        Logger::error(L"Layout wasn't applied. Can't init layout on work area {}x{}", m_workAreaRect.width(), m_workAreaRect.height());
-        return;
-    }
-
-    // For custom layouts the spacing, sensitivity radius and zone count live in the custom
-    // layout definition (custom-layouts.json), while the applied-layouts.json snapshot keeps a
-    // copy taken at apply time. Editing those properties only rewrites custom-layouts.json, so
-    // without this sync the snapshot stays stale and the edits don't take effect until the layout
-    // is re-applied (see GH #44058). Re-derive the scalar properties from the current custom
-    // layout using the same logic the apply path uses (CustomLayouts::GetLayout also derives the
-    // canvas zone count from the zone list, keeping it consistent with Layout::Init validation).
-    if (appliedLayout->type == FancyZonesDataTypes::ZoneSetLayoutType::Custom)
-    {
-        if (const auto refreshed = CustomLayouts::instance().GetLayout(appliedLayout->uuid))
-        {
-            appliedLayout = refreshed;
-        }
-    }
-
-    m_layout = std::make_unique<Layout>(appliedLayout.value());
-    m_layout->Init(m_workAreaRect, m_uniqueId.monitorId.monitor);
 }
 
 LRESULT WorkArea::WndProc(UINT message, WPARAM wparam, LPARAM lparam) noexcept

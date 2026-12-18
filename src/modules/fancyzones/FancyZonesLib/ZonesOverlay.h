@@ -12,7 +12,6 @@
 #include "Zone.h"
 #include "FancyZones.h"
 #include "Colors.h"
-#include "LayoutConfigurator.h"
 #include "Settings.h"
 
 class ZonesOverlay

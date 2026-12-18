@@ -214,15 +214,10 @@ namespace FancyZonesUtils
     void OrderMonitors(std::vector<std::pair<HMONITOR, RECT>>& monitorInfo);
     std::vector<HMONITOR> GetMonitorsOrdered();
 
-    bool IsValidGuid(const std::wstring& str);
     std::optional<GUID> GuidFromString(const std::wstring& str) noexcept;
     std::optional<std::wstring> GuidToString(const GUID& guid) noexcept;
 
     size_t ChooseNextZoneByPosition(DWORD vkCode, RECT windowRect, const std::vector<RECT>& zoneRects) noexcept;
-
-    // Picks the layout id following (or preceding, if reverse) `current` in `layoutIds`, wrapping around.
-    // Returns std::nullopt if there is nothing to cycle to (fewer than 2 layouts).
-    std::optional<GUID> PickNextLayoutId(const std::vector<GUID>& layoutIds, const std::optional<GUID>& current, bool reverse) noexcept;
 
     void SwallowKey(const WORD key) noexcept;
 }

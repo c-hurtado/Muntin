@@ -60,12 +60,6 @@
     <ClInclude Include="GenericKeyHook.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="FancyZonesData.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="JsonHelpers.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="FancyZonesDataTypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -93,15 +87,6 @@
     <ClInclude Include="ModuleConstants.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="FancyZonesData\LayoutTemplates.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\LayoutDefaults.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ZoneIndexSetBitmask.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="SettingsObserver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -111,26 +96,8 @@
     <ClInclude Include="WindowUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="LayoutConfigurator.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="FancyZonesWindowProcessing.h">
       <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\AppliedLayouts.h">
-      <Filter>Header Files\FancyZonesData</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\AppZoneHistory.h">
-      <Filter>Header Files\FancyZonesData</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\CustomLayouts.h">
-      <Filter>Header Files\FancyZonesData</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\DefaultLayouts.h">
-      <Filter>Header Files\FancyZonesData</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\LayoutDefaults.h">
-      <Filter>Header Files\FancyZonesData</Filter>
     </ClInclude>
     <ClInclude Include="DockCaptionButtons.h">
       <Filter>Header Files</Filter>
@@ -139,24 +106,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="FancyZonesData\DockLayouts.h">
-      <Filter>Header Files\FancyZonesData</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\LayoutHotkeys.h">
-      <Filter>Header Files\FancyZonesData</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\LayoutTemplates.h">
-      <Filter>Header Files\FancyZonesData</Filter>
-    </ClInclude>
-    <ClInclude Include="EditorParameters.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="LayoutAssignedWindows.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Layout.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="FancyZonesData\LayoutData.h">
       <Filter>Header Files\FancyZonesData</Filter>
     </ClInclude>
     <ClInclude Include="DraggingState.h">
@@ -206,12 +155,6 @@
     <ClCompile Include="WorkAreaConfiguration.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="FancyZonesData.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="JsonHelpers.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="FancyZonesDataTypes.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -233,24 +176,6 @@
     <ClCompile Include="WindowUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="LayoutConfigurator.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="EditorParameters.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\AppliedLayouts.cpp">
-      <Filter>Source Files\FancyZonesData</Filter>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\AppZoneHistory.cpp">
-      <Filter>Source Files\FancyZonesData</Filter>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\CustomLayouts.cpp">
-      <Filter>Source Files\FancyZonesData</Filter>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\DefaultLayouts.cpp">
-      <Filter>Source Files\FancyZonesData</Filter>
-    </ClCompile>
     <ClCompile Include="DockCaptionButtons.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -259,18 +184,6 @@
     </ClCompile>
     <ClCompile Include="FancyZonesData\DockLayouts.cpp">
       <Filter>Source Files\FancyZonesData</Filter>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\LayoutHotkeys.cpp">
-      <Filter>Source Files\FancyZonesData</Filter>
-    </ClCompile>
-    <ClCompile Include="FancyZonesData\LayoutTemplates.cpp">
-      <Filter>Source Files\FancyZonesData</Filter>
-    </ClCompile>
-    <ClCompile Include="Layout.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="LayoutAssignedWindows.cpp">
-      <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="DraggingState.cpp">
       <Filter>Source Files</Filter>

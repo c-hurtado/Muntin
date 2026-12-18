@@ -13,12 +13,6 @@
 #include <FancyZonesLib/DockMotion.h>
 #include <FancyZonesLib/DockCaptionButtons.h>
 #include <FancyZonesLib/DraggingState.h>
-#include <FancyZonesLib/EditorParameters.h>
-#include <FancyZonesLib/FancyZonesData.h>
-#include <FancyZonesLib/FancyZonesData/AppliedLayouts.h>
-#include <FancyZonesLib/FancyZonesData/AppZoneHistory.h>
-#include <FancyZonesLib/FancyZonesData/CustomLayouts.h>
-#include <FancyZonesLib/FancyZonesData/DefaultLayouts.h>
 #include <FancyZonesLib/FancyZonesData/DockLayouts.h>
 #include <FancyZonesLib/DecisionJournal.h>
 #include <FancyZonesLib/SceneStore.h>
@@ -29,8 +23,6 @@
 #include <thread>
 #include <shlwapi.h>
 #include <FancyZonesLib/FancyZonesData/LastUsedVirtualDesktop.h>
-#include <FancyZonesLib/FancyZonesData/LayoutHotkeys.h>
-#include <FancyZonesLib/FancyZonesData/LayoutTemplates.h>
 #include <FancyZonesLib/FancyZonesWindowProcessing.h>
 #include <FancyZonesLib/FancyZonesWindowProperties.h>
 #include <FancyZonesLib/FancyZonesWinHookEventIDs.h>
@@ -184,27 +176,10 @@ constexpr const wchar_t* DisplayChangeTypeName (const DisplayChangeType type){
 namespace NonLocalizable
 {
     const auto& ToolWindowClassName = DockCommands::WindowClassName;
-    const wchar_t FZEditorExecutablePath[] = L"PowerToys.FancyZonesEditor.exe";
 }
 
 namespace
 {
-    // Layouts the mouse wheel cycles through while dragging: the ones with quick-switch
-    // hotkeys assigned (in hotkey order); when fewer than two of those exist, all custom
-    // layouts in the order they appear in the editor.
-    std::vector<GUID> WheelCycleLayoutIds() noexcept
-    {
-        auto ids = LayoutHotkeys::instance().GetLayoutIds();
-        std::erase_if(ids, [](const GUID& id) { return !CustomLayouts::instance().GetCustomLayoutData(id).has_value(); });
-
-        if (ids.size() < 2)
-        {
-            ids = CustomLayouts::instance().GetLayoutIdsInOrder();
-        }
-
-        return ids;
-    }
-
     constexpr UINT_PTR MonitorRotationCommitTimerId = 0x4D525443;
     constexpr UINT MonitorRotationCommitDelayMillis = 760;
 
@@ -398,22 +373,10 @@ struct FancyZones : public winrt::implements<FancyZones, IFancyZones, IFancyZone
 {
 public:
     FancyZones(HINSTANCE hinstance, std::function<void()> disableModuleCallbackFunction) noexcept :
-        SettingsObserver({ SettingId::EditorHotkey, SettingId::SpanZonesAcrossMonitors, SettingId::MonitorRotation, SettingId::MonitorRotationHotkey, SettingId::ArrangeMode, SettingId::PageModes }),
+        SettingsObserver({ SettingId::SpanZonesAcrossMonitors, SettingId::MonitorRotation, SettingId::MonitorRotationHotkey, SettingId::ArrangeMode, SettingId::PageModes }),
         m_hinstance(hinstance),
         m_draggingState([this]() {
             PostMessageW(m_window, WM_PRIV_LOCATIONCHANGE, NULL, NULL);
-        },
-        [this](bool up) {
-            // Swallow the wheel event only when a switch is actually going to happen, otherwise
-            // the window under the cursor would become unscrollable for nothing
-            const auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor();
-            if (!workArea || !NextWheelLayout(*workArea, up).has_value())
-            {
-                return false;
-            }
-
-            PostMessageW(m_window, WM_PRIV_WHEEL_LAYOUT_SWITCH, up ? 1 : 0, NULL);
-            return true;
         })
     {
         if (!SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL))
@@ -425,13 +388,6 @@ public:
 
         FancyZonesSettings::instance().LoadSettings();
 
-        FancyZonesDataInstance().ReplaceZoneSettingsFileFromOlderVersions();
-        LayoutTemplates::instance().LoadData();
-        CustomLayouts::instance().LoadData();
-        LayoutHotkeys::instance().LoadData();
-        AppliedLayouts::instance().LoadData();
-        AppZoneHistory::instance().LoadData();
-        DefaultLayouts::instance().LoadData();
         LastUsedVirtualDesktop::instance().LoadData();
     }
 
@@ -515,7 +471,6 @@ public:
     void AbortMoveSize();
 
     void WindowCreated(HWND window) noexcept;
-    void ToggleEditor() noexcept;
 
     LRESULT WndProc(HWND, UINT, WPARAM, LPARAM) noexcept;
     void OnKeyboardInput(WPARAM flags, HRAWINPUT hInput) noexcept;
@@ -526,7 +481,7 @@ protected:
     static LRESULT CALLBACK s_WndProc(HWND, UINT, WPARAM, LPARAM) noexcept;
 
 private:
-    void UpdateWorkAreas(bool updateWindowPositions) noexcept;
+    void UpdateWorkAreas() noexcept;
     bool ShouldWorkAreasBeRecreated(const std::vector<FancyZonesDataTypes::MonitorId>& monitors, const GUID& virtualDesktop, const std::unordered_map<HMONITOR, std::unique_ptr<WorkArea>>& workAreas) noexcept;
     void RotateWindowsAcrossMonitors(bool reverse) noexcept;
     void ShowMonitorRotationPreview(std::optional<bool> reverse = std::nullopt, bool animateRotation = false) noexcept;
@@ -537,16 +492,6 @@ private:
     bool IsMonitorRotationChordDown() const noexcept;
 
     void SyncVirtualDesktops() noexcept;
-
-    
-    bool MoveToAppLastZone(HWND window, HMONITOR monitor, GUID currentVirtualDesktop) noexcept;
-
-    void RefreshLayouts() noexcept;
-    void ApplyQuickLayout(int key) noexcept;
-    void CycleLayoutByWheel(bool reverse) noexcept;
-    std::optional<LayoutData> NextWheelLayout(const WorkArea& workArea, bool reverse) const noexcept;
-    void SwitchLayout(WorkArea* workArea, const LayoutData& layout) noexcept;
-    void FlashZones() noexcept;
 
     void DockClaim(HWND window) noexcept;
     void DockVisibility(HWND window, bool minimizing) noexcept;
@@ -606,25 +551,11 @@ private:
     std::optional<bool> m_pendingMonitorRotationReverse;
     std::unordered_map<HMONITOR, size_t> m_monitorRotationContentNumbers;
 
-    wil::unique_handle m_terminateEditorEvent; // Handle of FancyZonesEditor.exe we launch and wait on
 
     OnThreadExecutor m_dpiUnawareThread;
 
     // If non-recoverable error occurs, trigger disabling of entire FancyZones.
     static std::function<void()> disableModuleCallback;
-
-    // Did we terminate the editor or was it closed cleanly?
-    enum class EditorExitKind : byte
-    {
-        Exit,
-        Terminate
-    };
-
-    // IDs used to register hot keys (keyboard shortcuts).
-    enum class HotkeyId : int
-    {
-        Editor = 1,
-    };
 };
 
 std::function<void()> FancyZones::disableModuleCallback = {};
@@ -692,7 +623,6 @@ FancyZones::Run() noexcept
         return;
     }
 
-    // The zone editor hotkey isn't registered: there is no zone editor, and the key would be taken from other apps
 
     // Initialize COM. Needed for WMI monitor identifying
     HRESULT comInitHres = CoInitializeEx(0, COINIT_MULTITHREADED);
@@ -717,11 +647,6 @@ FancyZones::Run() noexcept
         .wait();
 
     SyncVirtualDesktops();
-
-    // id format of applied-layouts and app-zone-history was changed in 0.60
-    auto monitors = MonitorUtils::IdentifyMonitors();
-    AppliedLayouts::instance().AdjustWorkAreaIds(monitors);
-    AppZoneHistory::instance().AdjustWorkAreaIds(monitors);
 
     PostMessage(m_window, WM_PRIV_INIT, 0, 0);
 }
@@ -855,54 +780,6 @@ void FancyZones::AbortMoveSize()
     m_draggingState.Disable();
 }
 
-bool FancyZones::MoveToAppLastZone(HWND window, HMONITOR monitor, GUID currentVirtualDesktop) noexcept
-{
-    const auto& workAreas = m_workAreaConfiguration.GetAllWorkAreas();
-    WorkArea* workArea{ nullptr };
-    ZoneIndexSet indexes{};
-
-    if (monitor)
-    {    
-        if (workAreas.contains(monitor))
-        {
-            workArea = workAreas.at(monitor).get();
-            if (workArea && workArea->UniqueId().virtualDesktopId == currentVirtualDesktop)
-            {
-                indexes = AppZoneHistory::instance().GetAppLastZoneIndexSet(window, workArea->UniqueId(), workArea->GetLayoutId());
-            }
-        }
-        else
-        {
-            Logger::error(L"Unable to find work area for requested monitor on the active virtual desktop");
-        }
-    }
-    else
-    {
-        for (const auto& [_, secondaryWorkArea] : workAreas)
-        {
-            if (secondaryWorkArea && secondaryWorkArea->UniqueId().virtualDesktopId == currentVirtualDesktop)
-            {
-                indexes = AppZoneHistory::instance().GetAppLastZoneIndexSet(window, secondaryWorkArea->UniqueId(), secondaryWorkArea->GetLayoutId());
-                workArea = secondaryWorkArea.get();
-                if (!indexes.empty())
-                {
-                    break;
-                }
-            }
-        }
-    }
-    
-    if (!indexes.empty() && workArea)
-    {
-        Trace::FancyZones::SnapNewWindowIntoZone(workArea->GetLayout().get(), workArea->GetLayoutWindows());
-        workArea->Snap(window, indexes);
-
-        return true;
-    }
-
-    return false;
-}
-
 void FancyZones::WindowCreated(HWND window) noexcept
 {
     DockVisibility(window, false);
@@ -922,75 +799,25 @@ void FancyZones::WindowCreated(HWND window) noexcept
         }
     }
 
-    // Docking replaces zones, a new window goes to the slot kept for its app instead
-    const bool moveToAppLastZone = false;
-    const bool openOnActiveMonitor = FancyZonesSettings::settings().openWindowOnActiveMonitor;
-    if (!moveToAppLastZone && !openOnActiveMonitor)
-    {
-        // Nothing to do here then.
-        return;
-    }
-
-    if (!FancyZonesWindowProcessing::IsProcessableAutomatically(window))
+    // Docking replaces zones: a new window goes to the slot kept for its app, else it may only be moved to the active monitor
+    if (!FancyZonesSettings::settings().openWindowOnActiveMonitor || !FancyZonesWindowProcessing::IsProcessableAutomatically(window))
     {
         return;
     }
 
-    // Avoid already stamped (zoned) windows
-    const bool isZoned = !FancyZonesWindowProperties::RetrieveZoneIndexProperty(window).empty();
-    if (isZoned)
-    {
-        return;
-    }
-
-    HMONITOR primary = MonitorFromWindow(nullptr, MONITOR_DEFAULTTOPRIMARY);
-    HMONITOR active = primary;
-
+    HMONITOR active = MonitorFromWindow(nullptr, MONITOR_DEFAULTTOPRIMARY);
     POINT cursorPosition{};
     if (GetCursorPos(&cursorPosition))
     {
         active = MonitorFromPoint(cursorPosition, MONITOR_DEFAULTTOPRIMARY);
     }
 
-    bool windowMovedToZone = false;
-    auto currentVirtualDesktop = VirtualDesktop::instance().GetCurrentVirtualDesktopIdFromRegistry();
-    if (moveToAppLastZone)
+    // window is recreated after switching virtual desktop
+    // avoid moving already opened windows after switching vd
+    if (!FancyZonesWindowProperties::RetrieveMovedOnOpeningProperty(window))
     {
-        if (FancyZonesSettings::settings().spanZonesAcrossMonitors)
-        {
-            windowMovedToZone = MoveToAppLastZone(window, nullptr, currentVirtualDesktop);
-        }
-        else
-        {
-            // Search application history on currently active monitor.
-            windowMovedToZone = MoveToAppLastZone(window, active, currentVirtualDesktop);
-
-            if (!windowMovedToZone && primary != active)
-            {
-                // Search application history on primary monitor.
-                windowMovedToZone = MoveToAppLastZone(window, primary, currentVirtualDesktop);
-            }
-
-            if (!windowMovedToZone)
-            {
-                // Search application history on remaining monitors.
-                windowMovedToZone = MoveToAppLastZone(window, nullptr, currentVirtualDesktop);
-            }
-        }
-    }
-    
-
-    // Open on active monitor if window wasn't zoned
-    if (openOnActiveMonitor && !windowMovedToZone)
-    {
-        // window is recreated after switching virtual desktop
-        // avoid moving already opened windows after switching vd
-        bool isMoved = FancyZonesWindowProperties::RetrieveMovedOnOpeningProperty(window);
-        if (!isMoved)
-        {
-            FancyZonesWindowProperties::StampMovedOnOpeningProperty(window);
-            m_dpiUnawareThread.submit(OnThreadExecutor::task_t{ [&] { MonitorUtils::OpenWindowOnActiveMonitor(window, active); } }).wait();
-        }
+        FancyZonesWindowProperties::StampMovedOnOpeningProperty(window);
+        m_dpiUnawareThread.submit(OnThreadExecutor::task_t{ [&] { MonitorUtils::OpenWindowOnActiveMonitor(window, active); } }).wait();
     }
 }
 
@@ -1144,36 +971,6 @@ FancyZones::OnKeyDown(PKBDLLHOOKSTRUCT info) noexcept
         }
     }
 
-    if (FancyZonesSettings::settings().quickLayoutSwitch)
-    {
-        int digitPressed = -1;
-        if ('0' <= info->vkCode && info->vkCode <= '9')
-        {
-            digitPressed = info->vkCode - '0';
-        }
-        else if (VK_NUMPAD0 <= info->vkCode && info->vkCode <= VK_NUMPAD9)
-        {
-            digitPressed = info->vkCode - VK_NUMPAD0;
-        }
-
-        bool dragging = m_draggingState.IsDragging();
-        bool changeLayoutWhileNotDragging = !dragging && !shift && win && ctrl && alt && digitPressed != -1;
-        // Require Win+Ctrl+Alt even while dragging to prevent accidental layout switches
-        // when drag state is stuck (root cause of #410 "steals number keys")
-        bool changeLayoutWhileDragging = dragging && win && ctrl && alt && digitPressed != -1;
-
-        if (changeLayoutWhileNotDragging || changeLayoutWhileDragging)
-        {
-            auto layoutId = LayoutHotkeys::instance().GetLayoutId(digitPressed);
-            if (layoutId.has_value())
-            {
-                PostMessageW(m_window, WM_PRIV_QUICK_LAYOUT_KEY, 0, static_cast<LPARAM>(digitPressed));
-                Trace::FancyZones::QuickLayoutSwitched(changeLayoutWhileNotDragging);
-                return true;
-            }
-        }
-    }
-
     // Only suppress the bare Shift key itself during drag (used for drag-toggle).
     // Do NOT swallow Shift+<other key> combos - that steals keystrokes from apps.
     if (m_windowMouseSnapper &&
@@ -1239,57 +1036,6 @@ bool FancyZones::IsMonitorRotationActivatorKey(DWORD vkCode) const noexcept
     return vkCode == FancyZonesSettings::settings().monitorRotationHotkey.get_code();
 }
 
-void FancyZones::ToggleEditor() noexcept
-{
-    _TRACER_;
-
-    if (m_terminateEditorEvent)
-    {
-        SetEvent(m_terminateEditorEvent.get());
-        return;
-    }
-
-    m_terminateEditorEvent.reset(CreateEvent(nullptr, true, false, nullptr));
-
-    if (!EditorParameters::Save(m_workAreaConfiguration, m_dpiUnawareThread))
-    {
-        Logger::error(L"Failed to save editor startup parameters");
-        return;
-    }
-
-    SHELLEXECUTEINFO sei{ sizeof(sei) };
-    sei.fMask = { SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI };
-    sei.lpFile = NonLocalizable::FZEditorExecutablePath;
-    sei.lpParameters = L"";
-    sei.nShow = SW_SHOWDEFAULT;
-    ShellExecuteEx(&sei);
-    Trace::FancyZones::EditorLaunched(1);
-
-    // Launch the editor on a background thread
-    // Wait for the editor's process to exit
-    // Post back to the main thread to update
-    std::thread waitForEditorThread([window = m_window, processHandle = sei.hProcess, terminateEditorEvent = m_terminateEditorEvent.get()]() {
-        HANDLE waitEvents[2] = { processHandle, terminateEditorEvent };
-        auto result = WaitForMultipleObjects(2, waitEvents, false, INFINITE);
-        if (result == WAIT_OBJECT_0 + 0)
-        {
-            // Editor exited
-            // Update any changes it may have made
-            PostMessage(window, WM_PRIV_EDITOR, 0, static_cast<LPARAM>(EditorExitKind::Exit));
-        }
-        else if (result == WAIT_OBJECT_0 + 1)
-        {
-            // User hit Win+~ while editor is already running
-            // Shut it down
-            TerminateProcess(processHandle, 2);
-            PostMessage(window, WM_PRIV_EDITOR, 0, static_cast<LPARAM>(EditorExitKind::Terminate));
-        }
-        CloseHandle(processHandle);
-    });
-
-    waitForEditorThread.detach();
-}
-
 LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) noexcept
 {
     switch (message)
@@ -1304,15 +1050,6 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             PostQuitMessage(0);
         }
         return 0;
-
-    case WM_HOTKEY:
-    {
-        if (wparam == static_cast<WPARAM>(HotkeyId::Editor))
-        {
-            ToggleEditor();
-        }
-    }
-    break;
 
     case WM_INPUT:
     {
@@ -1418,11 +1155,6 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         {
             m_desktopScroll->ReturnAll();
             OnDisplayChange(DisplayChangeType::VirtualDesktop);
-        }
-        else if (message == WM_PRIV_EDITOR)
-        {
-            // Clean up the event either way
-            m_terminateEditorEvent.release();
         }
         else if (message == WM_PRIV_MOVESIZESTART)
         {
@@ -1571,37 +1303,6 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         {
             DockSlot(static_cast<int>(lparam), wparam != 0);
         }
-        else if (message == WM_PRIV_LAYOUT_HOTKEYS_FILE_UPDATE)
-        {
-            LayoutHotkeys::instance().LoadData();
-        }
-        else if (message == WM_PRIV_LAYOUT_TEMPLATES_FILE_UPDATE)
-        {
-            LayoutTemplates::instance().LoadData();
-        }
-        else if (message == WM_PRIV_CUSTOM_LAYOUTS_FILE_UPDATE)
-        {
-            CustomLayouts::instance().LoadData();
-            RefreshLayouts();
-        }
-        else if (message == WM_PRIV_APPLIED_LAYOUTS_FILE_UPDATE)
-        {
-            AppliedLayouts::instance().LoadData();
-            RefreshLayouts();
-        }
-        else if (message == WM_PRIV_DEFAULT_LAYOUTS_FILE_UPDATE)
-        {
-            DefaultLayouts::instance().LoadData();
-        }
-        else if (message == WM_PRIV_QUICK_LAYOUT_KEY)
-        {
-            ApplyQuickLayout(static_cast<int>(lparam));
-        }
-        else if (message == WM_PRIV_WHEEL_LAYOUT_SWITCH)
-        {
-            // wheel up cycles backwards, wheel down cycles forward
-            CycleLayoutByWheel(wparam != 0);
-        }
         else if (message == WM_PRIV_MONITOR_ROTATION_PREVIEW_SHOW)
         {
             ShowMonitorRotationPreview();
@@ -1722,13 +1423,6 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                 }
             }
         }
-        else if (message == WM_PRIV_SAVE_EDITOR_PARAMETERS)
-        {
-            if (!EditorParameters::Save(m_workAreaConfiguration, m_dpiUnawareThread))
-            {
-                Logger::warn(L"Failed to save editor-parameters.json");
-            }
-        }
         else
         {
             return DefWindowProc(window, message, wparam, lparam);
@@ -1768,14 +1462,8 @@ void FancyZones::OnDisplayChange(DisplayChangeType changeType) noexcept
         m_stageMode->DisplayChanged();
     }
 
-    bool updateWindowsPositions = false;
-
     switch (changeType)
     {
-    case DisplayChangeType::WorkArea: // WorkArea size changed
-    case DisplayChangeType::DisplayChange: // Resolution changed or display added
-        updateWindowsPositions = FancyZonesSettings::settings().displayOrWorkAreaChange_moveWindows;
-        break;
     case DisplayChangeType::VirtualDesktop: // Switched virtual desktop
         // The buttons of a window are a window of their own and stay on the desktop they were created on
         if (m_captionButtons)
@@ -1785,14 +1473,11 @@ void FancyZones::OnDisplayChange(DisplayChangeType changeType) noexcept
 
         SyncVirtualDesktops();
         break;
-    case DisplayChangeType::Initialization: // Initialization
-        updateWindowsPositions = FancyZonesSettings::settings().zoneSetChange_moveWindows;
-        break;
     default:
         break;
     }
 
-    UpdateWorkAreas(updateWindowsPositions);
+    UpdateWorkAreas();
 }
 
 bool FancyZones::AddWorkArea(HMONITOR monitor, const FancyZonesDataTypes::WorkAreaId& id, const FancyZonesUtils::Rect& rect) noexcept
@@ -1803,10 +1488,7 @@ bool FancyZones::AddWorkArea(HMONITOR monitor, const FancyZonesDataTypes::WorkAr
         Logger::debug(L"Add new work area on virtual desktop {}", virtualDesktopIdStr.value());
     }
 
-    auto parentWorkAreaId = id;
-    parentWorkAreaId.virtualDesktopId = LastUsedVirtualDesktop::instance().GetId();
-
-    auto workArea = WorkArea::Create(m_hinstance, id, parentWorkAreaId, rect);
+    auto workArea = WorkArea::Create(m_hinstance, id, rect);
     if (!workArea)
     {
         Logger::error(L"Failed to create work area {}", id.toString());
@@ -1831,9 +1513,9 @@ LRESULT CALLBACK FancyZones::s_WndProc(HWND window, UINT message, WPARAM wparam,
                      DefWindowProc(window, message, wparam, lparam);
 }
 
-void FancyZones::UpdateWorkAreas(bool updateWindowPositions) noexcept
+void FancyZones::UpdateWorkAreas() noexcept
 {
-    Logger::debug(L"Update work areas, update windows positions: {}", updateWindowPositions);
+    Logger::debug(L"Update work areas");
 
     auto currentVirtualDesktop = VirtualDesktop::instance().GetCurrentVirtualDesktopIdFromRegistry();
 
@@ -2168,14 +1850,6 @@ void FancyZones::RotateWindowsAcrossMonitors(bool reverse) noexcept
             window.sourceRect,
             monitors[*sourceIndex].second,
             monitors[targetIndex].second);
-        if (!FancyZonesWindowProperties::RetrieveZoneIndexProperty(window.window).empty())
-        {
-            if (auto workArea = m_workAreaConfiguration.GetWorkAreaFromWindow(window.window))
-            {
-                workArea->Unsnap(window.window);
-            }
-        }
-
         FancyZonesWindowUtils::SizeWindowToRect(window.window, targetRect, false);
         movedWindows++;
     }
@@ -2200,8 +1874,6 @@ void FancyZones::SyncVirtualDesktops() noexcept
         LastUsedVirtualDesktop::instance().SaveData();
     }
 
-    AppliedLayouts::instance().SyncVirtualDesktops(current, lastUsed, guids);
-    AppZoneHistory::instance().SyncVirtualDesktops(current, lastUsed, guids);
     DockLayouts::instance().SyncVirtualDesktops(current, guids);
 }
 
@@ -2273,127 +1945,6 @@ void FancyZones::SettingsUpdate(SettingId id)
     break;
     default:
         break;
-    }
-}
-
-void FancyZones::RefreshLayouts() noexcept
-{
-    for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
-    {
-        if (workArea)
-        {
-            workArea->InitLayout();
-
-            if (FancyZonesSettings::settings().zoneSetChange_moveWindows)
-            {
-                workArea->UpdateWindowPositions();
-            }
-        }
-    }
-}
-
-void FancyZones::ApplyQuickLayout(int key) noexcept
-{
-    auto layoutId = LayoutHotkeys::instance().GetLayoutId(key);
-    if (!layoutId)
-    {
-        return;
-    }
-
-    // Find a custom zone set with this uuid and apply it
-    auto layout = CustomLayouts::instance().GetLayout(layoutId.value());
-    if (!layout)
-    {
-        return;
-    }
-
-    auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor();
-    if (workArea)
-    {
-        SwitchLayout(workArea, layout.value());
-    }
-}
-
-void FancyZones::CycleLayoutByWheel(bool reverse) noexcept
-{
-    auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor();
-    if (!workArea)
-    {
-        return;
-    }
-
-    const auto layout = NextWheelLayout(*workArea, reverse);
-    if (layout.has_value())
-    {
-        SwitchLayout(workArea, layout.value());
-    }
-}
-
-// The layout the wheel would switch the work area to, or nothing when no switch is possible
-std::optional<LayoutData> FancyZones::NextWheelLayout(const WorkArea& workArea, bool reverse) const noexcept
-{
-    const auto ids = WheelCycleLayoutIds();
-    if (ids.size() < 2)
-    {
-        return std::nullopt;
-    }
-
-    std::optional<GUID> currentId{};
-    if (const auto current = AppliedLayouts::instance().GetDeviceLayout(workArea.UniqueId()); current.has_value())
-    {
-        currentId = current->uuid;
-    }
-
-    const auto nextId = FancyZonesUtils::PickNextLayoutId(ids, currentId, reverse);
-    if (!nextId.has_value())
-    {
-        return std::nullopt;
-    }
-
-    return CustomLayouts::instance().GetLayout(nextId.value());
-}
-
-// Applies a custom layout picked by a quick switch (hotkey or wheel) to the given work area
-void FancyZones::SwitchLayout(WorkArea* workArea, const LayoutData& layout) noexcept
-{
-    if (!AppliedLayouts::instance().ApplyLayout(workArea->UniqueId(), layout))
-    {
-        return;
-    }
-
-    RefreshLayouts();
-
-    // While dragging, the highlighted zones would keep reflecting the previous layout until the
-    // pointer moves, so recompute them against the new layout at the current cursor position
-    POINT ptScreen{};
-    if (m_windowMouseSnapper && GetPhysicalCursorPos(&ptScreen))
-    {
-        if (auto monitor = MonitorFromPoint(ptScreen, MONITOR_DEFAULTTONULL))
-        {
-            MoveSizeUpdate(monitor, ptScreen);
-        }
-    }
-
-    FlashZones();
-    AppliedLayouts::instance().SaveData();
-
-    if (const auto layoutData = CustomLayouts::instance().GetCustomLayoutData(layout.uuid); layoutData.has_value())
-    {
-        workArea->ShowLayoutNameLabel(layoutData->name);
-    }
-}
-
-void FancyZones::FlashZones() noexcept
-{
-    if (FancyZonesSettings::settings().flashZonesOnQuickSwitch && !m_draggingState.IsDragging())
-    {
-        for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
-        {
-            if (workArea)
-            {
-                workArea->FlashZones();
-            }
-        }
     }
 }
 
