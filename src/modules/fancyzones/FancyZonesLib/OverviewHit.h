@@ -96,6 +96,36 @@ namespace OverviewHit
         return bestDistance <= ScreenHeight(view) * 0.25 ? best : -1;
     }
 
+    // The mode chip of a page: inside the top-left corner of the page as drawn (width, height, inset: pixels of this monitor)
+    inline RECT ChipRect(const View& view, int page, LONG width, LONG height, LONG inset) noexcept
+    {
+        const LONG left = std::lround(MiddleX(view) + (view.screen.left - MiddleX(view)) * view.zoom) + inset;
+        const LONG top = PageBand(view, page).top + inset;
+        return { left, top, left + width, top + height };
+    }
+
+    // A chip is a window of its own, which nothing clips: it shows only while it lies whole inside the overview (bounds), so it
+    // never reaches a monitor above or a taskbar
+    inline bool ChipShown(const RECT& chip, const RECT& bounds) noexcept
+    {
+        return chip.left >= bounds.left && chip.top >= bounds.top && chip.right <= bounds.right && chip.bottom <= bounds.bottom;
+    }
+
+    // The page whose chip is under the point, or -1
+    inline int ChipAt(const View& view, POINT point, int pages, LONG width, LONG height, LONG inset) noexcept
+    {
+        for (int page = 0; page < pages; page++)
+        {
+            const RECT chip = ChipRect(view, page, width, height, inset);
+            if (PtInRect(&chip, point))
+            {
+                return page;
+            }
+        }
+
+        return -1;
+    }
+
     // A press that moved this far is a drag, not a click (cx, cy: the system's drag box, SM_CXDRAG and SM_CYDRAG)
     inline bool IsDrag(POINT from, POINT to, int cx, int cy) noexcept
     {

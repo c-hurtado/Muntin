@@ -207,6 +207,7 @@ namespace
     constexpr UINT_PTR StageEnterTimerId = 0x53544732;
     constexpr UINT_PTR StageDragTimerId = 0x53544733; // live feedback of an edge drag, ~25 Hz
     constexpr UINT StageEnterDelayMillis = 700;
+    constexpr UINT StageModeChangeDelayMillis = 100; // Modes changed by the user: nothing is starting up, and Enter itself waits for windows on their way back
 
     // wparam of WM_PRIV_SNAP_HOTKEY; lparam is the key for the first two and the pixels for the last two
     constexpr WPARAM DockKeyMove = 0;
@@ -624,6 +625,8 @@ FancyZones::Run() noexcept
         PostMessageW(window, WM_PRIV_DESKTOP_SCROLL, reinterpret_cast<WPARAM>(monitor), page);
     }, [window = m_window](HWND dropped, HMONITOR monitor) {
         PostMessageW(window, WM_PRIV_DESKTOP_DROP, reinterpret_cast<WPARAM>(monitor), reinterpret_cast<LPARAM>(dropped));
+    }, [window = m_window](HMONITOR monitor, unsigned changed, unsigned stage) {
+        PostMessageW(window, WM_PRIV_DESKTOP_MODES, reinterpret_cast<WPARAM>(monitor), MAKELPARAM(changed, stage));
     });
 
     if (!KeyboardInput::Initialize(m_window))
@@ -1389,6 +1392,19 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                 UpdateCaptionButtons();
             }
         }
+        else if (message == WM_PRIV_DESKTOP_MODES)
+        {
+            const auto workArea = m_workAreaConfiguration.GetWorkArea(reinterpret_cast<HMONITOR>(wparam));
+            if (workArea)
+            {
+                // All the clicks of one overview in one save: a second one would start from settings not yet read back.
+                // Per-page modes that were off start from nothing, so only the clicked pages differ from the global mode.
+                const auto& settings = FancyZonesSettings::settings();
+                const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
+                const auto table = PageModes::WithPages(settings.perPageModes ? settings.pageModes : PageModes::Table{}, workArea->UniqueId().monitorId.toString(), LOWORD(lparam), HIWORD(lparam), settings.stageLayout, global);
+                FancyZonesSettings::SaveValues({ { NonLocalizable::PerPageModesID, json::value(true) }, { NonLocalizable::PageModesID, json::value(PageModes::ToJson(table)) } });
+            }
+        }
         else if (message == WM_PRIV_DOCK_LOAD)
         {
             DockLoad(m_dockLoadName);
@@ -1687,6 +1703,7 @@ void FancyZones::RefreshPageModes(bool force) noexcept
 {
     const auto& settings = FancyZonesSettings::settings();
     std::map<HMONITOR, bool> next;
+    std::map<HMONITOR, unsigned> stagePages; // Every page, for the chips of the overview
     bool any = false;
     if (settings.perPageModes)
     {
@@ -1702,8 +1719,18 @@ void FancyZones::RefreshPageModes(bool force) noexcept
             const auto mode = settings.pageModes.Resolve(id.monitorId.toString(), DockLayouts::instance().Page(id), global);
             next[monitor] = mode.arrange == 1;
             any = any || mode.arrange == 1;
+
+            for (int page = 0; page < DesktopScroll::ChipPages; page++)
+            {
+                if (settings.pageModes.Resolve(id.monitorId.toString(), page, global).arrange == 1)
+                {
+                    stagePages[monitor] |= 1u << page;
+                }
+            }
         }
     }
+
+    DesktopScroll::PublishStagePages(std::move(stagePages));
 
     const bool wasOn = Arrange::MonitorIsStage != nullptr;
     bool changed;
@@ -1741,7 +1768,7 @@ void FancyZones::RefreshPageModes(bool force) noexcept
     {
         m_dockNewWindows.clear();
         KillTimer(m_window, DockNewWindowTimerId);
-        SetTimer(m_window, StageEnterTimerId, StageEnterDelayMillis, nullptr);
+        SetTimer(m_window, StageEnterTimerId, force ? StageModeChangeDelayMillis : StageEnterDelayMillis, nullptr);
     }
 
     UpdateCaptionButtons();

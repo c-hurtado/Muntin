@@ -71,6 +71,21 @@ namespace PageModes
         std::map<std::wstring, Mode> m_modes;
     };
 
+    // The table after the mode chips of one monitor were clicked. changed, stage: a bit per page, set in stage for a page that
+    // is now in Stage.
+    inline Table WithPages(Table table, const std::wstring& monitorKey, unsigned changed, unsigned stage, const std::wstring& stageLayout, const Mode& global)
+    {
+        for (int page = 0; (changed >> page) != 0; page++)
+        {
+            if ((changed >> page) & 1u)
+            {
+                table.Set(monitorKey, page, (stage >> page) & 1u ? Mode{ 1, stageLayout } : Mode{ 0, L"" }, global);
+            }
+        }
+
+        return table;
+    }
+
     // The value of muntin_pageModes
     inline json::JsonObject ToJson(const Table& table)
     {

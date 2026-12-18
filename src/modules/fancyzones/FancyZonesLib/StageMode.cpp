@@ -2417,7 +2417,9 @@ void StageMode::Enter() noexcept
             m_enterSince = now;
         }
 
-        if (now < m_enterNotBefore || (DesktopScroll::AnyParked() && now - m_enterSince < ReturnWaitMillis))
+        // With per-page modes nothing is being returned: windows of the other pages stay parked, and waiting for them would always time out
+        const bool returning = !Arrange::MonitorIsStage && DesktopScroll::AnyParked();
+        if (now < m_enterNotBefore || (returning && now - m_enterSince < ReturnWaitMillis))
         {
             m_enterAt = now + TickMillis;
             Schedule(TickMillis);

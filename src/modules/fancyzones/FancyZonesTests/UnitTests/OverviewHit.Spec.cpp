@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include <FancyZonesLib/OverviewHit.h>
+#include <FancyZonesLib/PageModes.h>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
@@ -87,6 +88,44 @@ namespace FancyZonesUnitTests
             Assert::AreEqual(1, OverviewHit::DropPage(view, point, 2, 0));
             Assert::AreEqual(-1, OverviewHit::DropPage(view, point, 2, 1));
             Assert::AreEqual(-1, OverviewHit::DropPage(view, { -5, point.y }, 2, 0));
+        }
+
+        TEST_METHOD (ChipSitsInTheTopLeftOfItsPageAsDrawn)
+        {
+            const auto view = Open();
+            for (int page = 0; page < 2; page++)
+            {
+                const RECT chip = OverviewHit::ChipRect(view, page, 72, 28, 8);
+                Assert::AreEqual(258L, chip.left);
+                Assert::AreEqual(OverviewHit::PageBand(view, page).top + 8, chip.top);
+                Assert::AreEqual(page, OverviewHit::ChipAt(view, POINT{ chip.left, chip.top }, 2, 72, 28, 8));
+                Assert::AreEqual(-1, OverviewHit::ChipAt(view, POINT{ chip.right, chip.top }, 2, 72, 28, 8));
+            }
+        }
+
+        TEST_METHOD (ChipShowsOnlyWholeInsideTheOverview)
+        {
+            const RECT work{ 0, 40, 1000, 800 };
+            Assert::IsTrue(OverviewHit::ChipShown(RECT{ 8, 40, 80, 68 }, work));
+            Assert::IsFalse(OverviewHit::ChipShown(RECT{ 8, 39, 80, 67 }, work)); // Into a taskbar at the top
+            Assert::IsFalse(OverviewHit::ChipShown(RECT{ 8, -300, 80, -272 }, work)); // A monitor above
+            Assert::IsFalse(OverviewHit::ChipShown(RECT{ 8, 790, 80, 818 }, work));
+        }
+
+        TEST_METHOD (ClickedChipsChangeOnlyTheirPages)
+        {
+            const PageModes::Mode dock{ 0, L"" };
+            PageModes::Table before;
+            before.Set(L"other", 0, { 1, L"pair" }, dock);
+
+            const auto on = PageModes::WithPages(before, L"m", 0b101, 0b100, L"stage", dock);
+            Assert::IsFalse(on.HasEntry(L"m", 0)); // Back to the global mode: no entry
+            Assert::IsFalse(on.HasEntry(L"m", 1));
+            Assert::IsTrue(PageModes::Mode{ 1, L"stage" } == on.Resolve(L"m", 2, dock));
+            Assert::IsTrue(on.HasEntry(L"other", 0));
+
+            const auto off = PageModes::WithPages(on, L"m", 0b100, 0, L"stage", dock);
+            Assert::IsFalse(off.HasEntry(L"m", 2));
         }
     };
 }

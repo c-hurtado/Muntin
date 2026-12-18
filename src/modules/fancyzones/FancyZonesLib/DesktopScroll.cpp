@@ -31,6 +31,7 @@ namespace
     constexpr wchar_t WindowClassName[] = L"MuntinDesktopScroll";
     constexpr wchar_t BorderClassName[] = L"MuntinDesktopScrollBorder";
     constexpr wchar_t ShadeClassName[] = L"MuntinDesktopScrollShade";
+    constexpr wchar_t ChipClassName[] = L"MuntinDesktopScrollChip";
 
     constexpr UINT WM_SCROLL_WHEEL = WM_APP + 1; // wparam: wheel delta, lparam: cursor
     constexpr UINT WM_SCROLL_FOLLOW = WM_APP + 2; // wparam: the window that became the foreground window
@@ -52,6 +53,9 @@ namespace
     constexpr double BorderOpacity = 51; // Of 255, with the overview fully open
     constexpr LONG BorderRadius = 24;
     constexpr double ShadeOpacity = 90; // Of 255, with the overview fully open: darkens the desktop around the border
+    constexpr int ChipWidth = 72; // At 96 DPI, as the next two
+    constexpr int ChipHeight = 28;
+    constexpr int ChipInset = 8;
     constexpr ULONGLONG LandMillis = 150; // A window that doesn't respond by then arrives when it can
     constexpr BYTE MaskKey = 0xE8; // Unassigned. A key between Win down and Win up stops Win from opening Start.
 
@@ -90,6 +94,9 @@ namespace
     std::mutex parkedLock;
     std::set<HWND> parkedWindows;
 
+    std::mutex stagePagesLock;
+    std::map<HMONITOR, unsigned> publishedStagePages;
+
     std::wstring ParkedFileName()
     {
         return PTSettingsHelper::get_module_save_folder_location(NonLocalizable::ModuleKey) + L"\\desktop-scroll.txt";
@@ -102,6 +109,36 @@ namespace
         DWORD size = sizeof(color);
         const auto result = RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\DWM", L"AccentColor", RRF_RT_REG_DWORD, nullptr, &color, &size);
         return result == ERROR_SUCCESS ? color & 0xFFFFFF : RGB(255, 255, 255);
+    }
+
+    // A mode chip of the overview. GWLP_USERDATA: its page is in Stage mode.
+    LRESULT CALLBACK ChipProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) noexcept
+    {
+        if (message != WM_PAINT)
+        {
+            return DefWindowProcW(window, message, wparam, lparam);
+        }
+
+        PAINTSTRUCT paint{};
+        const HDC dc = BeginPaint(window, &paint);
+        RECT rect{};
+        GetClientRect(window, &rect);
+        const bool stage = GetWindowLongPtrW(window, GWLP_USERDATA) != 0;
+        const COLORREF back = stage ? AccentColor() : RGB(32, 32, 32);
+        const HBRUSH brush = CreateSolidBrush(back);
+        FillRect(dc, &rect, brush);
+        DeleteObject(brush);
+
+        const HFONT font = CreateFontW(-MulDiv(14, GetDpiForWindow(window), USER_DEFAULT_SCREEN_DPI), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+        const auto previous = SelectObject(dc, font);
+        const bool light = GetRValue(back) * 299 + GetGValue(back) * 587 + GetBValue(back) * 114 > 150 * 1000;
+        SetTextColor(dc, light ? RGB(0, 0, 0) : RGB(255, 255, 255));
+        SetBkMode(dc, TRANSPARENT);
+        DrawTextW(dc, stage ? L"Stage" : L"Dock", -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        SelectObject(dc, previous);
+        DeleteObject(font);
+        EndPaint(window, &paint);
+        return 0;
     }
 
     bool IsDown(int key) noexcept
@@ -232,6 +269,7 @@ struct DesktopScroll::Impl
     HINSTANCE instance{};
     PageChanged pageChanged;
     Dropped windowDropped;
+    ModesChosen modesChosen;
     HWND window{};
     std::thread thread;
     std::atomic<DWORD> threadId{}; // The destructor ends the message loop through it, whatever became of the window
@@ -248,6 +286,10 @@ struct DesktopScroll::Impl
     std::vector<OverviewHit::Thumb> hitThumbs;
     RECT hitWork{}; // Only this part of the monitor is covered by the overview: the taskbar keeps its clicks
     int hitPages{};
+    std::vector<HWND> chips; // One per page, while the overview is open
+    SIZE chipSize{};
+    LONG chipInset{};
+    unsigned stagePages{}; // What the chips show
     int clickedPage{ -1 }; // Where the click in the overview goes
     HWND clickedWindow{}; // And the window it picked, if any
     bool swallowUp{}; // The click's button-up is not delivered either
@@ -296,6 +338,12 @@ struct DesktopScroll::Impl
         shadeClass.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
         shadeClass.lpszClassName = ShadeClassName;
         RegisterClassExW(&shadeClass);
+
+        WNDCLASSEXW chipClass = borderClass;
+        chipClass.lpfnWndProc = ChipProc;
+        chipClass.hbrBackground = nullptr; // Painted whole by ChipProc
+        chipClass.lpszClassName = ChipClassName;
+        RegisterClassExW(&chipClass);
 
         // Top level and never shown: it receives WM_DISPLAYCHANGE
         window = CreateWindowExW(WS_EX_TOOLWINDOW, WindowClassName, L"", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, nullptr);
@@ -363,6 +411,18 @@ struct DesktopScroll::Impl
 
             if (wparam == WM_LBUTTONDOWN && self->overviewOpen && self->hitView.zoom < OverviewClickZoom && !self->settleNow && PtInRect(&self->hitWork, info->pt))
             {
+                // Chips are on top of the thumbnails
+                const int chip = OverviewHit::ChipAt(self->hitView, info->pt, static_cast<int>(self->chips.size()), self->chipSize.cx, self->chipSize.cy, self->chipInset);
+                if (chip >= 0 && OverviewHit::ChipShown(OverviewHit::ChipRect(self->hitView, chip, self->chipSize.cx, self->chipSize.cy, self->chipInset), self->hitWork))
+                {
+                    self->stagePages ^= 1u << chip;
+                    SetWindowLongPtrW(self->chips[chip], GWLP_USERDATA, (self->stagePages >> chip) & 1u);
+                    InvalidateRect(self->chips[chip], nullptr, FALSE);
+                    self->swallowUp = true;
+                    self->swallowedAt = GetTickCount64();
+                    return 1;
+                }
+
                 const auto window = OverviewHit::WindowAt(self->hitView, self->hitThumbs, info->pt);
                 int page = OverviewHit::PageAt(self->hitView, info->pt, self->hitPages);
                 if (window)
@@ -757,6 +817,36 @@ struct DesktopScroll::Impl
             UpdateWindow(shade);
         }
 
+        // A chip per page with its arrange mode, above everything else of the overview
+        unsigned publishedStage = 0;
+        {
+            std::lock_guard lock(stagePagesLock);
+            if (const auto found = publishedStagePages.find(monitor); found != publishedStagePages.end())
+            {
+                publishedStage = found->second;
+            }
+        }
+
+        stagePages = publishedStage;
+        chips.clear();
+        const int chipCount = border ? (std::min)(static_cast<int>(std::lround(limit / screen.height)) + 1, ChipPages) : 0;
+        for (int page = 0; page < chipCount; page++)
+        {
+            const HWND chip = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, ChipClassName, L"", WS_POPUP, work.left, work.top, 0, 0, nullptr, nullptr, instance, nullptr);
+            if (!chip)
+            {
+                break;
+            }
+
+            const auto dpi = GetDpiForWindow(chip);
+            chipSize = { MulDiv(ChipWidth, dpi, USER_DEFAULT_SCREEN_DPI), MulDiv(ChipHeight, dpi, USER_DEFAULT_SCREEN_DPI) };
+            chipInset = MulDiv(ChipInset, dpi, USER_DEFAULT_SCREEN_DPI);
+            SetWindowLongPtrW(chip, GWLP_USERDATA, (stagePages >> page) & 1u);
+            SetLayeredWindowAttributes(chip, 0, 0, LWA_ALPHA);
+            ShowWindow(chip, SW_SHOWNOACTIVATE);
+            chips.push_back(chip);
+        }
+
         RECT borderDrawn{};
         BYTE borderOpacityDrawn{};
         const double middle = (static_cast<double>(info.rcMonitor.left) + info.rcMonitor.right) / 2;
@@ -824,6 +914,14 @@ struct DesktopScroll::Impl
                     DeleteObject(pages);
                     SetWindowRgn(shade, outside, FALSE);
                     SetLayeredWindowAttributes(shade, 0, static_cast<BYTE>(std::lround(ShadeOpacity * opened)), LWA_ALPHA);
+                }
+
+                // With the border, which was just raised: the chips move when it does
+                for (size_t index = 0; index < chips.size(); index++)
+                {
+                    const RECT chip = OverviewHit::ChipRect(hitView, static_cast<int>(index), chipSize.cx, chipSize.cy, chipInset);
+                    SetLayeredWindowAttributes(chips[index], 0, static_cast<BYTE>(OverviewHit::ChipShown(chip, work) ? std::lround(255 * opened) : 0), LWA_ALPHA);
+                    SetWindowPos(chips[index], HWND_TOPMOST, chip.left, chip.top, chipSize.cx, chipSize.cy, SWP_NOACTIVATE);
                 }
             }
         };
@@ -1090,6 +1188,15 @@ struct DesktopScroll::Impl
             DestroyWindow(border);
         }
 
+        for (const auto chip : chips)
+        {
+            DestroyWindow(chip);
+        }
+
+        const unsigned chosenStage = stagePages;
+        const unsigned chosen = chips.empty() ? 0 : chosenStage ^ publishedStage;
+        chips.clear();
+
         if (overlay)
         {
             DestroyWindow(overlay);
@@ -1130,6 +1237,12 @@ struct DesktopScroll::Impl
         if (droppedWindow)
         {
             windowDropped(droppedWindow, droppedOn);
+        }
+
+        // Applied only now, with the windows back: a mode change while they are parked would have Stage miss them
+        if (chosen && !quit)
+        {
+            modesChosen(monitor, chosen, chosenStage);
         }
 
         FinishReturn();
@@ -1322,6 +1435,12 @@ bool DesktopScroll::AnyParked() noexcept
     return !parkedWindows.empty();
 }
 
+void DesktopScroll::PublishStagePages(std::map<HMONITOR, unsigned> pages) noexcept
+{
+    std::lock_guard lock(stagePagesLock);
+    publishedStagePages = std::move(pages);
+}
+
 HWND DesktopScroll::TakeLandedWindow() noexcept
 {
     return m_impl->landedRider.exchange(nullptr);
@@ -1343,12 +1462,13 @@ void DesktopScroll::RestOnPage(HMONITOR monitor, HWND window) noexcept
     }
 }
 
-DesktopScroll::DesktopScroll(HINSTANCE instance, PageChanged pageChanged, Dropped dropped) :
+DesktopScroll::DesktopScroll(HINSTANCE instance, PageChanged pageChanged, Dropped dropped, ModesChosen modesChosen) :
     m_impl(std::make_unique<Impl>())
 {
     m_impl->instance = instance;
     m_impl->pageChanged = std::move(pageChanged);
     m_impl->windowDropped = std::move(dropped);
+    m_impl->modesChosen = std::move(modesChosen);
 
     std::promise<void> ready;
     m_impl->thread = std::thread([this, &ready] { m_impl->Run(ready); });

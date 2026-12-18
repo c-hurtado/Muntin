@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <map>
 #include <memory>
 
 // Shift+Win+mouse wheel scrolls the windows of a monitor up and down a tall canvas, and they stay wherever
@@ -21,9 +22,18 @@ public:
     // the monitor, or to the monitor named here; it is already there, what remains is its place in the layouts.
     using Dropped = std::function<void(HWND window, HMONITOR monitor)>;
 
-    DesktopScroll(HINSTANCE instance, PageChanged pageChanged, Dropped dropped);
+    // Runs on the scroll thread, after the page change if there is one. Mode chips of the overview were clicked: a bit per page,
+    // changed: the pages that differ from what was published, stage: what every page shows now.
+    using ModesChosen = std::function<void(HMONITOR monitor, unsigned changed, unsigned stage)>;
+
+    static constexpr int ChipPages = 16; // Pages that get a mode chip: the two masks travel in one LPARAM
+
+    DesktopScroll(HINSTANCE instance, PageChanged pageChanged, Dropped dropped, ModesChosen modesChosen);
     // Brings every window back to its place
     ~DesktopScroll();
+
+    // The pages of each monitor that are in Stage mode (a bit per page), which the mode chips show. None: all dock.
+    static void PublishStagePages(std::map<HMONITOR, unsigned> pages) noexcept;
 
     // Brings every window back to its place on the first page, and every monitor to the top of its canvas
     void ReturnAll() noexcept;
