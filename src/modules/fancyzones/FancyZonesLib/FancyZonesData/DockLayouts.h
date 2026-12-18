@@ -111,6 +111,9 @@ public:
 
     // A named layout holds a tree per monitor, keyed by MonitorId::toString(), whatever the virtual desktop
     bool HasNamed(const std::wstring& name) const noexcept;
+    std::vector<std::wstring> NamedNames() const;
+    // The name as it was saved: names are compared without case
+    std::wstring StoredName(const std::wstring& name) const;
     bool DeleteNamed(const std::wstring& name);
     std::map<std::wstring, Dock::Tree> Named(const std::wstring& name) const;
 

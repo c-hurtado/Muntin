@@ -48,6 +48,7 @@
     <ClCompile Include="AppRules.Spec.cpp" />
     <ClCompile Include="PageModes.Spec.cpp" />
     <ClCompile Include="Scenes.Spec.cpp" />
+    <ClCompile Include="StatusFeed.Spec.cpp" />
     <ClCompile Include="OverviewHit.Spec.cpp" />
     <ClCompile Include="StageKeys.Spec.cpp" />
     <ClCompile Include="StageMouse.Spec.cpp" />

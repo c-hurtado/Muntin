@@ -50,6 +50,19 @@ public:
     // animate: a user's switch out of stage mode (the windows glide back); false for a shutdown, a watchdog and the destructor
     void Leave(bool animate = false) noexcept;
     bool Active() const noexcept { return m_active; }
+    // The windows in the strip of that monitor, 0 when it has none
+    int StripCount(HMONITOR monitor) const noexcept
+    {
+        for (const auto& stage : m_stages)
+        {
+            if (stage.monitor.handle == monitor)
+            {
+                return stage.strip ? static_cast<int>(stage.strip->tiles.size()) : 0;
+            }
+        }
+
+        return 0;
+    }
     // Per-page modes: only the monitors this accepts are the stage's (null: all of them). A window on any other monitor is not adopted.
     // Takes effect at the next RefreshMonitors (a display change, Enter).
     void SetMonitorFilter(bool (*accepts)(HMONITOR)) noexcept { m_monitorFilter = accepts; }

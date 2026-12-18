@@ -20,6 +20,7 @@
 #include <FancyZonesLib/Settings.h>
 #include <FancyZonesLib/Tray.h>
 #include <FancyZonesLib/StageMode.h>
+#include <FancyZonesLib/StatusFeed.h>
 #include <FancyZonesLib/Watchdog.h>
 
 #include <filesystem>
@@ -49,6 +50,7 @@ namespace
 
     constexpr wchar_t Usage[] = L"Usage: Muntin.exe list | save <name> | load <name> | delete <name> | restart\n"
                                 L"       Muntin.exe why [text] | rule float|multiwindow|remove <app.exe>\n"
+                                L"       Muntin.exe status [--json]\n"
                                 L"A name has at most 100 characters and none of \\ / : * ? \" < > | %\n";
 
     // A GUI app has no console of its own: write to the redirected output, or to the console of the shell that started it
@@ -146,6 +148,12 @@ namespace
         if (verb == L"scene")
         {
             verb = L"load"; // A scene is a named layout with its page modes: the same command
+        }
+
+        if (verb == L"status")
+        {
+            const bool asJson = count == 3 && std::wstring{ args.get()[2] } == L"--json";
+            return std::pair{ count == 2 || asJson ? verb : std::wstring{ L"help" }, std::wstring{ asJson ? L"json" : L"" } };
         }
 
         if (verb == L"why" || verb == L"rule")
@@ -474,6 +482,54 @@ namespace
 
 namespace
 {
+    // Muntin.exe status [--json]: the line the status feed sends, as it is or one line per monitor
+    int Status(bool asJson)
+    {
+        const auto line = StatusFeed::ReadLine();
+        if (!line)
+        {
+            Print(L"Muntin isn't running\n");
+            return 1;
+        }
+
+        const std::wstring text{ winrt::to_hstring(*line) };
+        if (asJson)
+        {
+            Print(text + L"\n");
+            return 0;
+        }
+
+        winrt::Windows::Data::Json::JsonObject status{ nullptr };
+        if (!winrt::Windows::Data::Json::JsonObject::TryParse(text, status))
+        {
+            Print(L"The status can't be read\n");
+            return 1;
+        }
+
+        try
+        {
+            const auto scene = status.GetNamedValue(L"scene");
+            std::wstring out = L"scene: " + (scene.ValueType() == json::JsonValueType::String ? std::wstring{ scene.GetString() } : std::wstring{ L"-" }) + L"\n";
+            for (const auto& item : status.GetNamedArray(L"monitors"))
+            {
+                const auto m = item.GetObject();
+                const std::wstring mode{ m.GetNamedString(L"mode") };
+                const auto number = [&](const wchar_t* key) { return std::to_wstring(static_cast<int>(m.GetNamedNumber(key))); };
+                out += std::wstring{ m.GetNamedString(L"monitor") } + (m.GetNamedBoolean(L"primary") ? L" (primary)" : L"") +
+                       L": page " + std::to_wstring(static_cast<int>(m.GetNamedNumber(L"page")) + 1) + L"/" + number(L"pages") + L", " + mode +
+                       (mode == L"stage" ? L" " + std::wstring{ m.GetNamedString(L"layout") } + L", " + number(L"strip") + L" in strip" : L", " + number(L"docked") + L" docked") + L"\n";
+            }
+
+            Print(out);
+            return 0;
+        }
+        catch (const winrt::hresult_error&)
+        {
+            Print(L"The status can't be read\n");
+            return 1;
+        }
+    }
+
     // Muntin.exe why [text]: what Muntin decided about the windows it has seen, newest last. A decision is shown when text is in the
     // process, class or title.
     int Why(HWND running, const std::wstring& filter)
@@ -597,6 +653,11 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         {
             Print(LayoutNames());
             return 0;
+        }
+
+        if (verb == L"status")
+        {
+            return Status(name == L"json");
         }
 
         if (verb == L"why" || verb == L"rule")

@@ -33,6 +33,7 @@
 #include <FancyZonesLib/SettingsObserver.h>
 #include <FancyZonesLib/StageKeys.h>
 #include <FancyZonesLib/StageMode.h>
+#include <FancyZonesLib/StatusFeed.h>
 #include <FancyZonesLib/trace.h>
 #include <FancyZonesLib/util.h>
 #include <FancyZonesLib/VirtualDesktop.h>
@@ -200,6 +201,9 @@ namespace
 
     // Stage mode: the timer of its runtime, and the one that starts it a moment after the desktop scroll has returned its windows
     constexpr UINT_PTR StageTimerId = 0x53544731;
+    // Status feed: the look for changes that runs while there are clients
+    constexpr UINT_PTR StatusTimerId = 0x53544154;
+    constexpr UINT StatusTimerMillis = 500;
     constexpr UINT_PTR StageEnterTimerId = 0x53544732;
     constexpr UINT_PTR StageDragTimerId = 0x53544733; // live feedback of an edge drag, ~25 Hz
     constexpr UINT StageEnterDelayMillis = 700;
@@ -512,6 +516,7 @@ private:
     void DockFocusByKey(DWORD vkCode) noexcept;
     bool DockCommand(const std::wstring& verb, const std::wstring& name) noexcept;
     void DockLoad(std::wstring name) noexcept;
+    std::string StatusLine() const;
     bool IsDocked(HWND window) const noexcept;
 
     HMONITOR WorkAreaKeyFromWindow(HWND window) noexcept;
@@ -541,6 +546,8 @@ private:
     std::unique_ptr<DockCaptionButtons::Overlays> m_captionButtons;
     std::unique_ptr<DesktopScroll> m_desktopScroll;
     std::unique_ptr<StageMode> m_stageMode;
+    std::unique_ptr<StatusFeed::Server> m_statusFeed;
+    std::wstring m_sceneName; // The named layout last loaded or saved in this run, for the status feed
     std::unique_ptr<DockMotion> m_dockMotion;
     HWND m_dockCarried{}; // Docked, on its way to another page, where it docks on the same side
     Dock::Edge m_dockCarriedSide{};
@@ -649,6 +656,11 @@ FancyZones::Run() noexcept
     SyncVirtualDesktops();
 
     PostMessage(m_window, WM_PRIV_INIT, 0, 0);
+    m_statusFeed = std::make_unique<StatusFeed::Server>(m_window, StatusFeed::ClientMessage());
+    if (!m_statusFeed->Listening())
+    {
+        Logger::warn(L"No status feed: the pipe couldn't be created");
+    }
 }
 
 // IFancyZones
@@ -661,6 +673,7 @@ FancyZones::Destroy() noexcept
     }
 
     MiddleClick::Unhook();
+    m_statusFeed.reset();
     m_stageMode.reset(); // Puts every stage window back, and deletes the state file
     m_dockMotion.reset();
     m_desktopScroll.reset();
@@ -1302,6 +1315,43 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             }
 
             UpdateCaptionButtons();
+        }
+        else if (message == StatusFeed::ClientMessage())
+        {
+            if (m_statusFeed)
+            {
+                try
+                {
+                    m_statusFeed->TakeClients(StatusLine());
+                    if (m_statusFeed->HasClients())
+                    {
+                        SetTimer(m_window, StatusTimerId, StatusTimerMillis, nullptr);
+                    }
+                }
+                catch (...)
+                {
+                    Logger::error(L"Status feed: no status for a client");
+                }
+            }
+        }
+        else if (message == WM_TIMER && wparam == StatusTimerId)
+        {
+            if (m_statusFeed)
+            {
+                try
+                {
+                    m_statusFeed->Send(StatusLine());
+                }
+                catch (...)
+                {
+                    Logger::error(L"Status feed: no status");
+                }
+            }
+
+            if (!m_statusFeed || !m_statusFeed->HasClients())
+            {
+                KillTimer(m_window, StatusTimerId);
+            }
         }
         else if (message == WM_PRIV_DOCK_LOAD)
         {
@@ -2471,6 +2521,46 @@ namespace
     }
 }
 
+std::string FancyZones::StatusLine() const
+{
+    const auto& settings = FancyZonesSettings::settings();
+    const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
+    std::vector<StatusFeed::Monitor> monitors;
+    for (const auto& [monitor, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+    {
+        if (!workArea)
+        {
+            continue;
+        }
+
+        const auto id = workArea->UniqueId();
+        StatusFeed::Monitor entry;
+        entry.monitor = id.monitorId.toString();
+        MONITORINFO info{ .cbSize = sizeof(MONITORINFO) };
+        entry.primary = monitor && GetMonitorInfoW(monitor, &info) && (info.dwFlags & MONITORINFOF_PRIMARY);
+        entry.page = DockLayouts::instance().Page(id);
+        entry.pages = settings.desktopScrollPages;
+        entry.stage = Arrange::IsStageOn(monitor);
+        if (entry.stage)
+        {
+            const auto mode = settings.perPageModes ? settings.pageModes.Resolve(entry.monitor, entry.page, global) : global;
+            entry.layout = mode.arrange == 1 ? mode.layout : settings.stageLayout;
+            entry.strip = m_stageMode ? m_stageMode->StripCount(monitor) : 0;
+        }
+        else
+        {
+            for (const auto leaf : workArea->DockTree().Leaves())
+            {
+                entry.docked += leaf->window && !leaf->hidden;
+            }
+        }
+
+        monitors.push_back(std::move(entry));
+    }
+
+    return winrt::to_string(StatusFeed::ToJson(m_sceneName, DockLayouts::instance().NamedNames(), std::move(monitors))) + "\n";
+}
+
 bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name) noexcept
 {
     if (verb == L"inspect")
@@ -2519,6 +2609,11 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
             SceneStore::Save(scenes);
         }
 
+        if (CompareStringOrdinal(m_sceneName.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL)
+        {
+            m_sceneName.clear();
+        }
+
         return layouts.DeleteNamed(name);
     }
 
@@ -2550,6 +2645,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
         if (m_dockLoadName.empty())
         {
             m_dockLoadName = name;
+            m_sceneName = layouts.StoredName(name);
             PostMessageW(m_window, WM_PRIV_DOCK_LOAD, 0, 0);
         }
 
@@ -2606,6 +2702,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
     }
 
     layouts.SaveNamed(name, std::move(trees), std::move(pageTrees));
+    m_sceneName = layouts.StoredName(name);
 
     // The mode of every page, so that the scene brings back how each page is arranged and not only what is docked
     {

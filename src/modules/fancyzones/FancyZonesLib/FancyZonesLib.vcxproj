@@ -70,6 +70,7 @@
     <ClInclude Include="Scenes.h" />
     <ClInclude Include="OverviewHit.h" />
     <ClInclude Include="SceneStore.h" />
+    <ClInclude Include="StatusFeed.h" />
     <ClInclude Include="DecisionJournal.h" />
     <ClInclude Include="DockTree.h" />
     <ClInclude Include="FancyZonesData\DockLayouts.h" />

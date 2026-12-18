@@ -402,6 +402,23 @@ bool DockLayouts::HasNamed(const std::wstring& name) const noexcept
     return m_named.contains(name);
 }
 
+std::vector<std::wstring> DockLayouts::NamedNames() const
+{
+    std::vector<std::wstring> names;
+    for (const auto& [name, _] : m_named)
+    {
+        names.push_back(name);
+    }
+
+    return names;
+}
+
+std::wstring DockLayouts::StoredName(const std::wstring& name) const
+{
+    const auto found = m_named.find(name);
+    return found != m_named.end() ? found->first : name;
+}
+
 void DockLayouts::SaveNamed(const std::wstring& name, std::map<std::wstring, Dock::Tree> trees, PageTreeMap pageTrees)
 {
     m_named[name] = std::move(trees);
