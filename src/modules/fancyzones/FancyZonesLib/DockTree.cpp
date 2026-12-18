@@ -424,15 +424,15 @@ void Tree::Insert(HWND window, const std::wstring& app, const Target& target)
     }
 
     // A window docked against the whole work area leaves no hole: without this, the empty half next to the first window would stay
-    // as a quarter of the screen that nothing uses. With only hidden windows the slot stays, and they keep their place for when they return.
+    // as a quarter of the screen that nothing uses. With nothing on screen there is no such hole to close; the whole tree is reset below.
     if (!target.node && root && Occupies(*root))
     {
         DropOpenSlots(root);
     }
 
-    // Docked windows that are all hidden (minimized, closed to the tray) would give the window the whole work area:
-    // they leave the layout instead, and the window docks as on an empty work area. Slots kept for apps stay.
-    if (!target.node && root && !Occupies(*root) && !HasEmptySlot(*root))
+    // Nothing on screen (only hidden windows and empty slots, kept for apps or not): at an edge the window docks as on an empty
+    // work area, the half it was dropped on. Their places are forgotten; keeping them would give the window the whole work area.
+    if (!target.node && root && !Occupies(*root))
     {
         root.reset();
     }

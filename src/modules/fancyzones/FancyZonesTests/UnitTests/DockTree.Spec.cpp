@@ -372,15 +372,37 @@ namespace FancyZonesUnitTests
             CustomAssert::AreEqual(RECT{ 0, 400, 1000, 800 }, RectOf(tree, m_c));
         }
 
-        TEST_METHOD (EdgeDropLeavesAHiddenWindowItsPlace)
+        TEST_METHOD (EdgeDropWithNothingOnScreenTakesHalf)
         {
+            // a minimized beside an empty slot: nothing shows
             Dock::Tree tree;
             DockAt(tree, m_a, { 10, 400 });
             tree.Find(m_a)->hidden = true;
 
-            DockAt(tree, m_b, { 990, 400 });
+            const auto target = tree.TargetFromPoint(m_area, { 990, 400 }, 0);
+            Assert::IsTrue(target.has_value());
+            CustomAssert::AreEqual(RECT{ 500, 0, 1000, 800 }, target->preview);
 
-            Assert::IsNotNull(tree.Find(m_a));
+            tree.Insert(m_b, L"", target.value());
+            CustomAssert::AreEqual(target->preview, RectOf(tree, m_b));
+            Assert::IsNull(tree.Find(m_a));
+        }
+
+        TEST_METHOD (EdgeDropForgetsKeptSlotsWhenNoWindowTakesSpace)
+        {
+            auto tree = SideBySide();
+            KeepSlot(tree, m_a, L"a.exe");
+            tree.Find(m_b)->hidden = true;
+
+            const auto target = tree.TargetFromPoint(m_area, { 10, 400 }, 0);
+            Assert::IsTrue(target.has_value());
+            CustomAssert::AreEqual(RECT{ 0, 0, 500, 800 }, target->preview);
+
+            tree.Insert(m_c, L"", target.value());
+            CustomAssert::AreEqual(target->preview, RectOf(tree, m_c));
+            Assert::AreEqual(size_t{ 2 }, tree.Leaves().size());
+            Assert::IsNull(tree.Find(m_b));
+            Assert::IsFalse(tree.HasSlotKeptForApp());
         }
 
         TEST_METHOD (EdgeDropClosesNestedEmptySlots)
@@ -837,15 +859,15 @@ namespace FancyZonesUnitTests
             CustomAssert::AreEqual(RECT{ 500, 400, 1000, 800 }, RectOf(tree, m_c));
         }
 
-        TEST_METHOD (DockingAtAnEdgeWithOnlyHiddenWindowsTakesTheArea)
+        TEST_METHOD (DockingAtAnEdgeWithOnlyHiddenWindowsTakesHalf)
         {
             Dock::Tree tree;
             DockAt(tree, m_a, { 10, 400 });
             tree.Find(m_a)->hidden = true;
 
             tree.InsertAtEdge(m_c, L"", m_area, 0, Dock::Edge::Right);
-            CustomAssert::AreEqual(RECT{ 0, 0, 1000, 800 }, RectOf(tree, m_c));
-            Assert::IsNotNull(tree.Find(m_a));
+            CustomAssert::AreEqual(RECT{ 500, 0, 1000, 800 }, RectOf(tree, m_c));
+            Assert::IsNull(tree.Find(m_a));
         }
 
         TEST_METHOD (HiddenWindowsAndKeptSlotsShowNothing)
