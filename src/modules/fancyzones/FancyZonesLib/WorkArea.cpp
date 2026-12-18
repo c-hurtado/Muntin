@@ -161,6 +161,12 @@ void WorkArea::ShowLayoutNameLabel(const std::wstring& name)
             .durationMillis = settings.layoutNameLabelDuration,
             .placement = settings.layoutNameLabelPlacement,
         };
+        // Not during a drag: the overlay then stays under the dragged window
+        if (!IsWindowVisible(m_window))
+        {
+            SetWorkAreaWindowAsTopmost(nullptr);
+        }
+
         m_zonesOverlay->ShowLayoutName(name, options);
     }
 }

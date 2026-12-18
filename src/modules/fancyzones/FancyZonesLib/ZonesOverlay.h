@@ -127,7 +127,6 @@ public:
     ZonesOverlay(HWND window);
     void Hide();
     void Show();
-    void Flash();
     void Warm(); // Creates the render target ahead of the first draw
     void SetEdgeGuide(std::optional<EdgeGuide> guide);
     void DrawActiveZoneSet(const ZonesMap& zones,

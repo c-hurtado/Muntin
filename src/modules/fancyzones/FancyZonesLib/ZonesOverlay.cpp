@@ -19,7 +19,6 @@ namespace
     const float LayoutNameCornerRadius = 8.f;
     const float LayoutNameMarginXRatio = 0.02f; // distance from the side edges of the work area, relative to its width
     const float LayoutNameMarginYRatio = 0.08f; // distance from the top/bottom edges of the work area, relative to its height
-    const int FlashZonesDurationMillis = 700;
     const int RotationPulseDurationMillis = 920;
 
     D2D1_RECT_F ShrinkRect(D2D1_RECT_F rect, float scale)
@@ -255,7 +254,8 @@ float ZonesOverlay::GetAnimationAlpha()
     auto tNow = std::chrono::steady_clock().now();
     auto millis = (tNow - m_animation->tStart).count() / 1e6f;
 
-    if (m_animation->autoHide && millis > FlashZonesDurationMillis)
+    // Shown for a label alone: gone with it
+    if (m_animation->autoHide && GetLayoutNameLabelAlpha() <= 0.f)
     {
         return 0.f;
     }
@@ -917,26 +917,6 @@ void ZonesOverlay::SetEdgeGuide(std::optional<EdgeGuide> guide)
     m_edgeGuide = guide;
 }
 
-void ZonesOverlay::Flash()
-{
-    bool shouldShowWindow = true;
-    {
-        std::unique_lock lock(m_mutex);
-        shouldShowWindow = !m_shouldRender;
-        m_shouldRender = true;
-        StartRenderThread();
-
-        m_animation.emplace(AnimationInfo{ .tStart = std::chrono::steady_clock().now(), .autoHide = true });
-    }
-
-    if (shouldShowWindow)
-    {
-        ShowWindow(m_window, SW_SHOWNA);
-    }
-
-    m_cv.notify_all();
-}
-
 void ZonesOverlay::DrawActiveZoneSet(const ZonesMap& zones,
                                      const ZoneIndexSet& highlightZones,
                                      const Colors::ZoneColors& colors,
@@ -1056,6 +1036,20 @@ void ZonesOverlay::ShowLayoutName(const std::wstring& text, const LayoutNameLabe
 
     std::unique_lock lock(m_mutex);
 
+    // An overlay that isn't up is shown for the label alone, over nothing left from its last use
+    const bool show = !m_shouldRender;
+    if (show)
+    {
+        m_sceneRects = {};
+        m_drawBackdrop = false;
+        m_edgeGuide.reset();
+        m_monitorNumber.reset();
+        m_rotationDirection = RotationDirection::None;
+        m_animateRotation = false;
+        m_rotationPulseStart.reset();
+        m_animation.emplace(AnimationInfo{ .tStart = std::chrono::steady_clock().now(), .autoHide = true });
+    }
+
     auto backgroundColor = ConvertColor(options.backgroundColor);
     backgroundColor.a = 0.9f;
 
@@ -1070,6 +1064,15 @@ void ZonesOverlay::ShowLayoutName(const std::wstring& text, const LayoutNameLabe
         .placement = options.placement,
         .tStart = std::chrono::steady_clock().now(),
     });
+
+    if (show)
+    {
+        m_shouldRender = true;
+        StartRenderThread();
+        lock.unlock();
+        ShowWindow(m_window, SW_SHOWNA);
+        m_cv.notify_all();
+    }
 }
 
 ZonesOverlay::~ZonesOverlay()
