@@ -24,6 +24,9 @@ public static class AppRules
             .Select(l => l.Trim(' '))
             .Where(l => l.Length > 0);
 
+    /// <summary>A list as it is stored: one entry per line, blank lines and outer spaces dropped.</summary>
+    public static string Normalize(string? list) => string.Join("\r\n", Lines(list));
+
     public static bool Contains(string? list, string app) => Lines(list).Any(l => SameApp(l, app));
 
     public static string Add(string? list, string app)

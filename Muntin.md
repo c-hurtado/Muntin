@@ -103,12 +103,12 @@ A window fully out of sight waits as a one pixel strip at the bottom of the moni
 
 Saving a monitor with nothing docked changes nothing: the layout already saved under that digit is kept. The keys are ignored while you drag a window.
 
-### Named layouts that start your apps
+### Scenes: named layouts that start your apps
 
-A named layout covers every monitor, and loading it starts the apps that aren't open.
+A scene is a named layout that covers every monitor. Loading it can start the apps that aren't open (`fancyzones_sceneLaunchApps`, off by default).
 
 1. Dock the windows the way you want them, on any monitors.
-2. Right-click the tray icon, choose **Save layout...** and type a name, such as `DevLayout`. Or, in a terminal or the Run box (Win+R): `Muntin save DevLayout` (with the folder of `Muntin.exe` on your PATH; otherwise give the whole path of the exe)
+2. Right-click the tray icon, choose **Save scene...** and type a name, such as `DevLayout`. Or, in a terminal or the Run box (Win+R): `Muntin save DevLayout` (with the folder of `Muntin.exe` on your PATH; otherwise give the whole path of the exe)
 3. Load it from Command Palette or Windows search: type `DevLayout` and run it. The same works with `Muntin.exe load DevLayout`.
 
 | Command | What it does |
@@ -134,7 +134,7 @@ To forget all layouts and saved digits, quit Muntin, delete `%LOCALAPPDATA%\Munt
 
 ### Stage mode
 
-Stage mode is a second way to arrange windows, ported from StageProto: Muntin takes the ordinary windows of each monitor and keeps them in a list, one monitor at a time. The first window is the main one, and the others sit beside it. A fresh install starts in Stage mode with the Stage layout (an existing `settings.json` keeps its mode). **Stage mode has not been tried live yet: read "Stage mode status and known limitations" before you turn it on.** The checklist for the first live run is in [doc/muntin/STAGE-LIVE-TEST.md](doc/muntin/STAGE-LIVE-TEST.md).
+Stage mode is a second way to arrange windows, ported from StageProto: Muntin takes the ordinary windows of each monitor and keeps them in a list, one monitor at a time. The first window is the main one, and the others sit beside it. A fresh install starts in Stage mode with the Stage layout (an existing `settings.json` keeps its mode). Stage mode has been used on a real desktop; see "Stage mode status and known limitations" for what hasn't been checked item by item. The live checklist is in [doc/muntin/STAGE-LIVE-TEST.md](doc/muntin/STAGE-LIVE-TEST.md).
 
 **Switch:** right-click the tray icon and pick one of the four modes at the top of the menu: **Dock (drag to dock)**, **Master and stack**, **Stage with strip** or **Pair with strip** (the same choice is under Arrange in the settings window). The last three are Stage mode with that layout. Or set `fancyzones_arrangeMode` in `settings.json` to `1` (Stage) or `0` (Dock). The change applies at once: switching to Stage starts after about 0.7 seconds, and switching back puts every window back where it was before Stage took it (size, position, minimized or maximized).
 
@@ -185,7 +185,21 @@ Don't delete `stage-state.txt` by hand while windows are still arranged, because
 
 ## Configure it
 
-The tray menu (right-click the Muntin icon) has the four arrange modes, Animations, and **Settings...**, which opens the settings window (`Muntin.Settings.exe`) with the other settings. All settings are in one file:
+The tray menu (right-click the Muntin icon) has the four arrange modes, Animations, and **Settings...**, which opens the settings window (`Muntin.Settings.exe`) with the other settings. Its sections:
+
+| Section | What is there |
+|---|---|
+| Arrange | Dock, or Stage with one of its layouts |
+| Stage | Promote and move animations, the strip, default splits |
+| Dock | How dragging, keys and buttons dock windows |
+| Desktop pages | Scrolling, the overview, and a mode for each page |
+| Scenes | Save, load and delete scenes (deleting asks first), and what loading one does |
+| Look | Animations, the drop preview's colors and opacity, gap and margins |
+| Apps | Apps that always float, multi-window apps, and why a window was or wasn't taken |
+| Shortcuts | The keys and mouse actions (a list; they can't be changed) |
+| Startup | Start at sign-in, the settings folder, help |
+
+All settings are in one file:
 
 `%LOCALAPPDATA%\Muntin\settings.json`
 
@@ -227,7 +241,7 @@ A value outside the allowed range is brought back to the nearest allowed value.
 | `fancyzones_allowChildWindowSnap` | Also dock windows that have an owner window, such as dialogs | `false` |
 | `fancyzones_dockAutoTile` | New windows dock by themselves (see "Dock new windows by themselves") | `false` |
 | `fancyzones_dockAnimation` | Windows moved with Shift+Win+arrows or the < > buttons spring to their new places | `true` |
-| `fancyzones_dockMotionCurve` | How moved windows travel (Shift+Win+arrows, the < > buttons, and going to a desktop page): `0` spring, which overshoots slightly and keeps the speed of a move in flight, or `1` ease, one 0.3 second curve without overshoot, which a new target restarts from where the window is. Also in the settings window, under Animations. | 0 |
+| `fancyzones_dockMotionCurve` | How moved windows travel (Shift+Win+arrows, the < > buttons, and going to a desktop page): `0` spring, which overshoots slightly and keeps the speed of a move in flight, or `1` ease, one 0.3 second curve without overshoot, which a new target restarts from where the window is. Also in the settings window, under Look. | 0 |
 | `fancyzones_dockAnticipation` | Windows pull back slightly before they move. Moves to a desktop page pull back only with the ease curve. Nothing moves without `fancyzones_dockAnimation`, so the settings window grays it out then. | `false` |
 | `fancyzones_dockMiddleClickExpand` | A middle click on a title bar expands its window into the open space | `true` |
 | `fancyzones_desktopScrollOverview` | Scrolling the desktop zooms out to the pages (see "Scroll the desktop") | `false` |
@@ -295,12 +309,12 @@ Early builds kept their files in the folder of PowerToys FancyZones, `%LOCALAPPD
 
 ## Stage mode status and known limitations
 
-Stage mode is code-complete and unit tested, but **nothing that touches real windows has been verified live**. What the tests cover is the pure logic: the layouts, the state file format, the key table, the mouse decisions, the strip plan, per-monitor settings. What was never run on a real desktop:
+Stage mode is unit tested for its pure logic (the layouts, the state file format, the key table, the mouse decisions, the strip plan, per-monitor settings), and it has been used and tried repeatedly on a real desktop. Which of the cases below that use covered isn't recorded, so treat them as not individually confirmed:
 
 - Entering and leaving Stage mode on real windows, the restore of size, position, maximized and minimized state, and DPI behavior between monitors of different scaling (a bug of this kind was found and fixed by reading, not by a live test).
 - Recovery by the helper process after a crash, including the change that starts it as a child of the shell so that `taskkill /T` on Muntin doesn't take it along. The helper is not started that way when Muntin runs as administrator.
 - The overlay of the strip: thumbnails, rounded tiles, hover, wheel scrolling, the animation, and hiding over fullscreen apps.
-- Tray switching on a real run: an early report said the tray toggle did not seem to enter Stage mode, and no cause was found by reading. Logging was added; read the log after a toggle.
+- Tray switching: an early report said the tray toggle did not seem to enter Stage mode, and no cause was found by reading. Logging was added; read the log after a toggle if it happens again.
 - Keys: the Win mask that keeps Start from opening, and the swallowing of the chord's key-up.
 - Mouse: title bar swap, shared edge resize, drop on another monitor, and moves made by other means (Win+Shift+Arrow of Windows, app moves), which are noticed by a one second poll.
 - Several monitors: unplug and replug (windows move to the remaining monitor and return), a new monitor taking the key of a gone one, and the per-monitor cut on a real second display.

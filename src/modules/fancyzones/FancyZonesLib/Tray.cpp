@@ -315,7 +315,7 @@ namespace
     // A dialog asking for a layout name. Empty when cancelled.
     std::wstring AskLayoutName()
     {
-        DialogBuilder dialog(L"Save layout", 4, 220, 72);
+        DialogBuilder dialog(L"Save scene", 4, 220, 72);
         dialog.AddItem(0, 8, 8, 204, 10, static_cast<WORD>(-1), 0x0082, L"Name for the windows docked now, on every monitor:");
         dialog.AddItem(WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 8, 22, 204, 14, NameEditId, 0x0081, L"");
         dialog.AddItem(WS_TABSTOP | BS_DEFPUSHBUTTON, 108, 48, 50, 14, IDOK, 0x0080, L"Save");
@@ -341,7 +341,7 @@ namespace
 
         const auto existing = LayoutNames(); // Read now: the dialog can stay open a long time
         const bool taken = std::any_of(existing.begin(), existing.end(), [&](const std::wstring& other) { return _wcsicmp(other.c_str(), name.c_str()) == 0; });
-        if (taken && MessageBoxW(s_window, (L"Replace the layout " + name + L"?").c_str(), L"Muntin", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND) != IDYES)
+        if (taken && MessageBoxW(s_window, (L"Replace the scene " + name + L"?").c_str(), L"Muntin", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND) != IDYES)
         {
             return;
         }
@@ -351,7 +351,7 @@ namespace
         // ponytail: a second process only to reuse main.cpp's Start menu shortcut code; move that into the lib if it grows
         if (reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", exe, (L"save \"" + name + L"\"").c_str(), nullptr, SW_HIDE)) <= 32)
         {
-            Tray::Notify(L"The layout couldn't be saved.");
+            Tray::Notify(L"The scene couldn't be saved.");
         }
     }
 
@@ -534,7 +534,7 @@ namespace
         if (s_picker.cards.empty())
         {
             SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
-            DrawTextW(dc, L"No layouts saved yet", -1, &client, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+            DrawTextW(dc, L"No scenes saved yet", -1, &client, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         }
 
         for (size_t i = 0; i < s_picker.cards.size(); ++i)
@@ -606,7 +606,7 @@ namespace
     void DeleteCard(HWND window, size_t index)
     {
         const std::wstring name = s_picker.cards[index].name;
-        if (MessageBoxW(window, (L"Delete the layout " + name + L"?").c_str(), L"Muntin", MB_YESNO | MB_ICONQUESTION) != IDYES)
+        if (MessageBoxW(window, (L"Delete the scene " + name + L"?").c_str(), L"Muntin", MB_YESNO | MB_ICONQUESTION) != IDYES)
         {
             return;
         }
@@ -616,7 +616,7 @@ namespace
         COPYDATASTRUCT data{ .dwData = DockCommands::CopyDataId, .cbData = static_cast<DWORD>(text.size() * sizeof(wchar_t)), .lpData = text.data() };
         if (!fancyZones || !SendMessageW(fancyZones, WM_COPYDATA, reinterpret_cast<WPARAM>(s_window), reinterpret_cast<LPARAM>(&data)))
         {
-            Tray::Notify(L"The layout couldn't be deleted.");
+            Tray::Notify(L"The scene couldn't be deleted.");
             return;
         }
 
@@ -815,7 +815,7 @@ namespace
         const int x = (std::max)(static_cast<int>(monitor.rcWork.left), static_cast<int>(monitor.rcWork.left + (monitor.rcWork.right - monitor.rcWork.left - width) / 2));
         const int y = (std::max)(static_cast<int>(monitor.rcWork.top), static_cast<int>(monitor.rcWork.top + (monitor.rcWork.bottom - monitor.rcWork.top - height) / 2));
 
-        const HWND window = registered ? CreateWindowExW(PickerExStyle, PickerClassName, L"Load layout", PickerStyle, x, y, width, height, s_window, nullptr, s_instance, nullptr) : nullptr;
+        const HWND window = registered ? CreateWindowExW(PickerExStyle, PickerClassName, L"Load scene", PickerStyle, x, y, width, height, s_window, nullptr, s_instance, nullptr) : nullptr;
         if (window)
         {
             s_picker.open = true;
@@ -901,8 +901,8 @@ namespace
         CheckMenuRadioItem(menu, ModeBase, static_cast<UINT>(ModeBase + std::size(Modes) - 1), current, MF_BYCOMMAND);
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(menu, MF_STRING | (settings.dockAnimation ? MF_CHECKED : 0), AnimationsCommand, AnimationsLabel);
-        AppendMenuW(menu, MF_STRING, SaveLayoutCommand, L"Save layout...");
-        AppendMenuW(menu, MF_STRING, LoadLayoutCommand, L"Load layout...");
+        AppendMenuW(menu, MF_STRING, SaveLayoutCommand, L"Save scene...");
+        AppendMenuW(menu, MF_STRING, LoadLayoutCommand, L"Load scene...");
         HMENU leftovers = CreatePopupMenu(); // Destroyed with the menu
         for (size_t i = 0; i < std::size(Leftovers); ++i)
         {
@@ -910,7 +910,7 @@ namespace
         }
 
         CheckMenuRadioItem(leftovers, LeftoversBase, static_cast<UINT>(LeftoversBase + std::size(Leftovers) - 1), static_cast<UINT>(LeftoversBase + settings.sceneLeftovers), MF_BYCOMMAND);
-        AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(leftovers), L"When a layout loads");
+        AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(leftovers), L"When a scene loads");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(menu, MF_STRING | (startsAtSignIn ? MF_CHECKED : 0), StartAtSignIn, L"Start at sign-in");
         AppendMenuW(menu, MF_STRING, OpenFolder, L"Open settings folder");

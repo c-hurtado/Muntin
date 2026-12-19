@@ -2837,7 +2837,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
         {
             if (const auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor())
             {
-                workArea->ShowLayoutNameLabel(L"No layout named " + name);
+                workArea->ShowLayoutNameLabel(L"No scene named " + name);
             }
 
             return false;
@@ -2918,7 +2918,7 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
 
     const bool anything = stage ? arrangement && !arrangement->apps.empty() : !trees.empty() || !pageTrees.empty();
 
-    target->ShowLayoutNameLabel(!anything ? L"No windows to save" : L"Layout " + name + L" saved");
+    target->ShowLayoutNameLabel(!anything ? L"No windows to save" : L"Scene " + name + L" saved");
 
     if (!anything)
     {
@@ -3134,7 +3134,7 @@ void FancyZones::DockLoad(std::wstring name) noexcept
     {
         if (const auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor())
         {
-            workArea->ShowLayoutNameLabel(L"Layout " + name + L": nothing in it for this monitor");
+            workArea->ShowLayoutNameLabel(L"Scene " + name + L": nothing in it for this monitor");
         }
 
         return;
@@ -3280,7 +3280,7 @@ void FancyZones::DockLoad(std::wstring name) noexcept
             }
         }
 
-        workArea->ShowLayoutNameLabel(L"Layout " + name);
+        workArea->ShowLayoutNameLabel(L"Scene " + name);
     }
 }
 
@@ -3565,7 +3565,7 @@ bool FancyZones::LoadStageScene(const std::wstring& name, WorkArea& workArea) no
     m_sceneOpenTries = SceneStageTries;
     m_monitorScene[monitor] = name;
     SetTimer(m_window, SceneStageTimerId, SceneStageMillis, nullptr); // The settings are read back and the stage takes the windows first
-    workArea.ShowLayoutNameLabel(nothing ? L"Layout " + name + L": no free windows for it" : L"Layout " + name);
+    workArea.ShowLayoutNameLabel(nothing ? L"Scene " + name + L": no free windows for it" : L"Scene " + name);
     return true;
 }
 

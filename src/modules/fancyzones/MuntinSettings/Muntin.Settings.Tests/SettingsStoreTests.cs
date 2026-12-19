@@ -250,11 +250,23 @@ public sealed class SettingsSchemaTests
         Assert.Equal("Crossfade", SettingsSchema.PromoteChoices.Single(c => c.Value == (int)SettingsSchema.StagePromoteStyle.Default).Label);
     }
 
+    [Theory]
+    [InlineData("#008CFF", true)]
+    [InlineData("#ffffff", true)]
+    [InlineData("008CFF", false)]
+    [InlineData("#08CFF", false)]
+    [InlineData("#GG8CFF", false)]
+    [InlineData(null, false)]
+    public void ColorsAreSixHexDigits(string? text, bool ok) => Assert.Equal(ok, SettingsSchema.TryParseColor(text, out _, out _, out _));
+
+    [Fact]
+    public void AppListIsStoredOnePerLine() => Assert.Equal("a.exe\r\nC:\\b", AppRules.Normalize(" a.exe \r\r\n\nC:\\b\r"));
+
     [Fact]
     public void TogglesMatchTheTrayOrder()
     {
-        Assert.Equal(13, SettingsSchema.Toggles.Length);
+        Assert.Equal(19, SettingsSchema.Toggles.Length);
         Assert.Equal("fancyzones_shiftDrag", SettingsSchema.Toggles[0].Key);
-        Assert.Equal("fancyzones_sceneOpenWindows", SettingsSchema.Toggles[^1].Key);
+        Assert.Equal("fancyzones_layoutNameLabelEnabled", SettingsSchema.Toggles[^1].Key);
     }
 }

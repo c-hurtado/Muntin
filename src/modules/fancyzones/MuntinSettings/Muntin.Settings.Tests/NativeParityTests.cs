@@ -25,7 +25,13 @@ public sealed partial class NativeParityTests
 
     private static string Read(string file) => File.ReadAllText(Path.Combine(Lib, file));
 
-    private static string Member(SettingDef def) => def.Key["fancyzones_".Length..];
+    // Settings.h names these members differently from their keys
+    private static string Member(SettingDef def) => def.Key["fancyzones_".Length..] switch
+    {
+        "allowChildWindowSnap" => "allowSnapChildWindows",
+        "highlight_opacity" => "zoneHighlightOpacity",
+        var name => name,
+    };
 
     [GeneratedRegex("""const wchar_t \w+\[\] = L"(fancyzones_\w+)";""")]
     private static partial Regex ConstantId();

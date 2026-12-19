@@ -59,32 +59,16 @@ Without the installer: the release also has a zip with `Muntin.exe`. Put it in `
 | Scroll the desktop | **Shift+Win** and the mouse wheel |
 | Save the layout of a monitor | **Win+Ctrl+Alt+Shift+digit** |
 | Recall it | **Win+Ctrl+Alt+digit** |
-| Save a named layout of every monitor | **Save layout...** in the tray menu, or `Muntin save MyLayout` in a terminal |
-| Load it | `Muntin load MyLayout`, or the **Load layout** menu of the tray icon |
+| Save a named layout of every monitor | **Save scene...** in the tray menu, or `Muntin save MyLayout` in a terminal |
+| Load it | `Muntin load MyLayout`, or the **Load scene** menu of the tray icon |
 
-\* Turn on **Win+arrow keys move docked windows** in the tray menu first. They replace the Windows snap keys only on docked windows.
+\* Turn on **Win+arrow keys move docked windows** in **Settings... > Dock** first. They replace the Windows snap keys only on docked windows.
 
 The [full guide](Muntin.md) covers every action, the command line and all settings.
 
 ## Settings
 
-Right-click the tray icon:
-
-| Menu item | What it does |
-|---|---|
-| Dock only while Shift is held | On: docking needs Shift. Off: every drag docks, and Shift turns docking off. |
-| Dock at the left and right screen edges | A window dragged to the side edge docks there without Shift |
-| Dock new windows by themselves | New windows split the window last in use, as in Hyprland's dwindle layout |
-| Win+arrow keys move docked windows | Win+arrows move the focus, Shift+Win+arrows move windows in the layout |
-| < > buttons on docked windows | Show the buttons next to the caption buttons |
-| Animations | Windows spring to their new places |
-| Zoom out while scrolling the desktop | The scroll zooms out to show the pages stacked |
-| Gap between windows | Space between docked windows |
-| Desktop pages per monitor | How many pages each monitor scrolls through, empty ones included, from 1 (no scrolling) to 4 |
-| Save layout... | Name the windows docked now, on every monitor, and save them |
-| Load layout | Recall a named layout |
-| Start at sign-in | Start Muntin with Windows |
-| Open settings folder | Opens `%LOCALAPPDATA%\Muntin`, where `settings.json` holds every setting |
+The tray menu (right-click the icon) has the arrange modes, Animations, saving and loading scenes, and **Settings...**, which opens the settings window with everything else. [The full guide](Muntin.md#configure-it) lists its sections and every setting.
 
 Muntin keeps its settings and layouts in `%LOCALAPPDATA%\Muntin`, apart from PowerToys. The first time it runs, it copies the FancyZones settings and dock layouts from the PowerToys folder, if there are any.
 

@@ -16,7 +16,7 @@ namespace Muntin.Settings.App;
 /// (the arrange mode: its two keys in one write; Muntin hot-reloads the file); loading never writes, so odd values in the file
 /// stay until the user changes them.
 /// </summary>
-internal sealed class SettingsView
+internal sealed partial class SettingsView
 {
     private readonly SettingsStore _store;
     private readonly DispatcherQueue _dispatcher;
@@ -56,11 +56,11 @@ internal sealed class SettingsView
                 "Arrange" => BuildArrange(),
                 "Stage" => BuildStage(),
                 "Dock" => BuildDock(),
-                "Animations" => BuildAnimations(),
-                "Spacing" => BuildSpacing(),
+                "Look" => BuildLook(),
                 "Pages" => BuildPages(),
                 "Scenes" => BuildScenes(),
-                "Inspector" => BuildInspector(),
+                "Apps" => BuildApps(),
+                "Shortcuts" => BuildShortcuts(),
                 _ => BuildStartup(),
             };
             _sections[tag] = section;
@@ -235,7 +235,7 @@ internal sealed class SettingsView
     }
 
     // Saves a moment after the thumb stops, not on every step of a drag
-    private SettingsCard Spacing(S.SpacingDef spacing)
+    private SettingsCard Spacing(S.SpacingDef spacing, string unit = " pixels")
     {
         var def = spacing.Setting;
         var slider = new Slider { Minimum = 0, Maximum = spacing.SliderMax, StepFrequency = 1, MinWidth = 260 };
@@ -263,7 +263,7 @@ internal sealed class SettingsView
             slider.Maximum = Math.Max(spacing.SliderMax, read.Value); // A bigger value set by hand shows as is
             slider.Value = read.Value;
             card.Description = Join(
-                read.Value > spacing.SliderMax ? $"{read.Value} pixels, set in settings.json (the slider goes to {spacing.SliderMax})." : $"{read.Value} pixels",
+                read.Value > spacing.SliderMax ? $"{read.Value}{unit}, set in settings.json (the slider goes to {spacing.SliderMax})." : $"{read.Value}{unit}",
                 read.Odd ? OddNote(read.Raw, read.Value) : null);
         });
         return card;
@@ -431,10 +431,10 @@ internal sealed class SettingsView
 
     private FrameworkElement BuildStage()
     {
-        const string needsAnimations = "Turn on Animations first.";
+        const string needsAnimations = "Turn on Animations (under Look) first.";
         var promote = Toggle(S.StageAnimatePromote, "A window promoted out of the strip glides to its place.", () => Animations, needsAnimations);
         var promoteStyle = Combo(S.StagePromoteStyle, S.PromoteChoices, null,
-            () => Animations && SettingsStore.ReadBool(_properties, S.StageAnimatePromote).Value, "Turn on Animations and Animate promoting first.");
+            () => Animations && SettingsStore.ReadBool(_properties, S.StageAnimatePromote).Value, "Turn on Animations (under Look) and Animate promoting first.");
         var move = Combo(S.StageMoveStyle, S.MoveChoices, "How a window moves between slots.", () => Animations, needsAnimations);
 
         // Strip corner radius: the tray's choices plus any whole number in Muntin's range
@@ -505,46 +505,18 @@ internal sealed class SettingsView
             Icon(Toggle(S.ShiftDrag), ""),
             Icon(Toggle(S.DockEdgeSnap), ""),
             Icon(Toggle(S.DockAutoTile), ""),
+            Toggle(S.MouseSwitch),
+            Toggle(S.AllowChildWindowSnap),
+            Toggle(S.RestoreSize),
             Group("Keys and buttons"),
             Icon(Toggle(S.OverrideSnapHotkeys), ""),
             Icon(Toggle(S.DockCaptionButtons), ""),
             Icon(Toggle(S.DockMiddleClickExpand), ""),
-            Group("Loading a layout"),
-            Icon(Combo(S.SceneLeftovers, S.LeftoverChoices, "Windows on the layout's monitors that it has no place for."), "\uE8EC"),
-            Icon(Toggle(S.SceneLaunchApps, "Off: the places of apps that aren't open stay empty until you open them."), "\uE8EC"),
-            Icon(Toggle(S.SceneOpenWindows, "Off: the layout's windows move over to this monitor."), "\uE8EC"),
-            Group("Desktop"),
-            Icon(Combo(S.DesktopScrollPages, S.PageChoices, "Pages each monitor scrolls through, the first included."), ""),
             Advanced(
                 "Distances that start docking",
                 Number(S.DockEdgeSnapBand, "Distance from the left or right screen edge within which a window docks."),
                 Number(S.DockEdgeBand, "Distance from a work area edge within which a window docks against the whole work area."),
                 Number(S.DockWindowEdgePercent, "Share of a docked window, from each edge, within which a window docks against it.")));
-    }
-
-    private FrameworkElement BuildAnimations()
-    {
-        const string needsAnimations = "Turn on Animations first.";
-        return Page(
-            "Animations",
-            Icon(Toggle(S.DockAnimation, "Windows glide to their new places."), ""),
-            Icon(Toggle(S.DockAnticipation, null, () => Animations, needsAnimations), ""),
-            Icon(Combo(S.DockMotionCurve, S.MotionChoices, "Spring overshoots a little; Ease settles without overshoot."), ""), // Not greyed, like the tray
-            Icon(Toggle(S.DesktopScrollOverview), ""),
-            Icon(Toggle(S.OverviewChips, "The scene name, and a Dock/Stage switch on each page."), "\uE8EC"));
-    }
-
-    private FrameworkElement BuildSpacing()
-    {
-        var gap = S.Spacings[0];
-        var items = new List<UIElement> { Group("Between windows"), Icon(Spacing(gap), ""), Group("Screen edges") };
-        foreach (var margin in S.Spacings.Skip(1))
-        {
-            items.Add(Icon(Spacing(margin), ""));
-        }
-
-        items.Add(Advanced("Exact values, beyond the slider's reach", [.. S.Spacings.Select(s => Number(s.Setting, "The exact value; settings.json allows more than the slider reaches."))]));
-        return Page("Gap and margins", [.. items]);
     }
 
     // ---- Pages: a mode for each desktop page
@@ -612,7 +584,15 @@ internal sealed class SettingsView
             }
         });
 
-        return Page("Pages", card, Group("Mode for each page"), host);
+        return Page(
+            "Desktop pages",
+            Group("Scrolling"),
+            Combo(S.DesktopScrollPages, S.PageChoices, "Pages each monitor scrolls through, the first included."),
+            Toggle(S.DesktopScrollOverview),
+            Toggle(S.OverviewChips, "The scene name, and a Dock/Stage switch on each page."),
+            Group("Mode for each page"),
+            card,
+            host);
     }
 
     // ---- Scenes: save, load and delete named layouts with their page modes (done by the running Muntin)
@@ -719,7 +699,23 @@ internal sealed class SettingsView
                 var load = new Button { Content = "Load", IsEnabled = running };
                 var delete = new Button { Content = "Delete", IsEnabled = running };
                 load.Click += (_, _) => Send("load", name);
-                delete.Click += (_, _) => Send("delete", name);
+                delete.Click += async (_, _) =>
+                {
+                    var confirm = new ContentDialog
+                    {
+                        XamlRoot = delete.XamlRoot,
+                        RequestedTheme = delete.ActualTheme,
+                        Title = $"Delete the scene {name}?",
+                        Content = "This can't be undone.",
+                        PrimaryButtonText = "Delete",
+                        CloseButtonText = "Cancel",
+                        DefaultButton = ContentDialogButton.Close,
+                    };
+                    if (await confirm.ShowAsync() == ContentDialogResult.Primary)
+                    {
+                        Send("delete", name);
+                    }
+                };
                 var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { load, delete } };
                 host.Children.Add(new SettingsCard { Header = name, Description = scene.Summary, Content = buttons });
                 if (scene.Pages.Count > 0)
@@ -751,12 +747,21 @@ internal sealed class SettingsView
         _refreshers.Add(Fill);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { nameBox, save } };
-        return Page("Scenes", row, status, Group("Saved scenes"), host);
+        return Page(
+            "Scenes",
+            row,
+            status,
+            Group("Saved scenes"),
+            host,
+            Group("When a scene loads"),
+            Combo(S.SceneLeftovers, S.LeftoverChoices, "Windows on the scene's monitors that it has no place for."),
+            Toggle(S.SceneLaunchApps, "Off: the places of apps that aren't open stay empty until you open them."),
+            Toggle(S.SceneOpenWindows, "Off: the scene's windows move over to this monitor."));
     }
 
     // ---- Inspector: why Muntin tiles a window or leaves it alone, with one-click app rules
 
-    private FrameworkElement BuildInspector()
+    private FrameworkElement BuildApps()
     {
         var status = SecondaryText();
         var filter = new TextBox { PlaceholderText = "Filter by app, class or title", MinWidth = 260 };
@@ -768,9 +773,14 @@ internal sealed class SettingsView
         var multiButton = new Button { Content = "Multi-window app" };
         var removeButton = new Button { Content = "Remove rule" };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { floatButton, multiButton, removeButton } };
-        var rules = SecondaryText();
         var entries = new List<JournalEntry>();
         var shown = new List<JournalEntry>();
+
+        var floatList = AppList("Always float", "Never docked or tiled. A name or part of a path on each line.");
+        var multiList = AppList("Multi-window apps", "Their tool and owned windows are arranged too. A process name on each line.");
+        var saveLists = new Button { Content = "Save lists" };
+
+        bool Edited() => floatList.Edited() || multiList.Edited();
 
         string RuleText(string process) => AppRules.RuleOf(_properties, process) switch
         {
@@ -792,15 +802,16 @@ internal sealed class SettingsView
                 list.Items.Add($"{e.Verdict}   {e.Process}   {(e.Title.Length > 60 ? e.Title[..60] + "…" : e.Title)}");
             }
 
-            rules.Text = $"Always float: {string.Join(", ", AppRules.Lines(AppRules.ReadList(_properties, AppRules.ExcludedKey)))}\n"
-                + $"Multi-window apps: {string.Join(", ", AppRules.Lines(AppRules.ReadList(_properties, AppRules.MultiWindowKey)))}";
+            floatList.Show(AppRules.ReadList(_properties, AppRules.ExcludedKey));
+            multiList.Show(AppRules.ReadList(_properties, AppRules.MultiWindowKey));
         }
 
         void Select()
         {
             var i = list.SelectedIndex;
             var on = i >= 0 && i < shown.Count && AppRules.IsValidApp(shown[i].Process);
-            floatButton.IsEnabled = multiButton.IsEnabled = removeButton.IsEnabled = on && _editable;
+            // Not while a list has unsaved text: saving it afterwards would undo the rule
+            floatButton.IsEnabled = multiButton.IsEnabled = removeButton.IsEnabled = on && _editable && !Edited();
             if (i < 0 || i >= shown.Count)
             {
                 detail.Text = "Select a window to see why.";
@@ -843,6 +854,27 @@ internal sealed class SettingsView
             Select();
         }
 
+        floatList.Box.TextChanged += (_, _) => Select();
+        multiList.Box.TextChanged += (_, _) => Select();
+        saveLists.Click += (_, _) =>
+        {
+            var saved = _editable && _store.SaveValues(
+            [
+                new(AppRules.ExcludedKey, JsonValue.Create(AppRules.Normalize(floatList.Box.Text))),
+                new(AppRules.MultiWindowKey, JsonValue.Create(AppRules.Normalize(multiList.Box.Text))),
+            ]);
+            if (!saved)
+            {
+                SaveFailed?.Invoke("The app lists weren't saved: settings.json can't be read or written.");
+                return;
+            }
+
+            floatList.Forget();
+            multiList.Forget();
+            _properties = _store.Load().Properties;
+            Fill();
+            Select();
+        };
         refresh.Click += (_, _) => Load();
         filter.TextChanged += (_, _) => { Fill(); Select(); };
         list.SelectionChanged += (_, _) => Select();
@@ -853,7 +885,7 @@ internal sealed class SettingsView
 
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { filter, refresh } };
         Load();
-        return Page("Inspector", status, toolbar, list, Group("Why"), detail, buttons, Group("Rules"), rules);
+        return Page("Apps", Group("Rules"), floatList.Card, multiList.Card, saveLists, Group("Windows seen"), status, toolbar, list, Group("Why"), detail, buttons);
     }
 
     private FrameworkElement BuildStartup()
