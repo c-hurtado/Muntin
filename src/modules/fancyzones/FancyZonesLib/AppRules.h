@@ -13,6 +13,36 @@ namespace AppRules
         return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](wchar_t x, wchar_t y) { return towupper(x) == towupper(y); });
     }
 
+    // A packaged app lives in a folder named after its version (WindowsApps\Name_Version_Arch_Resource_Publisher): the version and
+    // architecture are left out, so that a layout saved before an update still finds the app
+    inline std::wstring Unversioned(std::wstring_view path)
+    {
+        constexpr std::wstring_view folder = L"\\WindowsApps\\";
+        const auto found = path.find(folder);
+        if (found == std::wstring_view::npos)
+        {
+            return std::wstring{ path };
+        }
+
+        const auto start = found + folder.size();
+        const auto end = path.find(L'\\', start);
+        const auto package = path.substr(start, end == std::wstring_view::npos ? end : end - start);
+        const auto first = package.find(L'_');
+        if (first == std::wstring_view::npos)
+        {
+            return std::wstring{ path };
+        }
+
+        return std::wstring{ path.substr(0, start + first) } + std::wstring{ package.substr(package.rfind(L'_')) } +
+               std::wstring{ end == std::wstring_view::npos ? std::wstring_view{} : path.substr(end) };
+    }
+
+    // The same program at two paths
+    inline bool SameProgram(std::wstring_view a, std::wstring_view b)
+    {
+        return SameApp(Unversioned(a), Unversioned(b));
+    }
+
     // A process file name only: no folders, no separators, no wildcards
     inline bool IsValidApp(std::wstring_view app) noexcept
     {

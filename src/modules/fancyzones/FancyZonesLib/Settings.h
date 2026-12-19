@@ -126,6 +126,9 @@ struct Settings
     PageModes::Table pageModes;
     bool desktopScrollOverview = false; // Scrolling the desktop zooms out to the pages, and ends on a page
     bool overviewChips = true; // The overview shows the scene chip and a mode chip per page
+    int sceneLeftovers = 1; // Windows a loaded layout has no place for. 0: stay, 1: minimized, 2: to the next desktop page
+    bool sceneLaunchApps = false; // Loading a layout starts the apps of it that aren't open
+    bool sceneOpenWindows = true; // A scene already shown on another monitor gets new windows here. Off: its windows move over.
     int desktopScrollPages = 2; // Pages each monitor scrolls through, the first included, at most MaxDesktopScrollPages. 1: no scrolling.
     bool dockEdgeSnap = true; // A window dragged to the left or right edge docks there without Shift, like Windows snap
     int dockEdgeSnapBand = 12; // Pixels from that edge within which it docks

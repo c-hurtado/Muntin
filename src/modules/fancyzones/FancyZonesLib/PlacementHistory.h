@@ -35,6 +35,12 @@ namespace PlacementHistory
     {
         std::vector<Moved> windows; // The windows the move was about: where they were, for those that were floating
         std::vector<Layout> layouts;
+        std::vector<HWND> minimized; // Put out of the way by a loaded layout
+        std::vector<HWND> paged; // The same, moved to another desktop page
+        std::vector<HWND> broughtBack; // Taken from another page to fill a place of the layout
+        std::vector<HWND> restored; // Un-minimized to fill one
+        int stageScene{}; // Not 0: a loaded Stage scene, what it changed is kept under this number by FancyZones
+        std::vector<HMONITOR> sceneMonitors; // Monitors a loaded Dock layout filled
         std::vector<HWND> arrived; // Docked by themselves since: not part of the move, so they keep their place in the layout
     };
 

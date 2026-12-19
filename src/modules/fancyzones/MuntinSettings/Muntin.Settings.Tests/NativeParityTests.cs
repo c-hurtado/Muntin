@@ -78,12 +78,12 @@ public sealed partial class NativeParityTests
 
     // The settings that left the tray: none of their keys is written from there any more (the app is their only editor besides the file)
     [Fact]
-    public void TrayWritesOnlyTheModeAndAnimations()
+    public void TrayWritesOnlyTheModeAnimationsAndLeftovers()
     {
         var tray = Read("Tray.cpp");
         var constants = Read("SettingsConstants.h");
         var written = Regex.Matches(tray, @"NonLocalizable::(\w+ID)").Select(m => m.Groups[1].Value).Distinct().Order().ToArray();
-        Assert.Equal(["ArrangeModeID", "DockAnimationID", "StageLayoutID"], written);
+        Assert.Equal(["ArrangeModeID", "DockAnimationID", "SceneLeftoversID", "StageLayoutID"], written);
         Assert.All(written, id => Assert.Contains($"const wchar_t {id}[]", constants));
     }
 }

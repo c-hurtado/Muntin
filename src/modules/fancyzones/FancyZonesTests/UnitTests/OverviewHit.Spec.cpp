@@ -32,6 +32,8 @@ namespace FancyZonesUnitTests
             const POINT inside{ (second.left + second.right) / 2, (second.top + second.bottom) / 2 };
             Assert::IsTrue(reinterpret_cast<HWND>(2) == OverviewHit::WindowAt(view, thumbs, inside));
             Assert::IsTrue(nullptr == OverviewHit::WindowAt(view, thumbs, POINT{ 5000, 5000 }));
+            // A dragged window looks past itself to what it is held over
+            Assert::IsTrue(reinterpret_cast<HWND>(1) == OverviewHit::WindowAt(view, thumbs, inside, reinterpret_cast<HWND>(2)));
         }
 
         TEST_METHOD (APointInAPageBandBelongsToThatPage)

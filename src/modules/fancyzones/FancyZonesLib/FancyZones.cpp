@@ -8,6 +8,7 @@
 #include <common/utils/winapi_error.h>
 #include <common/SettingsAPI/FileWatcher.h>
 
+#include <FancyZonesLib/AppRules.h>
 #include <FancyZonesLib/Arrange.h>
 #include <FancyZonesLib/DesktopScroll.h>
 #include <FancyZonesLib/PlacementHistory.h>
@@ -202,6 +203,10 @@ namespace
 
     // Stage mode: the timer of its runtime, and the one that starts it a moment after the desktop scroll has returned its windows
     constexpr UINT_PTR StageTimerId = 0x53544731;
+    constexpr UINT_PTR SceneStageTimerId = 0x53434E53; // A Stage scene waits for the stage to hold the windows
+    constexpr UINT_PTR SceneDockTimerId = 0x53434E44; // A Dock scene waits for its page to leave Stage
+    constexpr UINT SceneStageMillis = 1500;
+    constexpr int SceneStageTries = 8;
     // Status feed: the look for changes that runs while there are clients
     constexpr UINT_PTR StatusTimerId = 0x53544154;
     constexpr UINT StatusTimerMillis = 500;
@@ -504,7 +509,10 @@ private:
     void DockVisibility(HWND window, bool minimizing) noexcept;
     void DockSlot(int key, bool save) noexcept;
     // Placement undo: called before a move, with the windows it is about
-    void RememberPlacement(HWND window) noexcept;
+    bool RememberPlacement(HWND window) noexcept; // False: nothing to undo to (every monitor is in Stage)
+    // A loaded layout: its parked and minimized windows come back, and the others of its monitors get out of the way
+    std::vector<HWND> BringBackForLayout(const std::vector<WorkArea*>& loaded) noexcept; // Returns what it brought back
+    void ClearForLayout(const std::vector<WorkArea*>& loaded, bool undoable) noexcept;
     void RememberWindow(PlacementHistory::Entry& entry, HWND window) const noexcept;
     std::optional<bool> PlacementDiffers(const PlacementHistory::Entry& entry) const noexcept; // Empty: it isn't on screen now
     void UndoPlacement() noexcept;
@@ -524,6 +532,11 @@ private:
     void DockFocusByKey(DWORD vkCode) noexcept;
     bool DockCommand(const std::wstring& verb, const std::wstring& name) noexcept;
     void DockLoad(std::wstring name) noexcept;
+    WorkArea* SceneTarget() noexcept; // The work area a scene is being loaded on
+    bool LoadStageScene(const std::wstring& name, WorkArea& workArea) noexcept; // False: the scene's page isn't a Stage page
+    void ArrangeStageScene() noexcept;
+    // The page modes with those of the scene put on the monitor. A scene saved on another monitor gives this one its modes.
+    PageModes::Table SceneModes(const std::wstring& name, const FancyZonesDataTypes::MonitorId& monitor, const PageModes::Mode& global) const;
     std::string StatusLine() const;
     bool IsDocked(HWND window) const noexcept;
 
@@ -553,8 +566,40 @@ private:
     std::vector<DockNewWindow> m_dockNewWindows; // Windows waiting to be docked
     std::wstring m_dockLoadName; // Named dock layout to load on WM_PRIV_DOCK_LOAD, empty when none is pending
     std::map<std::wstring, ULONGLONG> m_dockLaunched; // Apps started by a named layout, and when
+    HMONITOR m_dockLoadMonitor{}; // Where the scene being loaded goes: the monitor the pointer was on
+    std::map<HMONITOR, std::wstring> m_monitorScene; // The scene last loaded on each monitor
+    std::vector<std::wstring> m_sceneStageApps; // What the Stage scene being loaded puts first
+    HMONITOR m_sceneStageMonitor{};
+    int m_sceneStagePage{};
+    std::vector<std::wstring> m_sceneOpening; // Programs started for the Stage scene, whose new window is still to come
+    std::set<HWND> m_sceneKnown; // The windows there were before
+    std::vector<HWND> m_sceneStageOrder; // Not empty: the timer puts back this order (undo) instead of the scene's
+
+    // What a loaded Stage scene changed, for Win+Ctrl+Z
+    struct StageBefore
+    {
+        HMONITOR monitor{};
+        std::wstring monitorKey; // MonitorId::toString(), of the page modes
+        std::wstring deviceKey; // StageConfig::MonitorKey, of the splits
+        int page{};
+        bool perPage{};
+        PageModes::Table modes;
+        std::wstring layout;
+        PageModes::Table wroteModes; // What the scene set: what was changed since stays
+        std::wstring wroteLayout;
+        bool wroteCuts{};
+        std::optional<StageMonitorValues> cuts; // The monitor's own entry before, if it had one
+        std::vector<HWND> order; // Empty: the page wasn't in Stage
+    };
+    std::map<int, StageBefore> m_stageBefore;
+    int m_stageScenes{}; // Numbers them
+    void UndoStageSettings(const StageBefore& before) noexcept;
+    int m_sceneStageTries{};
+    int m_sceneOpenTries{}; // Waits left for the new windows, apart from the tries of the order itself
+    int m_dockLoadTries{};
     std::unique_ptr<DockCaptionButtons::Overlays> m_captionButtons;
     std::unique_ptr<DesktopScroll> m_desktopScroll;
+    std::atomic<HWND> m_overviewDropOver{}; // Goes with WM_PRIV_DESKTOP_DROP, whose two parameters are taken
     std::unique_ptr<StageMode> m_stageMode;
     std::unique_ptr<StatusFeed::Server> m_statusFeed;
     std::wstring m_sceneName; // The named layout last loaded or saved in this run, for the status feed
@@ -632,7 +677,8 @@ FancyZones::Run() noexcept
 
     m_desktopScroll = std::make_unique<DesktopScroll>(m_hinstance, [window = m_window](HMONITOR monitor, int page) {
         PostMessageW(window, WM_PRIV_DESKTOP_SCROLL, reinterpret_cast<WPARAM>(monitor), page);
-    }, [window = m_window](HWND dropped, HMONITOR monitor) {
+    }, [this, window = m_window](HWND dropped, HMONITOR monitor, HWND over) {
+        m_overviewDropOver = over;
         PostMessageW(window, WM_PRIV_DESKTOP_DROP, reinterpret_cast<WPARAM>(monitor), reinterpret_cast<LPARAM>(dropped));
     }, [window = m_window](HMONITOR monitor, unsigned changed, unsigned stage) {
         PostMessageW(window, WM_PRIV_DESKTOP_MODES, reinterpret_cast<WPARAM>(monitor), MAKELPARAM(changed, stage));
@@ -969,7 +1015,9 @@ FancyZones::OnKeyDown(PKBDLLHOOKSTRUCT info) noexcept
     }
 
     // Win+Ctrl+Z puts the last move back. With nothing to put back the keys stay with Windows.
-    if (dockKeys && win && ctrl && !alt && !shift && info->vkCode == 'Z' && !Arrange::IsStage() && FancyZonesSettings::settings().overrideSnapHotkeys && !m_windowMouseSnapper && !m_placements.Empty())
+    // A loaded Stage scene is undone from a Stage window too; a dock move only where dock keys work
+    if (win && ctrl && !alt && !shift && info->vkCode == 'Z' && FancyZonesSettings::settings().overrideSnapHotkeys && !m_windowMouseSnapper && !m_placements.Empty() &&
+        ((dockKeys && !Arrange::IsStage()) || (m_placements.Top()->stageScene != 0 && PlacementDiffers(*m_placements.Top()).has_value())))
     {
         if (m_dockSlotKey != info->vkCode)
         {
@@ -1403,7 +1451,13 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                 {
                     if (m_stageMode && m_stageMode->Active())
                     {
-                        m_stageMode->WindowAppeared(dropped);
+                        m_stageMode->WindowAppeared(dropped, false);
+                    }
+
+                    // Kept by the stage until it holds both: a change of page takes it out and back in
+                    if (const HWND over = m_overviewDropOver.exchange(nullptr); over && m_stageMode)
+                    {
+                        m_stageMode->DropOn(dropped, over);
                     }
                 }
                 else if (wasDocked)
@@ -1527,6 +1581,15 @@ LRESULT FancyZones::WndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             {
                 DockClaim(desktopWindow);
             }
+        }
+        else if (message == WM_TIMER && wparam == SceneDockTimerId)
+        {
+            KillTimer(m_window, SceneDockTimerId);
+            DockLoad(m_dockLoadName);
+        }
+        else if (message == WM_TIMER && wparam == SceneStageTimerId)
+        {
+            ArrangeStageScene();
         }
         else if (message == WM_TIMER && wparam == MonitorRotationCommitTimerId)
         {
@@ -2640,6 +2703,45 @@ namespace
 
         return leaf.app.find(L"\\WindowsApps\\") == std::wstring::npos ? leaf.app : std::wstring{};
     }
+
+    // Only an app id, or an exe that exists
+    bool StartApp(const std::wstring& command) noexcept
+    {
+        const bool runnable = command.starts_with(L"shell:AppsFolder\\") ||
+                              (command.ends_with(L".exe") && PathIsRelativeW(command.c_str()) == FALSE && GetFileAttributesW(command.c_str()) != INVALID_FILE_ATTRIBUTES);
+        if (!runnable)
+        {
+            return false;
+        }
+
+        const auto result = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, nullptr, command.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+        if (result <= 32)
+        {
+            Logger::error(L"Scene: starting {} failed, {}", command, result);
+        }
+
+        return result > 32;
+    }
+
+    // To the middle of the monitor's work area, keeping its size where it fits
+    void MoveToMonitor(HWND window, HMONITOR monitor) noexcept
+    {
+        MONITORINFO info{ .cbSize = sizeof(MONITORINFO) };
+        RECT rect{};
+        if (!GetMonitorInfoW(monitor, &info) || !GetWindowRect(window, &rect))
+        {
+            return;
+        }
+
+        if (IsZoomed(window))
+        {
+            ShowWindow(window, SW_SHOWNOACTIVATE);
+        }
+
+        const LONG width = (std::min)(rect.right - rect.left, info.rcWork.right - info.rcWork.left);
+        const LONG height = (std::min)(rect.bottom - rect.top, info.rcWork.bottom - info.rcWork.top);
+        SetWindowPos(window, nullptr, (info.rcWork.left + info.rcWork.right - width) / 2, (info.rcWork.top + info.rcWork.bottom - height) / 2, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
+    }
 }
 
 std::string FancyZones::StatusLine() const
@@ -2702,16 +2804,6 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
     }
 
     auto& layouts = DockLayouts::instance();
-    if (Arrange::IsStage() && verb != L"delete")
-    {
-        if (const auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor())
-        {
-            workArea->ShowLayoutNameLabel(L"Layouts are off in Stage mode");
-        }
-
-        return false;
-    }
-
     if (FancyZonesSettings::settings().spanZonesAcrossMonitors && verb != L"delete")
     {
         if (const auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor())
@@ -2751,22 +2843,15 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
             return false;
         }
 
-        // The page modes of the scene, if it has them: written to settings, which Muntin reloads
-        const auto scenes = SceneStore::Load();
-        if (const auto scene = scenes.find(name); scene != scenes.end())
-        {
-            const auto& settings = FancyZonesSettings::settings();
-            const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
-            bool perPage = false;
-            const auto table = SceneStore::ModesOf(scene->second, global, perPage);
-            FancyZonesSettings::SaveValues({ { NonLocalizable::PerPageModesID, json::value(perPage) }, { NonLocalizable::PageModesID, json::value(PageModes::ToJson(table)) } });
-        }
-
         // Loaded from the message loop: when FancyZones was started by the command, its work areas don't exist yet.
         // A second load before that one ran is dropped.
         if (m_dockLoadName.empty())
         {
+            POINT cursor{};
+            GetCursorPos(&cursor);
+            m_dockLoadMonitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
             m_dockLoadName = name;
+            m_dockLoadTries = SceneStageTries;
             m_sceneName = layouts.StoredName(name);
             DesktopScroll::PublishScene(m_sceneName);
             PostMessageW(m_window, WM_PRIV_DOCK_LOAD, 0, 0);
@@ -2781,18 +2866,40 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
     }
 
     // Page 0 is the tree of the monitor, as named layouts always were; pages 1 and up go beside them
+    // A scene is one monitor's: the one the pointer is on
+    const auto target = m_workAreaConfiguration.GetWorkAreaFromCursor();
+    if (!target)
+    {
+        return false;
+    }
+
+    const auto targetMonitor = target->UniqueId().monitorId.monitor;
+    const bool stage = Arrange::IsStageOn(targetMonitor);
+    if (!stage && Arrange::IsStage())
+    {
+        target->ShowLayoutNameLabel(L"Dock pages need the global mode on Dock");
+        return false;
+    }
+
+    std::optional<StageMode::Arrangement> arrangement;
+    if (stage && m_stageMode)
+    {
+        arrangement = m_stageMode->Snapshot(targetMonitor);
+    }
+
     std::map<std::wstring, Dock::Tree> trees;
     DockLayouts::PageTreeMap pageTrees;
-    for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+    const int shownPage = DockLayouts::instance().Page(target->UniqueId());
     {
-        if (!workArea)
-        {
-            continue;
-        }
-
+        const auto workArea = target;
         const auto monitorKey = workArea->UniqueId().monitorId.toString();
         for (auto& [page, tree] : layouts.PageTrees(workArea->UniqueId()))
         {
+            if (stage && page == shownPage)
+            {
+                continue; // What the Stage page shows is saved as its apps; the other pages keep their dock trees
+            }
+
             for (auto leaf : tree.Leaves())
             {
                 leaf->launch = LaunchCommandOf(*leaf);
@@ -2809,19 +2916,32 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
         }
     }
 
-    const bool anything = !trees.empty() || !pageTrees.empty();
+    const bool anything = stage ? arrangement && !arrangement->apps.empty() : !trees.empty() || !pageTrees.empty();
 
-    for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
-    {
-        if (workArea)
-        {
-            workArea->ShowLayoutNameLabel(!anything ? L"No docked windows to save" : L"Layout " + name + L" saved");
-        }
-    }
+    target->ShowLayoutNameLabel(!anything ? L"No windows to save" : L"Layout " + name + L" saved");
 
     if (!anything)
     {
         return false;
+    }
+
+    // The name may hold other monitors' parts, from before or from a save over there: those stay
+    const auto& id = target->UniqueId().monitorId;
+    const auto isOwn = [&](const std::wstring& key) { return key == id.toString() || DockCommands::IsKeyOfMonitor(key, id); };
+    for (auto& [key, tree] : layouts.Named(name))
+    {
+        if (!isOwn(key))
+        {
+            trees[key] = std::move(tree);
+        }
+    }
+
+    for (auto& [key, tree] : layouts.NamedPages(name))
+    {
+        if (!isOwn(key.first))
+        {
+            pageTrees[key] = std::move(tree);
+        }
     }
 
     layouts.SaveNamed(name, std::move(trees), std::move(pageTrees));
@@ -2832,15 +2952,18 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
     {
         const auto& settings = FancyZonesSettings::settings();
         const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
-        Scenes::Scene scene;
-        for (const auto& [_, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        auto scenes = SceneStore::Load();
+        auto& scene = scenes[name];
+        // The Stage pages saved before and not on screen now keep their apps and splits
+        std::vector<Scenes::Page> before;
+        if (const auto own = DockCommands::FindMonitor(scene.monitors, id); own != scene.monitors.end())
         {
-            if (!workArea)
-            {
-                continue;
-            }
+            before = own->second.pages;
+        }
 
-            const auto key = workArea->UniqueId().monitorId.toString();
+        std::erase_if(scene.monitors, [&](const auto& entry) { return isOwn(entry.first); });
+        {
+            const auto key = id.toString();
             auto& monitor = scene.monitors[key];
             monitor.pages.clear();
             for (int page = 0; page < settings.desktopScrollPages; page++)
@@ -2848,13 +2971,27 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
                 const auto mode = settings.perPageModes ? settings.pageModes.Resolve(key, page, global) : global;
                 Scenes::Page entry;
                 entry.mode = mode.arrange;
-                entry.layout = mode.layout;
+                entry.layout = mode.arrange == 1 ? (mode.layout.empty() ? settings.stageLayout : mode.layout) : mode.layout;
+                if (arrangement && page == DockLayouts::instance().Page(target->UniqueId()))
+                {
+                    entry.layout = settings.stageLayout; // What is on screen
+                    entry.apps = arrangement->apps;
+                    entry.cuts = FancyZonesSettings::StageMonitorJson(arrangement->cuts);
+                    entry.hasCuts = true;
+                }
+
+                else if (page != shownPage && mode.arrange == 1 && page < static_cast<int>(before.size()))
+                {
+                    entry.apps = before[page].apps;
+                    entry.cuts = before[page].cuts;
+                    entry.hasCuts = before[page].hasCuts;
+                }
+
                 monitor.pages.push_back(std::move(entry));
             }
         }
 
-        auto scenes = SceneStore::Load();
-        scenes[name] = std::move(scene);
+        m_monitorScene[target->UniqueId().monitorId.monitor] = name;
         if (!SceneStore::Save(scenes))
         {
             Logger::error(L"Saving scenes failed");
@@ -2867,28 +3004,64 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
 void FancyZones::DockLoad(std::wstring name) noexcept
 {
     m_dockLoadName.clear();
-    RememberPlacement(nullptr);
+    KillTimer(m_window, SceneStageTimerId);
+    KillTimer(m_window, SceneDockTimerId);
+    if (const auto workArea = SceneTarget())
+    {
+        if (LoadStageScene(name, *workArea))
+        {
+            return;
+        }
+
+        if (Arrange::IsStage())
+        {
+            workArea->ShowLayoutNameLabel(L"Dock layouts need the global mode on Dock");
+            return;
+        }
+
+        // The page modes of the scene, if it has them: written to settings, which Muntin reloads
+        if (SceneStore::Load().contains(name))
+        {
+            const auto id = workArea->UniqueId();
+            const PageModes::Mode global{ FancyZonesSettings::settings().arrangeMode, {} };
+            const auto table = SceneModes(name, id.monitorId, global);
+            FancyZonesSettings::SaveValues({ { NonLocalizable::PerPageModesID, json::value(table.Size() != 0) }, { NonLocalizable::PageModesID, json::value(PageModes::ToJson(table)) } });
+
+            // A Stage page that the scene docks: the stage holds its windows, so the load comes again once it has let go
+            if (Arrange::IsStageOn(id.monitorId.monitor) && table.Resolve(id.monitorId.toString(), DockLayouts::instance().Page(id), global).arrange == 0 && --m_dockLoadTries > 0)
+            {
+                m_dockLoadName = name;
+                SetTimer(m_window, SceneDockTimerId, SceneStageMillis, nullptr);
+                return;
+            }
+        }
+    }
+
+    const bool undoable = RememberPlacement(nullptr);
     auto trees = DockLayouts::instance().Named(name);
     auto pageTrees = DockLayouts::instance().NamedPages(name);
     const auto& workAreas = m_workAreaConfiguration.GetAllWorkAreas();
     std::vector<WorkArea*> loaded;
-    for (const auto& [_, workArea] : workAreas)
+    if (const auto workArea = SceneTarget())
     {
-        if (!workArea)
-        {
-            continue;
-        }
-
-        // The other pages of the monitor get their trees now (slots for the apps, no windows: a window of the saved layout is not on that page
+        // The pages of the monitor get their trees now (slots for the apps, no windows: a window of the saved layout is not on that page
         // now). The page the monitor is on takes its tree below, with its windows.
         const auto& monitor = workArea->UniqueId().monitorId;
         const int current = DockLayouts::instance().Page(workArea->UniqueId());
         std::optional<Dock::Tree> currentTree;
-        const auto home = DockCommands::FindMonitor(trees, monitor);
+        auto home = DockCommands::FindMonitor(trees, monitor);
+        const auto isOwn = [&](const std::wstring& key) { return key == monitor.toString() || DockCommands::IsKeyOfMonitor(key, monitor); };
+        // A scene saved on another monitor lands here all the same: its first monitor's trees are taken
+        std::wstring borrowed;
+        if (home == trees.end() && std::none_of(pageTrees.begin(), pageTrees.end(), [&](const auto& entry) { return isOwn(entry.first.first); }))
+        {
+            borrowed = !trees.empty() ? trees.begin()->first : !pageTrees.empty() ? pageTrees.begin()->first.first : std::wstring{};
+            home = trees.find(borrowed);
+        }
+
+        const auto isSource = [&](const std::wstring& key) { return borrowed.empty() ? isOwn(key) : key == borrowed; };
         // A layout saved before pages (or with page 0 only) has one tree per monitor, and it goes where the monitor is, as it always did
-        const bool hasPages = std::any_of(pageTrees.begin(), pageTrees.end(), [&](const auto& entry) {
-            return entry.first.first == monitor.toString() || DockCommands::IsKeyOfMonitor(entry.first.first, monitor);
-        });
+        const bool hasPages = std::any_of(pageTrees.begin(), pageTrees.end(), [&](const auto& entry) { return isSource(entry.first.first); });
         if (home != trees.end() && (current == 0 || !hasPages))
         {
             currentTree = std::move(home->second);
@@ -2896,7 +3069,7 @@ void FancyZones::DockLoad(std::wstring name) noexcept
 
         for (auto& [pageKey, tree] : pageTrees)
         {
-            if (pageKey.first != monitor.toString() && !DockCommands::IsKeyOfMonitor(pageKey.first, monitor))
+            if (!isSource(pageKey.first))
             {
                 continue;
             }
@@ -2928,46 +3101,166 @@ void FancyZones::DockLoad(std::wstring name) noexcept
             DockLayouts::instance().SetPageTree(workArea->UniqueId(), 0, std::move(first));
         }
 
-        if (!currentTree)
+        if (currentTree)
         {
-            continue;
-        }
-
-        // A window is docked in one place only
+        // A window is docked in one place only. One that another monitor holds as part of this same scene stays there:
+        // this monitor takes another window of the app, or leaves the place empty.
         for (const auto leaf : currentTree->Leaves())
         {
             for (const auto& [otherKey, other] : workAreas)
             {
-                if (leaf->window && other && other != workArea)
+                if (leaf->window && other && other.get() != workArea && other->DockTree().Find(leaf->window))
                 {
-                    other->UndockWindow(leaf->window);
+                    const auto held = m_monitorScene.find(other->UniqueId().monitorId.monitor);
+                    if (FancyZonesSettings::settings().sceneOpenWindows && held != m_monitorScene.end() && CompareStringOrdinal(held->second.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL)
+                    {
+                        leaf->window = nullptr;
+                    }
+                    else
+                    {
+                        other->UndockWindow(leaf->window);
+                    }
                 }
             }
         }
 
         workArea->DockRecall(std::move(*currentTree));
-        loaded.push_back(workArea.get());
+        loaded.push_back(workArea);
+        m_monitorScene[monitor.monitor] = name;
+        }
     }
 
     if (loaded.empty())
     {
         if (const auto workArea = m_workAreaConfiguration.GetWorkAreaFromCursor())
         {
-            workArea->ShowLayoutNameLabel(L"Layout " + name + L": none of its monitors is connected");
+            workArea->ShowLayoutNameLabel(L"Layout " + name + L": nothing in it for this monitor");
         }
 
         return;
     }
 
-    // Open windows of the apps take their places, the apps that aren't open are started and take them as they appear
-    for (const auto& window : VirtualDesktop::instance().GetWindowsFromCurrentDesktop())
+    // Open windows of the apps take their places. The apps that aren't open leave theirs empty, or are started if the setting says so.
+    // Only this monitor's places are filled, with its own windows first
+    std::set<HWND> stageTaken;
+    for (const auto& [monitor, other] : m_workAreaConfiguration.GetAllWorkAreas())
     {
-        DockClaim(window);
+        const auto held = m_monitorScene.find(monitor);
+        const bool filled = std::find(loaded.begin(), loaded.end(), other.get()) != loaded.end();
+        if (FancyZonesSettings::settings().sceneOpenWindows && m_stageMode && !filled && held != m_monitorScene.end() &&
+            CompareStringOrdinal(held->second.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL)
+        {
+            if (const auto there = m_stageMode->Snapshot(monitor))
+            {
+                stageTaken.insert(there->windows.begin(), there->windows.end());
+            }
+        }
     }
 
+    for (const auto workArea : loaded)
+    {
+        for (const auto leaf : workArea->DockTree().Leaves())
+        {
+            if (leaf->window && stageTaken.contains(leaf->window))
+            {
+                leaf->window = nullptr;
+            }
+        }
+    }
+
+    const auto claim = [&](WorkArea* workArea, bool ownOnly) {
+        auto windows = VirtualDesktop::instance().GetWindowsFromCurrentDesktop();
+        std::stable_partition(windows.begin(), windows.end(), [&](HWND window) { return MonitorFromWindow(window, MONITOR_DEFAULTTONULL) == workArea->UniqueId().monitorId.monitor; });
+        for (const auto window : windows)
+        {
+            const auto& all = m_workAreaConfiguration.GetAllWorkAreas();
+            // Move rather than open: the same scene on another monitor gives its windows up
+            // Only one that can be docked here, else it would be left loose
+            if (!ownOnly && !FancyZonesSettings::settings().sceneOpenWindows && !Arrange::HandsOff(window) && workArea->DockTree().HasSlotKeptForApp() &&
+                FancyZonesWindowProcessing::IsProcessableAutomatically(window) && (is_process_elevated() || !IsProcessOfWindowElevated(window)))
+            {
+                const auto path = get_process_path(window);
+                const auto leaves = workArea->DockTree().Leaves();
+                const bool wantedHere = std::any_of(leaves.begin(), leaves.end(), [&](const auto* leaf) { return !leaf->window && AppRules::SameProgram(leaf->app, path); });
+                for (const auto& [monitor, other] : all)
+                {
+                    const auto held = m_monitorScene.find(monitor);
+                    if (wantedHere && other && other.get() != workArea && other->DockTree().Find(window) && held != m_monitorScene.end() &&
+                        CompareStringOrdinal(held->second.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL)
+                    {
+                        other->UndockWindow(window);
+                    }
+                }
+            }
+
+            if (!stageTaken.contains(window) && (!ownOnly || MonitorFromWindow(window, MONITOR_DEFAULTTONULL) == workArea->UniqueId().monitorId.monitor) &&
+                GetAncestor(window, GA_ROOT) == window && !Arrange::HandsOff(window) &&
+                std::none_of(all.begin(), all.end(), [&](const auto& entry) { return entry.second && entry.second->DockTree().Find(window); }))
+            {
+                workArea->DockClaim(window);
+            }
+        }
+    };
+    std::for_each(loaded.begin(), loaded.end(), [&](WorkArea* workArea) { claim(workArea, true); });
+
+    // Only for the places no window of the shown page could take, windows are fetched from the other pages
+    const auto broughtBack = BringBackForLayout(loaded);
+    std::for_each(loaded.begin(), loaded.end(), [&](WorkArea* workArea) { claim(workArea, false); });
+
+    const auto entry = undoable ? m_placements.Top() : nullptr;
+    if (entry)
+    {
+        entry->broughtBack = broughtBack;
+        for (const auto workArea : loaded)
+        {
+            entry->sceneMonitors.push_back(workArea->UniqueId().monitorId.monitor);
+        }
+    }
+
+    for (const auto workArea : loaded)
+    {
+        for (const auto leaf : workArea->DockTree().Leaves())
+        {
+            if (leaf->window && IsIconic(leaf->window))
+            {
+                IsHungAppWindow(leaf->window) ? ShowWindowAsync(leaf->window, SW_SHOWNOACTIVATE) : ShowWindow(leaf->window, SW_SHOWNOACTIVATE);
+                if (entry)
+                {
+                    entry->restored.push_back(leaf->window);
+                }
+            }
+        }
+    }
+
+    ClearForLayout(loaded, undoable);
+
     // Elevated, the apps would be started elevated too, from commands anyone can write in dock-layouts.json
+    const bool wanted = FancyZonesSettings::settings().sceneLaunchApps;
+    // The programs another monitor shows as part of this same scene: a place for one of those gets a new window
+    std::vector<std::wstring> busy;
+    for (const auto& [monitor, other] : m_workAreaConfiguration.GetAllWorkAreas())
+    {
+        const auto held = m_monitorScene.find(monitor);
+        if (FancyZonesSettings::settings().sceneOpenWindows && other && held != m_monitorScene.end() &&
+            std::find(loaded.begin(), loaded.end(), other.get()) == loaded.end() && CompareStringOrdinal(held->second.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL)
+        {
+            for (const auto leaf : other->DockTree().Leaves())
+            {
+                if (leaf->window)
+                {
+                    busy.push_back(leaf->app);
+                }
+            }
+        }
+    }
+
+    for (const auto window : stageTaken)
+    {
+        busy.push_back(get_process_path(window));
+    }
+
     const bool launch = !is_process_elevated();
-    if (!launch)
+    if (wanted && !launch)
     {
         Logger::warn(L"Layout {}: Muntin runs as administrator, apps that aren't open are not started", name);
     }
@@ -2979,21 +3272,539 @@ void FancyZones::DockLoad(std::wstring name) noexcept
     {
         for (const auto leaf : workArea->DockTree().Leaves())
         {
-            // Only an app id, or an exe that exists. The window of an app started a moment ago may not be there yet.
-            const bool runnable = leaf->launch.starts_with(L"shell:AppsFolder\\") ||
-                                  (leaf->launch.ends_with(L".exe") && PathIsRelativeW(leaf->launch.c_str()) == FALSE && GetFileAttributesW(leaf->launch.c_str()) != INVALID_FILE_ATTRIBUTES);
-            if (launch && !leaf->window && runnable && !recentlyLaunched.contains(leaf->launch))
+            // The window of an app started a moment ago may not be there yet
+            const bool open = wanted || std::any_of(busy.begin(), busy.end(), [&](const std::wstring& app) { return AppRules::SameProgram(app, leaf->app); });
+            if (launch && open && !leaf->window && !leaf->launch.empty() && !recentlyLaunched.contains(leaf->launch) && StartApp(leaf->launch))
             {
                 m_dockLaunched[leaf->launch] = now;
-                const auto result = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, nullptr, leaf->launch.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
-                if (result <= 32)
-                {
-                    Logger::error(L"Layout {}: starting {} failed, {}", name, leaf->launch, result);
-                }
             }
         }
 
         workArea->ShowLayoutNameLabel(L"Layout " + name);
+    }
+}
+
+WorkArea* FancyZones::SceneTarget() noexcept
+{
+    if (const auto workArea = m_workAreaConfiguration.GetWorkArea(m_dockLoadMonitor))
+    {
+        return workArea;
+    }
+
+    // Started by the command: the work areas didn't exist yet when the monitor was asked for
+    return m_workAreaConfiguration.GetWorkAreaFromCursor();
+}
+
+PageModes::Table FancyZones::SceneModes(const std::wstring& name, const FancyZonesDataTypes::MonitorId& monitor, const PageModes::Mode& global) const
+{
+    const auto monitorKey = monitor.toString();
+    const auto& settings = FancyZonesSettings::settings();
+    auto table = settings.perPageModes ? settings.pageModes : PageModes::Table{};
+    const auto scenes = SceneStore::Load();
+    const auto scene = scenes.find(name);
+    if (scene == scenes.end() || scene->second.monitors.empty())
+    {
+        return table;
+    }
+
+    auto source = DockCommands::FindMonitor(scene->second.monitors, monitor);
+    if (source == scene->second.monitors.end())
+    {
+        source = scene->second.monitors.begin();
+    }
+
+    for (size_t page = 0; page < source->second.pages.size(); page++)
+    {
+        table.Set(monitorKey, static_cast<int>(page), { source->second.pages[page].mode, source->second.pages[page].layout }, global);
+    }
+
+    return table;
+}
+
+bool FancyZones::LoadStageScene(const std::wstring& name, WorkArea& workArea) noexcept
+{
+    const auto id = workArea.UniqueId();
+    const auto scenes = SceneStore::Load();
+    const auto scene = scenes.find(name);
+    if (scene == scenes.end() || scene->second.monitors.empty())
+    {
+        return false;
+    }
+
+    auto source = DockCommands::FindMonitor(scene->second.monitors, id.monitorId);
+    if (source == scene->second.monitors.end())
+    {
+        source = scene->second.monitors.begin();
+    }
+
+    // The page on screen takes the scene's Stage page, whichever page it was saved on
+    const int current = DockLayouts::instance().Page(id);
+    const auto& pages = source->second.pages;
+    const auto isStagePage = [](const Scenes::Page& entry) { return entry.mode == 1 && !entry.apps.empty(); };
+    auto saved = pages.end();
+    if (current < static_cast<int>(pages.size()) && isStagePage(pages[current]))
+    {
+        saved = pages.begin() + current;
+    }
+    else
+    {
+        // Another page's Stage comes here only when the scene docks nothing: a mixed one loads its Dock trees instead
+        const auto trees = DockLayouts::instance().Named(name);
+        const auto pageTrees = DockLayouts::instance().NamedPages(name);
+        if (!trees.contains(source->first) && std::none_of(pageTrees.begin(), pageTrees.end(), [&](const auto& entry) { return entry.first.first == source->first; }))
+        {
+            saved = std::find_if(pages.begin(), pages.end(), isStagePage);
+        }
+    }
+
+    if (saved == pages.end())
+    {
+        return false;
+    }
+
+    const auto& page = *saved;
+    const auto monitor = id.monitorId.monitor;
+    const std::wstring layout = page.layout.empty() ? FancyZonesSettings::settings().stageLayout : page.layout;
+    const PageModes::Mode global{ FancyZonesSettings::settings().arrangeMode, FancyZonesSettings::settings().arrangeMode == 1 ? layout : std::wstring{} };
+
+    // As it is now, for undo
+    const auto held = m_stageMode ? m_stageMode->Snapshot(monitor) : std::nullopt;
+    StageBefore before;
+    before.monitor = monitor;
+    before.monitorKey = id.monitorId.toString();
+    before.deviceKey = held ? held->monitorKey : StageConfig::MonitorKey(id.monitorId.deviceId.id, id.monitorId.deviceId.instanceId, 0, 0);
+    before.page = current;
+    {
+        const auto& settings = FancyZonesSettings::settings();
+        before.perPage = settings.perPageModes;
+        before.modes = settings.pageModes;
+        before.layout = settings.stageLayout;
+        if (held)
+        {
+            before.order = held->windows;
+        }
+
+        if (const auto found = settings.stageMonitors.find(before.deviceKey); found != settings.stageMonitors.end())
+        {
+            before.cuts = found->second;
+        }
+    }
+
+    auto table = SceneModes(name, id.monitorId, global);
+    table.Set(id.monitorId.toString(), current, { 1, layout }, global);
+    // The layout choice is one for all monitors, the splits are this monitor's own
+    FancyZonesSettings::SaveValues({ { NonLocalizable::StageLayoutID, json::value(layout) },
+                                     { NonLocalizable::PerPageModesID, json::value(table.Size() != 0) },
+                                     { NonLocalizable::PageModesID, json::value(PageModes::ToJson(table)) } });
+    if (page.hasCuts)
+    {
+        json::JsonObject one;
+        one.SetNamedValue(L"saved", page.cuts);
+        const auto values = FancyZonesSettings::ParseStageMonitors(one);
+        if (const auto found = values.find(L"saved"); found != values.end())
+        {
+            before.wroteCuts = FancyZonesSettings::SaveStageMonitor(before.deviceKey, found->second);
+        }
+    }
+
+    before.wroteModes = table;
+    before.wroteLayout = layout;
+    PlacementHistory::Entry entry;
+    entry.stageScene = ++m_stageScenes;
+    const auto deviceKey = before.deviceKey;
+    m_stageBefore[entry.stageScene] = std::move(before);
+    m_sceneStageOrder.clear();
+
+    // Windows of the scene's programs that are minimized on this monitor come back, one for each place
+    std::vector<std::wstring> wanted = page.apps;
+    const auto windows = VirtualDesktop::instance().GetWindowsFromCurrentDesktop();
+    for (const bool minimized : { false, true })
+    {
+        for (const auto window : windows)
+        {
+            if (!IsWindowVisible(window) || (IsIconic(window) != FALSE) != minimized || MonitorFromWindow(window, MONITOR_DEFAULTTONULL) != monitor ||
+                !FancyZonesWindowProcessing::IsProcessableAutomatically(window))
+            {
+                continue;
+            }
+
+            const auto app = get_process_path(window);
+            const auto found = std::find_if(wanted.begin(), wanted.end(), [&](const std::wstring& candidate) { return AppRules::SameProgram(candidate, app); });
+            if (found != wanted.end())
+            {
+                wanted.erase(found);
+                if (minimized)
+                {
+                    IsHungAppWindow(window) ? ShowWindowAsync(window, SW_SHOWNOACTIVATE) : ShowWindow(window, SW_SHOWNOACTIVATE);
+                    entry.restored.push_back(window);
+                }
+            }
+        }
+    }
+
+    // What this monitor hasn't got comes from the others. A window another monitor shows as part of this same scene stays there.
+    const bool openNew = FancyZonesSettings::settings().sceneOpenWindows;
+    std::set<HWND> taken;
+    for (const auto& [other, _] : m_workAreaConfiguration.GetAllWorkAreas())
+    {
+        const auto there = openNew && other != monitor && m_stageMode ? m_stageMode->Snapshot(other) : std::nullopt;
+        if (!there)
+        {
+            continue;
+        }
+
+        // Showing this scene: it was loaded or saved there, or its programs lead the stage in this order (Muntin restarted since)
+        const auto loadedThere = m_monitorScene.find(other);
+        const bool same = (loadedThere != m_monitorScene.end() && CompareStringOrdinal(loadedThere->second.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL) ||
+                          (there->apps.size() >= page.apps.size() && std::equal(page.apps.begin(), page.apps.end(), there->apps.begin(), [](const auto& a, const auto& b) { return AppRules::SameProgram(a, b); }));
+        if (!same)
+        {
+            continue;
+        }
+
+        auto places = page.apps;
+        for (const auto window : there->windows)
+        {
+            const auto app = get_process_path(window);
+            const auto found = std::find_if(places.begin(), places.end(), [&](const std::wstring& candidate) { return AppRules::SameProgram(candidate, app); });
+            if (found != places.end())
+            {
+                places.erase(found);
+                taken.insert(window);
+            }
+        }
+    }
+
+    for (const auto& [other, otherArea] : m_workAreaConfiguration.GetAllWorkAreas())
+    {
+        const auto shown = m_monitorScene.find(other);
+        if (openNew && other != monitor && otherArea && shown != m_monitorScene.end() && CompareStringOrdinal(shown->second.c_str(), -1, name.c_str(), -1, TRUE) == CSTR_EQUAL)
+        {
+            for (const auto leaf : otherArea->DockTree().Leaves())
+            {
+                if (leaf->window)
+                {
+                    taken.insert(leaf->window);
+                }
+            }
+        }
+    }
+
+    for (const auto window : windows)
+    {
+        if (wanted.empty())
+        {
+            break;
+        }
+
+        if (taken.contains(window) || !IsWindowVisible(window) || IsIconic(window) || IsHungAppWindow(window) || DesktopScroll::IsParked(window) ||
+            MonitorFromWindow(window, MONITOR_DEFAULTTONULL) == monitor || !FancyZonesWindowProcessing::IsProcessableAutomatically(window))
+        {
+            continue;
+        }
+
+        const auto app = get_process_path(window);
+        const auto found = std::find_if(wanted.begin(), wanted.end(), [&](const std::wstring& candidate) { return AppRules::SameProgram(candidate, app); });
+        if (found == wanted.end())
+        {
+            continue;
+        }
+
+        wanted.erase(found);
+        RememberWindow(entry, window);
+        for (const auto& [_, otherArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        {
+            if (otherArea && otherArea->DockTree().Find(window))
+            {
+                otherArea->UndockWindow(window);
+            }
+        }
+
+        MoveToMonitor(window, monitor); // The stage there takes it over
+        if (m_stageMode)
+        {
+            m_stageMode->WindowMoved(window);
+        }
+    }
+
+    // Places whose program is busy on the other monitor get a window of their own
+    m_sceneOpening.clear();
+    m_sceneKnown = std::set<HWND>(windows.begin(), windows.end());
+    const auto now = GetTickCount64();
+    std::erase_if(m_dockLaunched, [&](const auto& launched) { return now - launched.second > 15000; });
+    const auto recentlyLaunched = m_dockLaunched;
+    for (const auto& app : wanted)
+    {
+        const auto busy = std::find_if(taken.begin(), taken.end(), [&](HWND window) { return AppRules::SameProgram(app, get_process_path(window)); });
+        if (busy != taken.end() && !is_process_elevated())
+        {
+            Dock::Node node;
+            node.app = app;
+            node.window = *busy;
+            // Started a moment ago for this monitor: its window is still coming, only waited for
+            const auto command = LaunchCommandOf(node);
+            const auto key = deviceKey + L'|' + command;
+            if (recentlyLaunched.contains(key))
+            {
+                m_sceneOpening.push_back(app);
+            }
+            else if (StartApp(command))
+            {
+                m_dockLaunched[key] = now;
+                m_sceneOpening.push_back(app);
+            }
+        }
+    }
+
+    const bool nothing = wanted.size() == page.apps.size() && m_sceneOpening.empty();
+    m_placements.Push(std::move(entry));
+    m_sceneStageApps = page.apps;
+    m_sceneStageMonitor = monitor;
+    m_sceneStagePage = current;
+    m_sceneStageTries = SceneStageTries;
+    m_sceneOpenTries = SceneStageTries;
+    m_monitorScene[monitor] = name;
+    SetTimer(m_window, SceneStageTimerId, SceneStageMillis, nullptr); // The settings are read back and the stage takes the windows first
+    workArea.ShowLayoutNameLabel(nothing ? L"Layout " + name + L": no free windows for it" : L"Layout " + name);
+    return true;
+}
+
+void FancyZones::ArrangeStageScene() noexcept
+{
+    // Scrolled to another page meanwhile: its windows are none of the scene's business
+    const auto workArea = m_workAreaConfiguration.GetWorkArea(m_sceneStageMonitor);
+    if (!workArea || DockLayouts::instance().Page(workArea->UniqueId()) != m_sceneStagePage)
+    {
+        KillTimer(m_window, SceneStageTimerId);
+        return;
+    }
+
+    // A started program opens its window where it likes: it is brought here, and the order waits for it
+    if (m_sceneStageOrder.empty() && !m_sceneOpening.empty())
+    {
+        bool moved = false;
+        for (const auto window : VirtualDesktop::instance().GetWindowsFromCurrentDesktop())
+        {
+            if (m_sceneKnown.contains(window) || !IsWindowVisible(window) || !FancyZonesWindowProcessing::IsProcessableAutomatically(window))
+            {
+                continue;
+            }
+
+            const auto app = get_process_path(window);
+            const auto found = std::find_if(m_sceneOpening.begin(), m_sceneOpening.end(), [&](const std::wstring& candidate) { return AppRules::SameProgram(candidate, app); });
+            if (found == m_sceneOpening.end())
+            {
+                continue;
+            }
+
+            m_sceneOpening.erase(found);
+            m_sceneKnown.insert(window);
+            MoveToMonitor(window, m_sceneStageMonitor);
+            m_stageMode->WindowMoved(window);
+            moved = true;
+        }
+
+        if (moved && --m_sceneOpenTries > 0)
+        {
+            return; // The stage takes the window up first
+        }
+    }
+
+    std::vector<HWND> others;
+    const bool undo = !m_sceneStageOrder.empty();
+    const bool arranged = m_stageMode && (undo ? m_stageMode->ArrangeWindows(m_sceneStageMonitor, m_sceneStageOrder) :
+                                                 m_stageMode->ArrangeApps(m_sceneStageMonitor, m_sceneStageApps, others));
+    if (!arranged && --m_sceneStageTries > 0)
+    {
+        return; // The timer comes again
+    }
+
+    // What is here is in order; an app still opening is waited for, and takes its place when it shows
+    if (!undo && !m_sceneOpening.empty() && --m_sceneOpenTries > 0)
+    {
+        return;
+    }
+
+    KillTimer(m_window, SceneStageTimerId);
+    // Next page isn't open to a window the stage holds: it is minimized under either setting
+    if (arranged && FancyZonesSettings::settings().sceneLeftovers != 0)
+    {
+        for (const auto window : others)
+        {
+            ShowWindowAsync(window, window == GetForegroundWindow() ? SW_MINIMIZE : SW_SHOWMINNOACTIVE);
+            if (const auto entry = m_placements.Top(); entry && entry->stageScene == m_stageScenes)
+            {
+                entry->minimized.push_back(window);
+            }
+        }
+    }
+}
+
+void FancyZones::UndoStageSettings(const StageBefore& before) noexcept
+{
+    // Only this monitor's page modes go back: the others may have changed since
+    const auto& settings = FancyZonesSettings::settings();
+    auto table = settings.perPageModes ? settings.pageModes : PageModes::Table{};
+    const auto entryOf = [](const PageModes::Table& modes, const std::wstring& key) {
+        const auto found = modes.Entries().find(key);
+        return found != modes.Entries().end() ? std::optional{ found->second } : std::nullopt;
+    };
+    for (int page = 0; page < DesktopScroll::ChipPages; page++)
+    {
+        const auto key = PageModes::Key(before.monitorKey, page);
+        if (entryOf(table, key) != entryOf(before.wroteModes, key))
+        {
+            continue; // Changed by hand since
+        }
+
+        table.Clear(before.monitorKey, page);
+        if (const auto old = entryOf(before.modes, key); before.perPage && old)
+        {
+            table.SetRaw(key, *old);
+        }
+    }
+
+    std::vector<std::pair<const wchar_t*, json::JsonValue>> values{ { NonLocalizable::PerPageModesID, json::value(table.Size() != 0) },
+                                                                    { NonLocalizable::PageModesID, json::value(PageModes::ToJson(table)) } };
+    if (settings.stageLayout == before.wroteLayout)
+    {
+        values.emplace_back(NonLocalizable::StageLayoutID, json::value(before.layout));
+    }
+
+    // The monitor's entry goes back exactly: one it didn't have is taken out, so the global splits apply to it again
+    if (before.wroteCuts)
+    {
+        auto monitors = settings.stageMonitors;
+        if (before.cuts)
+        {
+            monitors[before.deviceKey] = *before.cuts;
+        }
+        else
+        {
+            monitors.erase(before.deviceKey);
+        }
+
+        json::JsonObject all;
+        for (const auto& [key, entry] : monitors)
+        {
+            all.SetNamedValue(key, FancyZonesSettings::StageMonitorJson(entry));
+        }
+
+        values.emplace_back(NonLocalizable::StageMonitorsID, json::value(all));
+    }
+
+    FancyZonesSettings::SaveValues(values);
+}
+
+std::vector<HWND> FancyZones::BringBackForLayout(const std::vector<WorkArea*>& loaded) noexcept
+{
+    std::vector<HWND> brought;
+    if (!m_desktopScroll)
+    {
+        return brought;
+    }
+
+    const auto windows = VirtualDesktop::instance().GetWindowsFromCurrentDesktop();
+    for (const auto workArea : loaded)
+    {
+        const auto monitor = workArea->UniqueId().monitorId.monitor;
+        std::vector<HWND> parked;
+        for (const auto leaf : workArea->DockTree().Leaves())
+        {
+            if (leaf->window || leaf->app.empty())
+            {
+                continue;
+            }
+
+            const auto found = std::find_if(windows.begin(), windows.end(), [&](HWND window) {
+                return DesktopScroll::IsParked(window) && MonitorFromWindow(window, MONITOR_DEFAULTTONULL) == monitor &&
+                       std::find(parked.begin(), parked.end(), window) == parked.end() &&
+                       FancyZonesWindowProcessing::IsProcessableAutomatically(window) && AppRules::SameProgram(leaf->app, get_process_path(window));
+            });
+            if (found != windows.end())
+            {
+                parked.push_back(*found);
+            }
+        }
+
+        const auto moved = m_desktopScroll->MoveBetweenPages(monitor, parked, false);
+        brought.insert(brought.end(), moved.begin(), moved.end());
+    }
+
+    return brought;
+}
+
+void FancyZones::ClearForLayout(const std::vector<WorkArea*>& loaded, bool undoable) noexcept
+{
+    const auto& settings = FancyZonesSettings::settings();
+    // Under a global Stage no tree is applied, so nothing took a place
+    if (settings.sceneLeftovers == 0 || Arrange::IsStage())
+    {
+        return;
+    }
+
+    // The scene's page modes are in settings.json by now but may not be read back yet, so they are asked of the scene itself
+    const PageModes::Mode global{ settings.arrangeMode, {} };
+
+    for (const auto workArea : loaded)
+    {
+        const auto& id = workArea->UniqueId();
+        const auto monitor = id.monitorId.monitor;
+        const auto mode = SceneModes(m_sceneName, id.monitorId, global).Resolve(id.monitorId.toString(), DockLayouts::instance().Page(id), global);
+        const auto leaves = workArea->DockTree().Leaves();
+        // A Stage page holds every window itself. With none of the layout's apps open, the monitor would just go blank.
+        if (mode.arrange == 1 || std::none_of(leaves.begin(), leaves.end(), [](const auto* leaf) { return leaf->window != nullptr; }))
+        {
+            continue;
+        }
+
+        std::vector<HWND> others;
+        for (const auto window : VirtualDesktop::instance().GetWindowsFromCurrentDesktop())
+        {
+            const auto& workAreas = m_workAreaConfiguration.GetAllWorkAreas();
+            if (MonitorFromWindow(window, MONITOR_DEFAULTTONULL) == monitor && IsWindowVisible(window) && !IsIconic(window) &&
+                !Arrange::HandsOff(window) && FancyZonesWindowProcessing::IsProcessableAutomatically(window) &&
+                // A panel or dialog of a window that has a place goes with its owner
+                std::none_of(workAreas.begin(), workAreas.end(), [&](const auto& entry) { return entry.second && entry.second->DockTree().Find(GetWindow(window, GW_OWNER)) && GetWindow(window, GW_OWNER); }) &&
+                std::none_of(workAreas.begin(), workAreas.end(), [&](const auto& entry) { return entry.second && entry.second->DockTree().Find(window); }))
+            {
+                others.push_back(window);
+            }
+        }
+
+        const auto entry = undoable ? m_placements.Top() : nullptr;
+        if (entry)
+        {
+            for (const auto window : others)
+            {
+                RememberWindow(*entry, window);
+            }
+        }
+
+        std::vector<HWND> moved;
+        if (settings.sceneLeftovers == 2 && m_desktopScroll)
+        {
+            moved = m_desktopScroll->MoveBetweenPages(monitor, others, true);
+        }
+
+        for (const auto window : others)
+        {
+            // What can't go to another page is minimized
+            if (std::find(moved.begin(), moved.end(), window) == moved.end())
+            {
+                // The one with the focus must give it up, or typing would go to a window out of sight
+                ShowWindowAsync(window, window == GetForegroundWindow() ? SW_MINIMIZE : SW_SHOWMINNOACTIVE);
+                if (entry)
+                {
+                    entry->minimized.push_back(window);
+                }
+            }
+        }
+
+        if (entry)
+        {
+            entry->paged.insert(entry->paged.end(), moved.begin(), moved.end());
+        }
     }
 }
 
@@ -3061,7 +3872,7 @@ void FancyZones::RememberWindow(PlacementHistory::Entry& entry, HWND window) con
     }
 }
 
-void FancyZones::RememberPlacement(HWND window) noexcept
+bool FancyZones::RememberPlacement(HWND window) noexcept
 {
     // A click on a title bar, or a key with nowhere to go, moved nothing: what was remembered for it would only take up a step
     if (const auto top = m_placements.Top(); top && PlacementDiffers(*top) == false)
@@ -3078,11 +3889,14 @@ void FancyZones::RememberPlacement(HWND window) noexcept
         }
     }
 
-    if (!entry.layouts.empty())
+    if (entry.layouts.empty())
     {
-        RememberWindow(entry, window);
-        m_placements.Push(std::move(entry));
+        return false;
     }
+
+    RememberWindow(entry, window);
+    m_placements.Push(std::move(entry));
+    return true;
 }
 
 namespace
@@ -3097,6 +3911,18 @@ namespace
 // Whether putting the entry back would change anything: every layout of it must be on screen (its desktop, its page)
 std::optional<bool> FancyZones::PlacementDiffers(const PlacementHistory::Entry& entry) const noexcept
 {
+    if (entry.stageScene != 0)
+    {
+        const auto before = m_stageBefore.find(entry.stageScene);
+        const auto workArea = before != m_stageBefore.end() ? m_workAreaConfiguration.GetWorkArea(before->second.monitor) : nullptr;
+        if (!workArea || DockLayouts::instance().Page(workArea->UniqueId()) != before->second.page)
+        {
+            return std::nullopt;
+        }
+
+        return true;
+    }
+
     bool differs = false;
     std::set<HWND> docked;
     for (const auto& layout : entry.layouts)
@@ -3139,12 +3965,32 @@ std::optional<bool> FancyZones::PlacementDiffers(const PlacementHistory::Entry& 
         }
     }
 
+    for (const auto window : entry.minimized)
+    {
+        differs = differs || IsIconic(window);
+    }
+
+    for (const auto window : entry.paged)
+    {
+        differs = differs || DesktopScroll::IsParked(window);
+    }
+
+    for (const auto window : entry.broughtBack)
+    {
+        differs = differs || (IsWindow(window) && !DesktopScroll::IsParked(window));
+    }
+
+    for (const auto window : entry.restored)
+    {
+        differs = differs || (IsWindow(window) && !IsIconic(window));
+    }
+
     return differs;
 }
 
 void FancyZones::UndoPlacement() noexcept
 {
-    if (Arrange::IsStage() || m_windowMouseSnapper)
+    if (m_windowMouseSnapper)
     {
         return;
     }
@@ -3153,6 +3999,48 @@ void FancyZones::UndoPlacement() noexcept
     if (!entry)
     {
         return;
+    }
+
+    std::vector<HWND> order;
+    if (const auto before = m_stageBefore.find(entry->stageScene); before != m_stageBefore.end())
+    {
+        KillTimer(m_window, SceneStageTimerId);
+        UndoStageSettings(before->second);
+        order = before->second.order;
+        m_monitorScene.erase(before->second.monitor);
+        if (!order.empty())
+        {
+            // The order goes back once the stage holds the windows again
+            m_sceneStageOrder = order;
+            m_sceneStageMonitor = before->second.monitor;
+            m_sceneStagePage = before->second.page;
+            m_sceneStageTries = SceneStageTries;
+            SetTimer(m_window, SceneStageTimerId, SceneStageMillis, nullptr);
+        }
+
+        m_stageBefore.erase(before);
+    }
+
+    for (const auto monitor : entry->sceneMonitors)
+    {
+        m_monitorScene.erase(monitor);
+    }
+
+    // What a loaded layout put out of the way comes back first: the old trees may hold some of it
+    for (const auto window : entry->paged)
+    {
+        if (m_desktopScroll && IsWindow(window))
+        {
+            m_desktopScroll->MoveBetweenPages(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), { window }, false);
+        }
+    }
+
+    for (const auto window : entry->minimized)
+    {
+        if (IsIconic(window))
+        {
+            IsHungAppWindow(window) ? ShowWindowAsync(window, SW_SHOWNOACTIVATE) : ShowWindow(window, SW_SHOWNOACTIVATE);
+        }
     }
 
     // All the trees first, then the windows: a window that changed monitors must not be in two of them when one is applied
@@ -3237,6 +4125,23 @@ void FancyZones::UndoPlacement() noexcept
         }
 
         SetWindowPos(moved.window, nullptr, moved.rect.left, moved.rect.top, moved.rect.right - moved.rect.left, moved.rect.bottom - moved.rect.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);    }
+
+    // What the loaded layout fetched goes back where it came from
+    for (const auto window : entry->restored)
+    {
+        if (IsWindow(window))
+        {
+            ShowWindowAsync(window, SW_SHOWMINNOACTIVE);
+        }
+    }
+
+    for (const auto window : entry->broughtBack)
+    {
+        if (m_desktopScroll && IsWindow(window))
+        {
+            m_desktopScroll->MoveBetweenPages(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), { window }, true);
+        }
+    }
 
     DockLayouts::instance().SaveData();
     UpdateCaptionButtons();

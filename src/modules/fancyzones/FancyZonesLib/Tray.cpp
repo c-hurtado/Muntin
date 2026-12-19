@@ -11,6 +11,7 @@
 #include <common/utils/json.h>
 
 #include <FancyZonesLib/FancyZonesData/DockLayouts.h>
+#include <FancyZonesLib/SceneStore.h>
 #include <FancyZonesLib/Settings.h>
 
 namespace
@@ -35,6 +36,9 @@ namespace
         { L"Stage with strip", 1, L"stage" },
         { L"Pair with strip", 1, L"pair" },
     };
+
+    // fancyzones_sceneLeftovers, by value
+    const wchar_t* const Leftovers[] = { L"Leave other windows", L"Minimize other windows", L"Move other windows to the next page" };
 
     // The mode the settings are in. Settings.cpp keeps no layout name it does not know, so the last line is never reached.
     size_t CurrentMode(const Settings& settings) noexcept
@@ -66,6 +70,7 @@ namespace
         SettingsCommand,
         AnimationsCommand,
         ModeBase = 100,
+        LeftoversBase = 200,
     };
 
     HINSTANCE s_instance{};
@@ -359,6 +364,7 @@ namespace
     struct Card
     {
         std::wstring name;
+        std::wstring modes; // Dock, Master, Stage, Pair
         std::vector<Dock::Tree> monitors;
         RECT rect{};
     };
@@ -547,7 +553,8 @@ namespace
             const RECT close = CloseRect(card);
             RECT text{ card.rect.left + Scale(Pad), card.rect.top + Scale(Pad + TileH + 4), close.left - Scale(4), card.rect.bottom - Scale(4) };
             SetTextColor(dc, GetSysColor(hot ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT));
-            DrawTextW(dc, card.name.c_str(), -1, &text, DT_END_ELLIPSIS | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+            const std::wstring title = card.modes.empty() ? card.name : card.name + L"  (" + card.modes + L")";
+            DrawTextW(dc, title.c_str(), -1, &text, DT_END_ELLIPSIS | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
             if (hot)
             {
                 RECT x = close;
@@ -705,6 +712,40 @@ namespace
     }
 
     // Opens the picker, runs it until it closes, then loads the layout that was chosen
+    // A picture of a Stage page for its card: the master on the left, the stack beside it from the top
+    Dock::Tree StagePicture(const std::vector<std::wstring>& apps)
+    {
+        const auto leaf = [](const std::wstring& app) {
+            auto node = std::make_unique<Dock::Node>();
+            node->app = app;
+            return node;
+        };
+        const auto split = [](bool sideBySide, float ratio, std::unique_ptr<Dock::Node> first, std::unique_ptr<Dock::Node> second) {
+            auto node = std::make_unique<Dock::Node>();
+            node->sideBySide = sideBySide;
+            node->ratio = ratio;
+            node->first = std::move(first);
+            node->second = std::move(second);
+            return node;
+        };
+
+        Dock::Tree tree;
+        if (apps.size() < 2)
+        {
+            tree.root = apps.empty() ? nullptr : leaf(apps.front());
+            return tree;
+        }
+
+        auto stack = leaf(apps.back());
+        for (size_t i = apps.size() - 2; i > 0; i--)
+        {
+            stack = split(false, 1.0f / (apps.size() - i), leaf(apps[i]), std::move(stack));
+        }
+
+        tree.root = split(true, 0.6f, leaf(apps.front()), std::move(stack));
+        return tree;
+    }
+
     void PickLayout()
     {
         s_picker = {};
@@ -714,14 +755,37 @@ namespace
         SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, s_picker.dpi);
         s_picker.font = CreateFontIndirectW(&metrics.lfMessageFont);
 
+        const auto scenes = SceneStore::Load();
         for (const auto& name : LayoutNames())
         {
             Card card{ .name = name };
+            const auto add = [&](const std::wstring& mode) {
+                if (card.modes.find(mode) == std::wstring::npos)
+                {
+                    card.modes += (card.modes.empty() ? L"" : L" + ") + mode;
+                }
+            };
             for (auto& [key, tree] : DockLayouts::instance().Named(name))
             {
                 if (tree.root)
                 {
                     card.monitors.push_back(std::move(tree));
+                    add(L"Dock");
+                }
+            }
+
+            if (const auto scene = scenes.find(name); scene != scenes.end())
+            {
+                for (const auto& [key, monitor] : scene->second.monitors)
+                {
+                    for (const auto& page : monitor.pages)
+                    {
+                        if (page.mode == 1 && !page.apps.empty())
+                        {
+                            add(page.layout == L"pair" ? L"Pair" : page.layout == L"stage" ? L"Stage" : L"Master");
+                            card.monitors.push_back(StagePicture(page.apps));
+                        }
+                    }
                 }
             }
 
@@ -839,6 +903,14 @@ namespace
         AppendMenuW(menu, MF_STRING | (settings.dockAnimation ? MF_CHECKED : 0), AnimationsCommand, AnimationsLabel);
         AppendMenuW(menu, MF_STRING, SaveLayoutCommand, L"Save layout...");
         AppendMenuW(menu, MF_STRING, LoadLayoutCommand, L"Load layout...");
+        HMENU leftovers = CreatePopupMenu(); // Destroyed with the menu
+        for (size_t i = 0; i < std::size(Leftovers); ++i)
+        {
+            AppendMenuW(leftovers, MF_STRING, static_cast<UINT_PTR>(LeftoversBase) + i, Leftovers[i]);
+        }
+
+        CheckMenuRadioItem(leftovers, LeftoversBase, static_cast<UINT>(LeftoversBase + std::size(Leftovers) - 1), static_cast<UINT>(LeftoversBase + settings.sceneLeftovers), MF_BYCOMMAND);
+        AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(leftovers), L"When a layout loads");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(menu, MF_STRING | (startsAtSignIn ? MF_CHECKED : 0), StartAtSignIn, L"Start at sign-in");
         AppendMenuW(menu, MF_STRING, OpenFolder, L"Open settings folder");
@@ -873,6 +945,10 @@ namespace
 
             values.emplace_back(NonLocalizable::ArrangeModeID, json::value(mode.arrangeMode));
             saved = FancyZonesSettings::SaveValues(values);
+        }
+        else if (command >= LeftoversBase && command - LeftoversBase < std::size(Leftovers))
+        {
+            saved = FancyZonesSettings::SaveValue(NonLocalizable::SceneLeftoversID, json::value(static_cast<int>(command - LeftoversBase)));
         }
         else if (command == AnimationsCommand)
         {

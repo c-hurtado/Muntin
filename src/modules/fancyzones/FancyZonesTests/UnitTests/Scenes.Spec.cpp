@@ -12,6 +12,25 @@ namespace FancyZonesUnitTests
         const wchar_t* legacy = LR"({"Work":{"MON_1":{"type":"leaf"},"MON_2":{"type":"leaf","app":"a.exe"}},"Play":{"MON_1":{"type":"leaf"}},"junk":3})";
 
     public:
+        TEST_METHOD (AStagePageKeepsItsAppOrderAndSplits)
+        {
+            Scenes::SceneMap scenes;
+            Scenes::Page page;
+            page.mode = 1;
+            page.layout = L"master";
+            page.apps = { L"C:\\a.exe", L"C:\\b.exe" };
+            page.hasCuts = true;
+            page.cuts.SetNamedValue(L"masterCut", json::value(700.0));
+            scenes[L"Work"].monitors[L"M1"].pages.push_back(page);
+
+            const auto read = Scenes::FromJson(Scenes::ToJson(scenes));
+
+            const auto& back = read.at(L"Work").monitors.at(L"M1").pages.at(0);
+            Assert::IsTrue(back.apps == page.apps);
+            Assert::IsTrue(back.hasCuts);
+            Assert::AreEqual(700.0, back.cuts.GetNamedNumber(L"masterCut"));
+        }
+
         TEST_METHOD (LegacyNamedLayoutsBecomeOneDockPagePerMonitor)
         {
             const auto scenes = Scenes::FromLegacyNamed(json::JsonObject::Parse(legacy));

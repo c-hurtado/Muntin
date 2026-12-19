@@ -22,6 +22,9 @@ namespace Scenes
         std::wstring layout; // Stage layout name; empty for dock
         bool hasTree{};
         json::JsonObject tree; // The dock tree, as DockLayouts writes it (dock pages)
+        std::vector<std::wstring> apps; // The programs of a Stage page, master first
+        bool hasCuts{};
+        json::JsonObject cuts; // Its splits, as a fancyzones_stageMonitors entry
     };
 
     struct MonitorScene
@@ -63,6 +66,22 @@ namespace Scenes
                     if (page.hasTree)
                     {
                         entry.SetNamedValue(L"tree", page.tree);
+                    }
+
+                    if (!page.apps.empty())
+                    {
+                        json::JsonArray apps;
+                        for (const auto& app : page.apps)
+                        {
+                            apps.Append(json::value(app));
+                        }
+
+                        entry.SetNamedValue(L"apps", apps);
+                    }
+
+                    if (page.hasCuts)
+                    {
+                        entry.SetNamedValue(L"cuts", page.cuts);
                     }
 
                     pages.Append(entry);
@@ -128,6 +147,23 @@ namespace Scenes
                     {
                         page.tree = entry.GetNamedObject(L"tree");
                         page.hasTree = true;
+                    }
+
+                    if (json::has(entry, L"apps", json::JsonValueType::Array))
+                    {
+                        for (const auto& app : entry.GetNamedArray(L"apps"))
+                        {
+                            if (app.ValueType() == json::JsonValueType::String)
+                            {
+                                page.apps.push_back(app.GetString().c_str());
+                            }
+                        }
+                    }
+
+                    if (json::has(entry, L"cuts", json::JsonValueType::Object))
+                    {
+                        page.cuts = entry.GetNamedObject(L"cuts");
+                        page.hasCuts = true;
                     }
 
                     monitor.pages.push_back(std::move(page));

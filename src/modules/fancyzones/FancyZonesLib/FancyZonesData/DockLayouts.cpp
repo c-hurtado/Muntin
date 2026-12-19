@@ -154,6 +154,11 @@ DockLayouts::DockLayouts()
         for (const auto& entry : named)
         {
             const std::wstring name{ entry.Key() };
+            if (entry.Value().ValueType() == json::JsonValueType::Object)
+            {
+                m_named[name]; // A Stage scene docks nothing: its name stays all the same
+            }
+
             JsonUtils::ReadTrees(named, name.c_str(), [&](const std::wstring& key, Dock::Tree tree) {
                 m_named[name][key] = std::move(tree);
             });

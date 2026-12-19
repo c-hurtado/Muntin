@@ -509,6 +509,10 @@ internal sealed class SettingsView
             Icon(Toggle(S.OverrideSnapHotkeys), ""),
             Icon(Toggle(S.DockCaptionButtons), ""),
             Icon(Toggle(S.DockMiddleClickExpand), ""),
+            Group("Loading a layout"),
+            Icon(Combo(S.SceneLeftovers, S.LeftoverChoices, "Windows on the layout's monitors that it has no place for."), "\uE8EC"),
+            Icon(Toggle(S.SceneLaunchApps, "Off: the places of apps that aren't open stay empty until you open them."), "\uE8EC"),
+            Icon(Toggle(S.SceneOpenWindows, "Off: the layout's windows move over to this monitor."), "\uE8EC"),
             Group("Desktop"),
             Icon(Combo(S.DesktopScrollPages, S.PageChoices, "Pages each monitor scrolls through, the first included."), ""),
             Advanced(
@@ -621,12 +625,81 @@ internal sealed class SettingsView
         && !name.EndsWith(' ') && !name.EndsWith('.')
         && !ReservedNames.Contains(name, StringComparer.OrdinalIgnoreCase);
 
+    // A small picture of each page of a scene: its splits, with the app of each slot
+    private static FrameworkElement ScenePreview(SceneInfo scene)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(16, 4, 0, 12) };
+        foreach (var page in scene.Pages)
+        {
+            var picture = new Border
+            {
+                Width = 192,
+                Height = 108,
+                Child = page.Root is null ? Slot(page.Stage ? "Stage" : "Empty") : SceneSplit(page.Root),
+            };
+            var label = SecondaryText();
+            label.Text = $"{PageModes.DisplayName(page.Monitor)}, page {page.Page + 1}";
+            row.Children.Add(new StackPanel { Spacing = 4, Width = 192, Children = { picture, label } });
+        }
+
+        return new ScrollViewer
+        {
+            Content = row,
+            HorizontalScrollMode = ScrollMode.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollMode = ScrollMode.Disabled,
+        };
+    }
+
+    private static FrameworkElement SceneSplit(SceneNode node)
+    {
+        if (node.First is null || node.Second is null)
+        {
+            return Slot(node.App.Length > 0 ? node.App : "Free");
+        }
+
+        var grid = new Grid { ColumnSpacing = 3, RowSpacing = 3 };
+        var (a, b) = (SceneSplit(node.First), SceneSplit(node.Second));
+        var (first, second) = (new GridLength(node.Ratio, GridUnitType.Star), new GridLength(1 - node.Ratio, GridUnitType.Star));
+        if (node.SideBySide)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = first });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = second });
+            Grid.SetColumn(b, 1);
+        }
+        else
+        {
+            grid.RowDefinitions.Add(new RowDefinition { Height = first });
+            grid.RowDefinitions.Add(new RowDefinition { Height = second });
+            Grid.SetRow(b, 1);
+        }
+
+        grid.Children.Add(a);
+        grid.Children.Add(b);
+        return grid;
+    }
+
+    private static Border Slot(string text) => new()
+    {
+        BorderThickness = new Thickness(1),
+        CornerRadius = new CornerRadius(4),
+        BorderBrush = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Gray),
+        Child = new TextBlock
+        {
+            Text = text,
+            FontSize = 11,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        },
+    };
+
     private FrameworkElement BuildScenes()
     {
         var status = SecondaryText();
         var host = new StackPanel { Spacing = 4 };
         var nameBox = new TextBox { PlaceholderText = "Scene name", MinWidth = 220 };
-        var save = new Button { Content = "Save current as scene" };
+        var save = new Button { Content = "Save this monitor as scene" };
 
         void Send(string verb, string name)
         {
@@ -649,6 +722,10 @@ internal sealed class SettingsView
                 delete.Click += (_, _) => Send("delete", name);
                 var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { load, delete } };
                 host.Children.Add(new SettingsCard { Header = name, Description = scene.Summary, Content = buttons });
+                if (scene.Pages.Count > 0)
+                {
+                    host.Children.Add(ScenePreview(scene));
+                }
             }
 
             if (host.Children.Count == 0)

@@ -38,6 +38,7 @@ namespace
     constexpr UINT WM_SCROLL_RETURN_ALL = WM_APP + 3;
     constexpr UINT WM_SCROLL_CARRY_DOWN = WM_APP + 6; // wparam: the monitor, lparam: the window
     constexpr UINT WM_SCROLL_CARRY_UP = WM_APP + 7;
+    constexpr UINT WM_SCROLL_MOVE_PAGES = WM_APP + 8; // Sent, lparam: a PageMove
     constexpr UINT WM_SCROLL_REST_ON_PAGE = WM_APP + 5; // wparam: the monitor, lparam: the window that docked
 
     constexpr ULONGLONG SettleMillis = 300; // The wheel stopped: the real windows take over from the thumbnails
@@ -88,6 +89,14 @@ namespace
         const Entry* entry{};
         RECT drawn{}; // DWM is only told what changed: each update is a call into it
         bool inSight{};
+    };
+
+    struct PageMove
+    {
+        HMONITOR monitor{};
+        const std::vector<HWND>* windows{};
+        bool away{};
+        std::vector<HWND> moved;
     };
 
     // Read by the main thread, which must not move these windows
@@ -503,6 +512,9 @@ struct DesktopScroll::Impl
         case WM_SCROLL_CARRY_UP:
             self->Carry(reinterpret_cast<HMONITOR>(wparam), reinterpret_cast<HWND>(lparam), message == WM_SCROLL_CARRY_DOWN ? 1 : -1);
             return 0;
+        case WM_SCROLL_MOVE_PAGES:
+            self->MoveBetweenPages(*reinterpret_cast<PageMove*>(lparam));
+            return 0;
         case WM_SCROLL_REST_ON_PAGE:
             self->RestOnPage(reinterpret_cast<HMONITOR>(wparam), reinterpret_cast<HWND>(lparam));
             return 0;
@@ -593,6 +605,59 @@ struct DesktopScroll::Impl
             carried = rider;
             Scroll(monitor, page * height, 0);
         }
+    }
+
+    void MoveBetweenPages(PageMove& move) noexcept
+    {
+        MONITORINFO info{ .cbSize = sizeof(MONITORINFO) };
+        if (scrolling || !GetMonitorInfoW(move.monitor, &info))
+        {
+            return;
+        }
+
+        // As in Scroll: with a monitor right below, a parked window would be on it
+        const RECT below{ info.rcMonitor.left, info.rcMonitor.bottom, info.rcMonitor.right, info.rcMonitor.bottom + 1 };
+        if (MonitorFromRect(&below, MONITOR_DEFAULTTONULL))
+        {
+            return;
+        }
+
+        auto& screen = screens[move.monitor];
+        screen.top = info.rcMonitor.top;
+        screen.height = info.rcMonitor.bottom - info.rcMonitor.top;
+        Collect(screen, move.monitor, info);
+
+        const LONG offset = std::lround(screen.offset);
+        const LONG shown = std::lround(screen.offset / screen.height);
+        const LONG destinationPage = !move.away ? shown : shown + 1 < FancyZonesSettings::settings().desktopScrollPages ? shown + 1 : shown - 1;
+        if (destinationPage < 0) // One page only: nowhere to go
+        {
+            return;
+        }
+
+        for (auto& entry : screen.entries)
+        {
+            if (std::find(move.windows->begin(), move.windows->end(), entry.window) == move.windows->end())
+            {
+                continue;
+            }
+
+            entry.canvasTop += (destinationPage - DesktopScroll::PageOf(entry.canvasTop - screen.top, entry.height, screen.height)) * screen.height;
+            entry.parked = move.away;
+            if (move.away)
+            {
+                Hide(entry, info.rcMonitor);
+            }
+            else
+            {
+                Place(entry, entry.canvasTop - offset);
+            }
+
+            move.moved.push_back(entry.window);
+        }
+
+        PublishParked();
+        SaveParked();
     }
 
     void RestOnPage(HMONITOR monitor, HWND dockedWindow) noexcept
@@ -756,6 +821,7 @@ struct DesktopScroll::Impl
         dragging = false;
         HMONITOR droppedOn{}; // Set with droppedWindow: a drag that moves something ends the overview
         HWND droppedWindow{};
+        HWND droppedOver{};
         POINT grab{}; // Where in its thumbnail the dragged window is held
         POINT dragAt{};
         steering = !destination;
@@ -1088,10 +1154,22 @@ struct DesktopScroll::Impl
                         entry->canvasTop = screen.top + DesktopScroll::IntoPage(entry->canvasTop - screen.top, entry->height, page, screen.height);
                         clickedPage = page;
                         droppedOn = monitor;
+                        droppedOver = OverviewHit::WindowAt(hitView, hitThumbs, cursor, pressed);
                     }
-                    else if (entry != screen.entries.end() && IsWindow(pressed) && other && other != monitor && !IsIconic(pressed) && !Arrange::IsStageOn(other)) // Minimized, it would stay parked
+                    else if (const HWND over = PtInRect(&work, cursor) ? OverviewHit::WindowAt(hitView, hitThumbs, cursor, pressed) : nullptr;
+                             over && entry != screen.entries.end() && IsWindow(pressed) && pressPage >= 0 && pressPage < ChipPages && ((publishedStage >> pressPage) & 1u) && OverviewHit::PageAt(hitView, cursor, hitPages) == pressPage)
+                    {
+                        // Onto another slot of its own Stage page
+                        clickedPage = pressPage;
+                        droppedOn = monitor;
+                        droppedOver = over;
+                    }
+                    else if (entry != screen.entries.end() && IsWindow(pressed) && other && other != monitor && !IsIconic(pressed)) // Minimized, it would stay parked
                     {
                         droppedOn = other;
+                        // Not in this overview: the real window there
+                        const HWND under = Arrange::IsStageOn(other) ? GetAncestor(WindowFromPoint(cursor), GA_ROOTOWNER) : nullptr; // A dialog stands for its owner
+                        droppedOver = under != pressed ? under : nullptr;
                     }
 
                     if (droppedOn)
@@ -1303,7 +1381,7 @@ struct DesktopScroll::Impl
 
         if (droppedWindow)
         {
-            windowDropped(droppedWindow, droppedOn);
+            windowDropped(droppedWindow, droppedOn, droppedOver);
         }
 
         // Applied only now, with the windows back: a mode change while they are parked would have Stage miss them
@@ -1512,6 +1590,17 @@ void DesktopScroll::PublishScene(std::wstring name) noexcept
 {
     std::lock_guard lock(stagePagesLock);
     publishedScene = std::move(name);
+}
+
+std::vector<HWND> DesktopScroll::MoveBetweenPages(HMONITOR monitor, const std::vector<HWND>& windows, bool away) noexcept
+{
+    PageMove move{ monitor, &windows, away };
+    if (m_impl->window && !windows.empty())
+    {
+        SendMessageW(m_impl->window, WM_SCROLL_MOVE_PAGES, 0, reinterpret_cast<LPARAM>(&move));
+    }
+
+    return std::move(move.moved);
 }
 
 HWND DesktopScroll::TakeLandedWindow() noexcept

@@ -46,14 +46,15 @@ namespace OverviewHit
         return { left, top, left + std::lround(thumb.width * view.zoom), top + std::lround(thumb.height * view.zoom) };
     }
 
-    // The window under the point: the last of the list that contains it (drawn last, so on top), or null
-    inline HWND WindowAt(const View& view, const std::vector<Thumb>& thumbs, POINT point) noexcept
+    // The window under the point: the last of the list that contains it (drawn last, so on top), or null. except: the window
+    // being dragged, to find what it is held over.
+    inline HWND WindowAt(const View& view, const std::vector<Thumb>& thumbs, POINT point, HWND except = nullptr) noexcept
     {
         HWND found = nullptr;
         for (const auto& thumb : thumbs)
         {
             const RECT place = Place(view, thumb);
-            if (PtInRect(&place, point))
+            if (thumb.window != except && PtInRect(&place, point))
             {
                 found = thumb.window;
             }

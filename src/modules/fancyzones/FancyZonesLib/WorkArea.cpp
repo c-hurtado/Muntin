@@ -12,6 +12,7 @@
 #include "FancyZonesData/DockLayouts.h"
 #include "ZonesOverlay.h"
 #include "Settings.h"
+#include <FancyZonesLib/AppRules.h>
 #include <FancyZonesLib/FancyZonesWindowProcessing.h>
 #include <FancyZonesLib/FancyZonesWindowProperties.h>
 #include <FancyZonesLib/VirtualDesktop.h>
@@ -605,7 +606,7 @@ bool WorkArea::DockClaim(HWND window)
         }
 
         // ponytail: the first window of the app gets the slot, whatever it shows. Match on the title too if the wrong window of an app keeps landing in a slot.
-        if (leaf->app == app)
+        if (AppRules::SameProgram(leaf->app, app))
         {
             leaf->window = window;
             leaf->hidden = DockLayouts::IsHidden(window); // No event may come to say so: a hidden window takes no space

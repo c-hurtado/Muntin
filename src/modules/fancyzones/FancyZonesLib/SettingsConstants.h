@@ -79,6 +79,9 @@ namespace NonLocalizable
     const wchar_t DockAutoTileID[] = L"fancyzones_dockAutoTile";
     const wchar_t DesktopScrollOverviewID[] = L"fancyzones_desktopScrollOverview";
     const wchar_t OverviewChipsID[] = L"fancyzones_overviewChips";
+    const wchar_t SceneLeftoversID[] = L"fancyzones_sceneLeftovers";
+    const wchar_t SceneLaunchAppsID[] = L"fancyzones_sceneLaunchApps";
+    const wchar_t SceneOpenWindowsID[] = L"fancyzones_sceneOpenWindows";
     const wchar_t DesktopScrollPagesID[] = L"fancyzones_desktopScrollPages";
     const wchar_t DockAnimationID[] = L"fancyzones_dockAnimation";
     const wchar_t DockMotionCurveID[] = L"fancyzones_dockMotionCurve";

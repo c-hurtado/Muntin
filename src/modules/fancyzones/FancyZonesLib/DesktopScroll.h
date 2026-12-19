@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 // Shift+Win+mouse wheel scrolls the windows of a monitor up and down a tall canvas, and they stay wherever
 // the scroll stops, cut off by the edge of the monitor if need be. While it scrolls, live DWM thumbnails
@@ -20,8 +21,9 @@ public:
     using PageChanged = std::function<void(HMONITOR monitor, int page)>;
 
     // Runs on the scroll thread, after the page change if there is one. A window was dragged in the overview to another page of
-    // the monitor, or to the monitor named here; it is already there, what remains is its place in the layouts.
-    using Dropped = std::function<void(HWND window, HMONITOR monitor)>;
+    // the monitor, or to the monitor named here; it is already there, what remains is its place in the layouts. over: the window
+    // it was let go on, whose Stage slot it takes, or null. On a Stage page that can be a window of the page it came from.
+    using Dropped = std::function<void(HWND window, HMONITOR monitor, HWND over)>;
 
     // Runs on the scroll thread, after the page change if there is one. Mode chips of the overview were clicked: a bit per page,
     // changed: the pages that differ from what was published, stage: what every page shows now.
@@ -44,6 +46,10 @@ public:
 
     // Scrolls to the next page (pages 1) or the one before (pages -1), with the window staying where it is on the monitor
     void CarryToPage(HMONITOR monitor, HWND window, int pages) noexcept;
+
+    // Without scrolling: parks the windows on the page next to the one the monitor shows (away), or brings them to the one it shows.
+    // Returns the ones that moved. Waits for the scroll thread, and does nothing while it scrolls.
+    std::vector<HWND> MoveBetweenPages(HMONITOR monitor, const std::vector<HWND>& windows, bool away) noexcept;
 
     // The window that the last page change carried, if any, once
     HWND TakeLandedWindow() noexcept;

@@ -12,6 +12,7 @@
 #include <common/utils/elevation.h>
 #include <common/utils/json.h>
 
+#include <FancyZonesLib/AppRules.h>
 #include <FancyZonesLib/Arrange.h>
 #include <FancyZonesLib/DesktopScroll.h>
 #include <FancyZonesLib/ModuleConstants.h>
@@ -30,6 +31,7 @@ namespace
     constexpr ULONGLONG NewWindowMinAgeMillis = 400; // a new window is looked at once it has existed this long (a capture overlay lives shorter)
     constexpr ULONGLONG ActivateDebounceMillis = 130; // Alt-Tab cycling: only the window the foreground settles on is promoted
     constexpr ULONGLONG ActivateGraceMillis = 600; // foreground events right after the stage moved the focus itself are its own
+    constexpr UINT SlotDropMillis = 5000; // how long an overview drop onto a slot waits for the stage to hold both windows
     constexpr ULONGLONG ScanDelayMillis = 1500; // After Enter: windows the desktop scroll was still bringing back
     constexpr ULONGLONG RelayoutDelayMillis = 500; // After a display change: the monitors settle first
     constexpr ULONGLONG VerifyRetryMillis = 400; // A size was seen once: look again before believing it
@@ -1765,6 +1767,7 @@ bool StageMode::Adopt(HWND window)
         stage->layout->Join(stage->order, id, false);
     }
 
+    TakeSlot();
     Land(*stage);
     return true;
 }
@@ -1962,6 +1965,7 @@ void StageMode::Rehome(int id, MonitorStage& from, MonitorStage& to)
     m.pending = {};
     Prepare(m, to.monitor.work); // Measures; a maximized window (Aero Snap on the top edge) is restored first, and Land waits for that
     m.grace = GetTickCount64() + GraceMillis;
+    TakeSlot(); // Sent here by the overview onto a window of this monitor
     Logger::info(L"Stage: rehome hwnd={:x} class={} from monitor {} to monitor {}: {}", reinterpret_cast<uintptr_t>(m.window), ClassOf(m.window), MonitorIndex(from.monitor.rect),
                  MonitorIndex(to.monitor.rect), wasDocked ? L"docked there" : L"behind the docked windows there");
     Land(from);
@@ -2389,6 +2393,175 @@ void StageMode::DragEnd(HWND window) noexcept
     }
 }
 
+void StageMode::DropOn(HWND window, HWND over) noexcept
+{
+    try
+    {
+        StageDpi::Scope dpi;
+        m_slotWindow = window;
+        m_slotOver = over;
+        m_slotUntil = GetTickCount64() + SlotDropMillis;
+        if (!m_active)
+        {
+            return; // Enter takes it
+        }
+
+        if (auto* stage = TakeSlot())
+        {
+            Land(*stage);
+        }
+        else
+        {
+            ScheduleRehome(); // It may still be the other monitor's: Rehome takes it
+        }
+    }
+    catch (...)
+    {
+        Logger::error(L"Stage: overview drop failed");
+    }
+}
+
+std::optional<StageMode::Arrangement> StageMode::Snapshot(HMONITOR monitor) noexcept
+{
+    try
+    {
+        for (const auto& stage : m_stages)
+        {
+            if (!m_active || stage.monitor.handle != monitor)
+            {
+                continue;
+            }
+
+            Arrangement result;
+            result.monitorKey = stage.monitor.key;
+            const auto values = StageConfig::Read(*stage.layout, stage.values);
+            result.cuts = { values.pairCut, values.masterCut, values.rows, values.stripCut };
+            for (const int id : stage.order)
+            {
+                if (const auto found = m_windows.find(id); found != m_windows.end())
+                {
+                    result.windows.push_back(found->second.window);
+                    if (auto app = get_process_path(found->second.window); !app.empty())
+                    {
+                        result.apps.push_back(std::move(app));
+                    }
+                }
+            }
+
+            return result;
+        }
+    }
+    catch (...)
+    {
+        Logger::error(L"Stage: snapshot failed");
+    }
+
+    return std::nullopt;
+}
+
+bool StageMode::ArrangeApps(HMONITOR monitor, const std::vector<std::wstring>& apps, std::vector<HWND>& others) noexcept
+{
+    return Reorder(monitor, apps.size(), [&](size_t i, HWND window) { return AppRules::SameProgram(apps[i], get_process_path(window)); }, others);
+}
+
+bool StageMode::ArrangeWindows(HMONITOR monitor, const std::vector<HWND>& windows) noexcept
+{
+    std::vector<HWND> others;
+    return Reorder(monitor, windows.size(), [&](size_t i, HWND window) { return windows[i] == window; }, others);
+}
+
+bool StageMode::Reorder(HMONITOR monitor, size_t count, const std::function<bool(size_t, HWND)>& fits, std::vector<HWND>& others) noexcept
+{
+    try
+    {
+        StageDpi::Scope dpi;
+        for (auto& stage : m_stages)
+        {
+            if (!m_active || m_drag || stage.monitor.handle != monitor)
+            {
+                continue;
+            }
+
+            std::vector<int> rest = stage.order;
+            std::vector<int> order;
+            for (size_t place = 0; place < count; place++)
+            {
+                const auto found = std::find_if(rest.begin(), rest.end(), [&](int id) {
+                    const auto window = m_windows.find(id);
+                    return window != m_windows.end() && fits(place, window->second.window);
+                });
+                if (found != rest.end())
+                {
+                    order.push_back(*found);
+                    rest.erase(found);
+                }
+            }
+
+            others.clear();
+            if (order.empty())
+            {
+                return false; // Not taken in yet (or none open): everything stays, and the caller may ask again
+            }
+
+            for (const int id : rest)
+            {
+                if (const auto window = m_windows.find(id); window != m_windows.end())
+                {
+                    others.push_back(window->second.window);
+                }
+            }
+
+            order.insert(order.end(), rest.begin(), rest.end());
+            stage.order = std::move(order);
+            for (const int id : stage.order)
+            {
+                if (const auto window = m_windows.find(id); window != m_windows.end())
+                {
+                    window->second.grace = GetTickCount64() + GraceMillis;
+                }
+            }
+
+            Land(stage);
+            return true;
+        }
+    }
+    catch (...)
+    {
+        Logger::error(L"Stage: arranging for a scene failed");
+    }
+
+    return false;
+}
+
+StageMode::MonitorStage* StageMode::TakeSlot()
+{
+    if (!m_slotWindow || GetTickCount64() > m_slotUntil)
+    {
+        m_slotWindow = nullptr;
+        return nullptr;
+    }
+
+    const auto* window = Find(m_slotWindow);
+    const auto* over = Find(m_slotOver);
+    if (!window || !over)
+    {
+        return nullptr;
+    }
+
+    for (auto& stage : m_stages)
+    {
+        if (StageMouse::Swap(stage.order, window->id, over->id))
+        {
+            m_slotWindow = nullptr;
+            m_windows.at(window->id).grace = GetTickCount64() + GraceMillis;
+            m_windows.at(over->id).grace = GetTickCount64() + GraceMillis;
+            return &stage;
+        }
+    }
+
+    return nullptr;
+}
+
 #pragma endregion
 
 #pragma region mode
@@ -2505,6 +2678,7 @@ void StageMode::Enter() noexcept
             Prepare(m_windows.at(id), stage->monitor.work);
         }
 
+        TakeSlot();
         LandAll();
         m_scansLeft = ScansAfterEnter;
         m_scanAt = now + ScanDelayMillis;

@@ -169,6 +169,9 @@ void FancyZonesSettings::LoadSettings()
         }
 
         m_settings.overviewChips = values.get_bool_value(NonLocalizable::OverviewChipsID).value_or(true);
+        m_settings.sceneLeftovers = std::clamp(values.get_int_value(NonLocalizable::SceneLeftoversID).value_or(1), 0, 2);
+        m_settings.sceneLaunchApps = values.get_bool_value(NonLocalizable::SceneLaunchAppsID).value_or(false);
+        m_settings.sceneOpenWindows = values.get_bool_value(NonLocalizable::SceneOpenWindowsID).value_or(true);
 
         if (auto val = values.get_int_value(NonLocalizable::DesktopScrollPagesID))
         {

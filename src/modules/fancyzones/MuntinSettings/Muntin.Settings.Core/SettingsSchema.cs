@@ -45,11 +45,15 @@ public static class SettingsSchema
     public static readonly SettingDef DesktopScrollOverview = new("fancyzones_desktopScrollOverview", SettingKind.Bool, false, "Zoom out while scrolling the desktop");
     public static readonly SettingDef OverviewChips = new("fancyzones_overviewChips", SettingKind.Bool, true, "Show scene and mode chips in the overview");
 
+    public static readonly SettingDef SceneLaunchApps = new("fancyzones_sceneLaunchApps", SettingKind.Bool, false, "Start the apps of a layout that aren't open");
+
+    public static readonly SettingDef SceneOpenWindows = new("fancyzones_sceneOpenWindows", SettingKind.Bool, true, "Open new windows for a layout another monitor is showing");
+
     public static readonly SettingDef[] Toggles =
     [
         ShiftDrag, DockEdgeSnap, DockAutoTile, OverrideSnapHotkeys, DockCaptionButtons, DockMiddleClickExpand,
         DockAnimation, DockAnticipation, StageAnimatePromote, DesktopScrollOverview,
-        OverviewChips,
+        OverviewChips, SceneLaunchApps, SceneOpenWindows,
     ];
 
     // Choices (Settings.cpp clamps each to its table's range)
@@ -61,6 +65,9 @@ public static class SettingsSchema
     public static readonly SettingDef StageLayout = new("fancyzones_stageLayout", SettingKind.String, "stage", "Stage layout");
     public static readonly SettingDef DesktopScrollPages = new("fancyzones_desktopScrollPages", SettingKind.Int, 2, "Desktop pages per monitor", 1, MaxDesktopScrollPages);
 
+    public static readonly SettingDef SceneLeftovers = new("fancyzones_sceneLeftovers", SettingKind.Int, 1, "Other windows when a layout loads", 0, 2);
+
+    public static readonly Choice[] LeftoverChoices = [new(0, "Leave them"), new(1, "Minimize"), new(2, "Move to the next page")];
     public static readonly Choice[] MotionChoices = [new(0, "Spring"), new(1, "Ease")];
     public static readonly Choice[] PromoteChoices = [new(0, "Grow from the tile"), new(1, "Crossfade")];
     public static readonly Choice[] MoveChoices = [new(0, "Slide"), new(1, "Crossfade")];
@@ -91,7 +98,7 @@ public static class SettingsSchema
     public static readonly SettingDef[] All =
     [
         .. Toggles,
-        DockMotionCurve, StagePromoteStyle, StageMoveStyle, StageStripRadius, ArrangeMode, StageLayout, DesktopScrollPages,
+        DockMotionCurve, StagePromoteStyle, StageMoveStyle, StageStripRadius, ArrangeMode, StageLayout, DesktopScrollPages, SceneLeftovers,
         DockGap, DockMarginLeft, DockMarginTop, DockMarginRight, DockMarginBottom,
         DockEdgeSnapBand, DockEdgeBand, DockWindowEdgePercent, StagePairCut, StageMasterCut,
     ];

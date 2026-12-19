@@ -71,6 +71,19 @@ public sealed class PageModesTests : IDisposable
 
         Assert.Equal(["Old", "Work"], list.Select(s => s.Name));
         Assert.Equal("Layout only", list[0].Summary);
-        Assert.Equal("2 pages, 1 in Stage", list[1].Summary);
+        Assert.Equal("Dock + Stage", list[1].Summary);
+    }
+
+    [Fact]
+    public void ScenePreviewHasTheDockTreeOfEachPage()
+    {
+        File.WriteAllText(Path_("dock-layouts.json"), """{"named":{"Work":{"M1":{"side-by-side":true,"ratio":0.6,"first":{"app":"C:\\a\\chrome.exe"},"second":{"app":""}}}},"named-pages":{"Work":{"M1":{"1":{"app":"C:\\a\\claude.exe"}}}}}""");
+        File.WriteAllText(Path_("scenes.json"), """{"version":1,"scenes":{"Work":{"M1":[{"mode":0},{"mode":0}]}}}""");
+
+        var pages = Scenes.List(Path_("dock-layouts.json"), Path_("scenes.json")).Single().Pages;
+
+        Assert.Equal(2, pages.Count);
+        Assert.Equal((true, 0.6, "chrome"), (pages[0].Root!.SideBySide, pages[0].Root!.Ratio, pages[0].Root!.First!.App));
+        Assert.Equal("claude", pages[1].Root!.App);
     }
 }

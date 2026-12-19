@@ -10,6 +10,14 @@ namespace AppRulesUnitTests
     TEST_CLASS (AppRulesUnitTests)
     {
     public:
+        TEST_METHOD (APackagedAppIsTheSameAfterAnUpdate)
+        {
+            constexpr auto old = L"C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.24.1.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe";
+            Assert::IsTrue(AppRules::SameProgram(old, L"C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.25.2.0_x64__8wekyb3d8bbwe\\windowsterminal.exe"));
+            Assert::IsFalse(AppRules::SameProgram(old, L"C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminalPreview_1.24.1.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe"));
+            Assert::IsFalse(AppRules::SameProgram(L"C:\\a\\app.exe", L"C:\\b\\app.exe"));
+        }
+
         TEST_METHOD (AddKeepsTheOthersAndIgnoresCase)
         {
             Assert::AreEqual(std::wstring{ L"A.exe\r\nB.exe" }, AppRules::Add(L"A.exe", L"B.exe"));

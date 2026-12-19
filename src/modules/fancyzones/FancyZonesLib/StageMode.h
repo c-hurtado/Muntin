@@ -79,6 +79,23 @@ public:
     void DragEnd(HWND window) noexcept; // MOVESIZEEND (Esc ends the drag too: the window is back at its start rect, so it snaps back)
     void OnDragTimer() noexcept;
     bool Dragging() const noexcept { return m_drag.has_value(); }
+    // The overview let a window go on another one: it takes that one's slot, as soon as both are of one monitor's stage
+    void DropOn(HWND window, HWND over) noexcept;
+
+    // Scenes. What a monitor's stage shows: its programs, master first, and its splits. Empty: that monitor has no stage.
+    struct Arrangement
+    {
+        std::vector<std::wstring> apps;
+        std::vector<HWND> windows; // The same order, as the windows that hold it now
+        std::wstring monitorKey; // What its splits are saved under in settings.json
+        StageMonitorValues cuts;
+    };
+    std::optional<Arrangement> Snapshot(HMONITOR monitor) noexcept;
+    // Puts the windows of these programs first, in this order. others: the windows of the monitor that are none of them.
+    // False: the monitor has no stage yet.
+    bool ArrangeApps(HMONITOR monitor, const std::vector<std::wstring>& apps, std::vector<HWND>& others) noexcept;
+    // Undo: the same with the windows themselves
+    bool ArrangeWindows(HMONITOR monitor, const std::vector<HWND>& windows) noexcept;
 
     // Keys (main thread). The keyboard hook asks KeyTarget() which window a chord acts on (null: the key passes through) and posts the
     // action; KeyAction runs it. NoteForeground at every foreground change keeps the "last managed foreground".
@@ -167,6 +184,9 @@ private:
     };
 
     void StopDrag(bool restoreLayout);
+    // count places, filled by the first window left that fits(place) takes
+    bool Reorder(HMONITOR monitor, size_t count, const std::function<bool(size_t, HWND)>& fits, std::vector<HWND>& others) noexcept;
+    MonitorStage* TakeSlot(); // the stage whose order DropOn's windows just changed places in, or null
     MonitorStage* StageOfId(int id, int* index = nullptr);
     void RefreshMonitors();
     MonitorStage* StageFor(HWND window);
@@ -226,6 +246,9 @@ private:
     UINT_PTR m_timerId{};
     UINT_PTR m_dragTimerId{};
     std::optional<Drag> m_drag;
+    HWND m_slotWindow{}; // DropOn, waiting until m_slotUntil for both windows to be held
+    HWND m_slotOver{};
+    ULONGLONG m_slotUntil{};
     MotionHooks m_motion;
     std::set<int> m_landOutOfSight; // a drop is being landed: these windows wait out of sight while their sprites glide (StageMouse::OutOfSightLanders)
     int m_rehomeDropId{}; // dropped on another monitor: the rehome that follows lands it out of sight (StageMouse::RehomeLandsOutOfSight)
