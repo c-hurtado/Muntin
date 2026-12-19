@@ -1,0 +1,74 @@
+name: Release
+
+# A tag vX.Y.Z builds that version and drafts a GitHub release; publish the draft by hand.
+# Pushes to vnext and manual runs only build, and keep the files as a workflow artifact.
+on:
+  push:
+    branches: [vnext]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Build Muntin.exe
+        shell: pwsh
+        run: |
+          $env:_LINK_ = '/DEBUG:NONE'
+          $env:VCPKG_ROOT = $env:VCPKG_INSTALLATION_ROOT
+          msbuild src\modules\fancyzones\FancyZones\FancyZones.vcxproj -m -restore -p:RestorePackagesConfig=true -p:Platform=x64 -p:Configuration=Release "-p:SolutionDir=$env:GITHUB_WORKSPACE\\"
+          exit $LASTEXITCODE
+
+      - name: Check the version against the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = (Get-Item x64\Release\Muntin.exe).VersionInfo.FileVersion
+          if ($version -ne "$($env:GITHUB_REF_NAME.TrimStart('v')).0") {
+            throw "Tag $env:GITHUB_REF_NAME does not match MUNTIN_VERSION $version"
+          }
+
+      - name: Test and publish the settings window
+        shell: pwsh
+        run: |
+          $settings = 'src\modules\fancyzones\MuntinSettings'
+          dotnet test "$settings\Muntin.Settings.Tests"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet publish "$settings\Muntin.Settings\Muntin.Settings.csproj" -c Release -r win-x64 -o x64\Release\MuntinSettings
+          exit $LASTEXITCODE
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc installer\Muntin.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $version = (Get-Item x64\Release\Muntin.exe).VersionInfo.FileVersion -replace '\.0$'
+          Compress-Archive x64\Release\Muntin.exe, LICENSE, NOTICE.md "x64\Release\installer\Muntin-$version-portable.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muntin
+          path: x64/Release/installer/*
+          if-no-files-found: error
+
+      - name: Draft the release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem x64\Release\installer\*).FullName --draft --verify-tag --title "Muntin $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
