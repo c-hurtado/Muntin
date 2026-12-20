@@ -8,7 +8,7 @@ Muntin is a fork of PowerToys FancyZones. It docks windows by drag instead of sn
 |---|---|
 | Executable | `Muntin.exe`, wherever you put it, for example `%LOCALAPPDATA%\Muntin` |
 | Settings, layouts and logs | `%LOCALAPPDATA%\Muntin` |
-| Starts at sign-in | When **Start at sign-in** is checked in the tray menu (a shortcut in the Startup folder) |
+| Starts at sign-in | When **Start at sign-in** is checked in the tray menu (a scheduled task that starts Muntin 30 seconds after sign-in) |
 | Stop it | **Quit** in the tray menu |
 | Start it again | Run the executable, or `Muntin restart` |
 
@@ -136,7 +136,7 @@ To forget all layouts and saved digits, quit Muntin, delete `%LOCALAPPDATA%\Munt
 
 Stage mode is a second way to arrange windows, ported from StageProto: Muntin takes the ordinary windows of each monitor and keeps them in a list, one monitor at a time. The first window is the main one, and the others sit beside it. A fresh install starts in Stage mode with the Stage layout (an existing `settings.json` keeps its mode). Stage mode has been used on a real desktop; see "Stage mode status and known limitations" for what hasn't been checked item by item. The live checklist is in [doc/muntin/STAGE-LIVE-TEST.md](doc/muntin/STAGE-LIVE-TEST.md).
 
-**Switch:** right-click the tray icon and pick one of the four modes at the top of the menu: **Dock (drag to dock)**, **Master and stack**, **Stage with strip** or **Pair with strip** (the same choice is under Arrange in the settings window). The last three are Stage mode with that layout. Or set `fancyzones_arrangeMode` in `settings.json` to `1` (Stage) or `0` (Dock). The change applies at once: switching to Stage starts after about 0.7 seconds, and switching back puts every window back where it was before Stage took it (size, position, minimized or maximized).
+**Switch:** right-click the tray icon, open the submenu of a display (**Main display**, **Other display**) and pick **Dock (drag to dock)** or **Stage**; it applies to the page that display is showing. **Stage layout** picks **Master and stack**, **Stage with strip** or **Pair with strip** for every page in Stage. Or set `fancyzones_arrangeMode` in `settings.json` to `1` (Stage) or `0` (Dock). The change applies at once: switching to Stage starts after about 0.7 seconds, and switching back puts every window back where it was before Stage took it (size, position, minimized or maximized).
 
 **Layouts:** three layouts, the same on every monitor. Set one with `fancyzones_stageLayout`, or press **Win+Shift+L** to go to the next one (Stage, then Pair, then Master, then Stage again). The choice is saved.
 
@@ -185,7 +185,7 @@ Don't delete `stage-state.txt` by hand while windows are still arranged, because
 
 ## Configure it
 
-The tray menu (right-click the Muntin icon) has the four arrange modes, Animations, and **Settings...**, which opens the settings window (`Muntin.Settings.exe`) with the other settings. Its sections:
+The tray menu (right-click the Muntin icon) has Dock or Stage for each display, Stage layout, Animations, and **Settings...**, which opens the settings window (`Muntin.Settings.exe`) with the other settings. Its sections:
 
 | Section | What is there |
 |---|---|
@@ -269,7 +269,7 @@ These settings exist only in the fork. See "Stage mode" above.
 
 | Setting | Meaning | Default | Allowed |
 |---|---|---|---|
-| `fancyzones_arrangeMode` | `0`: Dock (dock-by-drag), `1`: Stage. The tray's four modes write it together with `fancyzones_stageLayout` (Dock writes only this one). | 1 | 0 or 1 |
+| `fancyzones_arrangeMode` | `0`: Dock (dock-by-drag), `1`: Stage. The tray switches a display through `muntin_pageModes` instead, and writes this one only while zones span monitors. | 1 | 0 or 1 |
 | `fancyzones_stageLayout` | The layout of every monitor. Win+Shift+L changes it. | `"stage"` | `"stage"`, `"pair"`, `"master"` (anything else is ignored) |
 | `fancyzones_stagePromoteStyle` | How a window promoted out of the strip animates (with `fancyzones_stageAnimatePromote` and `fancyzones_dockAnimation` on): `0` grows from the tile, `1` crossfades | 1 | 0 or 1 |
 | `fancyzones_stagePairCut` | Where the vertical edge of the Pair layout sits, in thousandths of the usable width | 500 | 150 to 850 |

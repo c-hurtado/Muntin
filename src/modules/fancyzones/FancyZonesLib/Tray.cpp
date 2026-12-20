@@ -10,9 +10,11 @@
 #include <common/logger/logger.h>
 #include <common/utils/json.h>
 
+#include <FancyZonesLib/Arrange.h>
 #include <FancyZonesLib/FancyZonesData/DockLayouts.h>
 #include <FancyZonesLib/SceneStore.h>
 #include <FancyZonesLib/Settings.h>
+#include <FancyZonesLib/SignInTask.h>
 
 namespace
 {
@@ -22,41 +24,44 @@ namespace
 
     constexpr wchar_t AnimationsLabel[] = L"Animations"; // fancyzones_dockAnimation; every other setting is in the settings window
 
-    // The arrange modes, one radio group: Stage mode is one of three layouts, Dock is the other mode. Choosing Dock leaves the layout as it is.
-    struct Mode
+    // fancyzones_stageLayout: one for every page in Stage
+    struct StageLayout
     {
         const wchar_t* label;
-        int arrangeMode;
-        const wchar_t* stageLayout; // nullptr: not written
+        const wchar_t* value;
     };
 
-    const Mode Modes[] = {
-        { L"Dock (drag to dock)", 0, nullptr },
-        { L"Master and stack", 1, L"master" },
-        { L"Stage with strip", 1, L"stage" },
-        { L"Pair with strip", 1, L"pair" },
+    const StageLayout StageLayouts[] = {
+        { L"Master and stack", L"master" },
+        { L"Stage with strip", L"stage" },
+        { L"Pair with strip", L"pair" },
     };
 
     // fancyzones_sceneLeftovers, by value
     const wchar_t* const Leftovers[] = { L"Leave other windows", L"Minimize other windows", L"Move other windows to the next page" };
 
-    // The mode the settings are in. Settings.cpp keeps no layout name it does not know, so the last line is never reached.
-    size_t CurrentMode(const Settings& settings) noexcept
+    // Primary first, then from left to right
+    std::vector<std::pair<HMONITOR, MONITORINFO>> Monitors()
     {
-        if (settings.arrangeMode != 1)
-        {
-            return 0;
-        }
+        std::vector<std::pair<HMONITOR, MONITORINFO>> monitors;
+        EnumDisplayMonitors(
+            nullptr,
+            nullptr,
+            [](HMONITOR monitor, HDC, LPRECT, LPARAM data) -> BOOL {
+                MONITORINFO info{ .cbSize = sizeof(MONITORINFO) };
+                if (GetMonitorInfoW(monitor, &info))
+                {
+                    reinterpret_cast<std::vector<std::pair<HMONITOR, MONITORINFO>>*>(data)->emplace_back(monitor, info);
+                }
 
-        for (size_t i = 1; i < std::size(Modes); ++i)
-        {
-            if (settings.stageLayout == Modes[i].stageLayout)
-            {
-                return i;
-            }
-        }
-
-        return 2;
+                return TRUE;
+            },
+            reinterpret_cast<LPARAM>(&monitors));
+        std::sort(monitors.begin(), monitors.end(), [](const auto& a, const auto& b) {
+            const bool first = a.second.dwFlags & MONITORINFOF_PRIMARY, second = b.second.dwFlags & MONITORINFOF_PRIMARY;
+            return first != second ? first : a.second.rcMonitor.left < b.second.rcMonitor.left;
+        });
+        return monitors;
     }
 
     enum Command : UINT
@@ -69,8 +74,9 @@ namespace
         LoadLayoutCommand,
         SettingsCommand,
         AnimationsCommand,
-        ModeBase = 100,
+        LayoutBase = 100,
         LeftoversBase = 200,
+        MonitorModeBase = 300, // Two per monitor: Dock, Stage
     };
 
     HINSTANCE s_instance{};
@@ -91,36 +97,6 @@ namespace
         data.uVersion = NOTIFYICON_VERSION_4;
         Shell_NotifyIconW(NIM_SETVERSION, &data);
         return true;
-    }
-
-    std::wstring StartupShortcut()
-    {
-        wil::unique_cotaskmem_string folder;
-        return SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Startup, 0, nullptr, &folder)) ? std::wstring{ folder.get() } + L"\\Muntin.lnk" : std::wstring{};
-    }
-
-    void SetStartAtSignIn(bool start) noexcept
-    {
-        const auto path = StartupShortcut();
-        if (path.empty())
-        {
-            return;
-        }
-
-        if (!start)
-        {
-            DeleteFileW(path.c_str());
-            return;
-        }
-
-        wchar_t exe[MAX_PATH]{};
-        GetModuleFileNameW(nullptr, exe, ARRAYSIZE(exe));
-        const auto link = winrt::try_create_instance<IShellLinkW>(CLSID_ShellLink);
-        const auto file = link ? link.try_as<IPersistFile>() : nullptr;
-        if (!file || FAILED(link->SetPath(exe)) || FAILED(link->SetIconLocation(exe, 0)) || FAILED(file->Save(path.c_str(), TRUE)))
-        {
-            Logger::error(L"Startup shortcut {} couldn't be written", path);
-        }
     }
 
     // The WinUI settings app (src\modules\fancyzones\MuntinSettings): its window class and title, see Program.cs there
@@ -166,7 +142,7 @@ namespace
                 continue;
             }
 
-            // The app makes the start at sign-in shortcut to this Muntin.exe
+            // The app sets start at sign-in through this Muntin.exe
             const std::wstring parameters = std::wstring{ L"--muntin \"" } + muntin + L"\"";
             const std::wstring directory = exe.substr(0, exe.find_last_of(L'\\'));
             if (reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", exe.c_str(), parameters.c_str(), directory.c_str(), SW_SHOWNORMAL)) <= 32)
@@ -885,20 +861,32 @@ namespace
     void ShowMenu(POINT at) noexcept
     {
         const Settings& settings = FancyZonesSettings::settings();
-        const auto startup = StartupShortcut();
-        const bool startsAtSignIn = !startup.empty() && GetFileAttributesW(startup.c_str()) != INVALID_FILE_ATTRIBUTES;
+        const bool startsAtSignIn = SignInTask::Enabled();
 
         HMENU menu = CreatePopupMenu();
         AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, L"Muntin");
         AppendMenuW(menu, MF_STRING, SettingsCommand, L"Settings...");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        for (size_t i = 0; i < std::size(Modes); ++i)
+        const auto monitors = Monitors();
+        for (size_t i = 0; i < monitors.size(); ++i)
         {
-            AppendMenuW(menu, MF_STRING, static_cast<UINT_PTR>(ModeBase) + i, Modes[i].label);
+            const std::wstring label = i == 0 ? L"Main display" : monitors.size() == 2 ? L"Other display" : L"Display " + std::to_wstring(i + 1);
+            const UINT base = static_cast<UINT>(MonitorModeBase + 2 * i);
+            const bool stage = Arrange::IsStageOn(monitors[i].first);
+            HMENU modes = CreatePopupMenu(); // Destroyed with the menu
+            AppendMenuW(modes, MF_STRING, base, L"Dock (drag to dock)");
+            AppendMenuW(modes, MF_STRING, static_cast<UINT_PTR>(base) + 1, L"Stage");
+            CheckMenuRadioItem(modes, base, base + 1, base + (stage ? 1 : 0), MF_BYCOMMAND);
+            AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(modes), (label + (stage ? L": Stage" : L": Dock")).c_str());
         }
 
-        const UINT current = static_cast<UINT>(ModeBase + CurrentMode(settings));
-        CheckMenuRadioItem(menu, ModeBase, static_cast<UINT>(ModeBase + std::size(Modes) - 1), current, MF_BYCOMMAND);
+        HMENU layouts = CreatePopupMenu(); // Destroyed with the menu
+        for (size_t i = 0; i < std::size(StageLayouts); ++i)
+        {
+            AppendMenuW(layouts, MF_STRING | (settings.stageLayout == StageLayouts[i].value ? MF_CHECKED : 0), static_cast<UINT_PTR>(LayoutBase) + i, StageLayouts[i].label);
+        }
+
+        AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(layouts), L"Stage layout");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(menu, MF_STRING | (settings.dockAnimation ? MF_CHECKED : 0), AnimationsCommand, AnimationsLabel);
         AppendMenuW(menu, MF_STRING, SaveLayoutCommand, L"Save scene...");
@@ -933,18 +921,20 @@ namespace
         {
             PickLayout();
         }
-        else if (command >= ModeBase && command - ModeBase < std::size(Modes))
+        else if (command >= LayoutBase && command - LayoutBase < std::size(StageLayouts))
         {
-            // Both keys in one write: the reload never sees the new mode with the old layout
-            const Mode& mode = Modes[command - ModeBase];
-            std::vector<std::pair<const wchar_t*, json::JsonValue>> values;
-            if (mode.stageLayout)
+            saved = FancyZonesSettings::SaveValue(NonLocalizable::StageLayoutID, json::value(std::wstring{ StageLayouts[command - LayoutBase].value }));
+        }
+        else if (command >= MonitorModeBase && command - MonitorModeBase < 2 * monitors.size())
+        {
+            const UINT chosen = command - MonitorModeBase;
+            const HWND fancyZones = FindWindowW(DockCommands::WindowClassName, nullptr);
+            std::wstring text = std::wstring{ L"mode\n" } + (chosen % 2 ? L"stage #" : L"dock #") + std::to_wstring(reinterpret_cast<uintptr_t>(monitors[chosen / 2].first));
+            COPYDATASTRUCT data{ .dwData = DockCommands::CopyDataId, .cbData = static_cast<DWORD>(text.size() * sizeof(wchar_t)), .lpData = text.data() };
+            if (!fancyZones || !SendMessageW(fancyZones, WM_COPYDATA, reinterpret_cast<WPARAM>(s_window), reinterpret_cast<LPARAM>(&data)))
             {
-                values.emplace_back(NonLocalizable::StageLayoutID, json::value(std::wstring{ mode.stageLayout }));
+                Tray::Notify(L"The mode couldn't be changed.");
             }
-
-            values.emplace_back(NonLocalizable::ArrangeModeID, json::value(mode.arrangeMode));
-            saved = FancyZonesSettings::SaveValues(values);
         }
         else if (command >= LeftoversBase && command - LeftoversBase < std::size(Leftovers))
         {
@@ -960,7 +950,10 @@ namespace
         }
         else if (command == StartAtSignIn)
         {
-            SetStartAtSignIn(!startsAtSignIn);
+            if (!SignInTask::Set(!startsAtSignIn))
+            {
+                Tray::Notify(L"Start at sign-in couldn't be changed. The log says why.");
+            }
         }
         else if (command == OpenFolder)
         {

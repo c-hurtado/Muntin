@@ -40,7 +40,7 @@ public sealed partial class NativeParityTests
     private static partial Regex Default();
 
     // Tray.cpp Modes[]: { L"label", arrangeMode, nullptr | L"layout" }
-    [GeneratedRegex("""\{ L"([^"]+)", (\d), (?:nullptr|L"(\w+)") \}""")]
+    [GeneratedRegex("""\{ L"([^"]+)", L"(\w+)" \}""")]
     private static partial Regex TrayMode();
 
     [Fact]
@@ -74,8 +74,9 @@ public sealed partial class NativeParityTests
     public void ModesAndAnimationsMatchTray()
     {
         var tray = Read("Tray.cpp");
-        var modes = TrayMode().Matches(tray).Select(m => new ModeDef(m.Groups[1].Value, int.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), m.Groups[3].Success ? m.Groups[3].Value : null)).ToArray();
-        Assert.Equal(SettingsSchema.Modes, modes);
+        // The tray switches Dock/Stage per monitor; its Stage layout submenu is the app's three Stage modes
+        var layouts = TrayMode().Matches(tray).Select(m => new ModeDef(m.Groups[1].Value, 1, m.Groups[2].Value)).ToArray();
+        Assert.Equal(SettingsSchema.Modes.Where(m => m.ArrangeMode == 1), layouts);
 
         Assert.Contains($"AnimationsLabel[] = L\"{SettingsSchema.DockAnimation.Label}\"", tray);
         Assert.Contains("NonLocalizable::DockAnimationID", tray);
@@ -89,7 +90,7 @@ public sealed partial class NativeParityTests
         var tray = Read("Tray.cpp");
         var constants = Read("SettingsConstants.h");
         var written = Regex.Matches(tray, @"NonLocalizable::(\w+ID)").Select(m => m.Groups[1].Value).Distinct().Order().ToArray();
-        Assert.Equal(["ArrangeModeID", "DockAnimationID", "SceneLeftoversID", "StageLayoutID"], written);
+        Assert.Equal(["DockAnimationID", "SceneLeftoversID", "StageLayoutID"], written);
         Assert.All(written, id => Assert.Contains($"const wchar_t {id}[]", constants));
     }
 }

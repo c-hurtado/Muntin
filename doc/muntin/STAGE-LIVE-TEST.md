@@ -5,7 +5,7 @@ Nothing of Stage mode has been run on real windows yet (see "Stage mode status a
 ## 1. Enter and leave restore
 
 1. Open 4 or 5 windows, in different sizes and places. Maximize one, minimize one.
-2. Tray, **Arrange: Dock / Stage**. After about a second the windows should line up in the Master layout (main window left, stack right). Check the log for one line per window.
+2. Tray, **Main display: Stage**. After about a second the windows should line up in the Master layout (main window left, stack right). Check the log for one line per window.
 3. Switch back. Every window must return to its size and place, the maximized one maximized, the minimized one minimized. `stage-state.txt` is gone from `%LOCALAPPDATA%\Muntin`.
 4. Repeat with `fancyzones_arrangeMode` edited in `settings.json` instead of the tray (the tray toggle is the path an early report doubted).
 

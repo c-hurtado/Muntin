@@ -11,6 +11,6 @@ It keeps these files on your computer, in `%LOCALAPPDATA%\Muntin`:
 | `desktop-scroll.txt` | While the desktop is scrolled: where each window belongs |
 | `Logs` | A log of what Muntin did, for troubleshooting |
 
-A named layout also adds a shortcut to your Start menu, in a `Muntin` folder. **Start at sign-in** adds a shortcut to your Startup folder.
+A named layout also adds a shortcut to your Start menu, in a `Muntin` folder. **Start at sign-in** adds a scheduled task for your account that starts Muntin after you sign in.
 
 Delete the folder and those shortcuts to remove everything Muntin keeps.

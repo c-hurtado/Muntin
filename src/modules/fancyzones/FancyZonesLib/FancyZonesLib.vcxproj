@@ -63,6 +63,7 @@
     <ClInclude Include="DesktopScroll.h" />
     <ClInclude Include="DockMotion.h" />
     <ClInclude Include="Tray.h" />
+    <ClInclude Include="SignInTask.h" />
     <ClInclude Include="Watchdog.h" />
     <ClInclude Include="DockCaptionButtons.h" />
     <ClInclude Include="AppRules.h" />
@@ -112,6 +113,7 @@
     <ClCompile Include="StageStrip.cpp" />
     <ClCompile Include="DockMotion.cpp" />
     <ClCompile Include="Tray.cpp" />
+    <ClCompile Include="SignInTask.cpp" />
     <ClCompile Include="DockCaptionButtons.cpp" />
     <ClCompile Include="DockTree.cpp" />
     <ClCompile Include="FancyZonesData\DockLayouts.cpp">

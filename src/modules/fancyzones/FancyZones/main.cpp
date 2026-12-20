@@ -18,6 +18,7 @@
 #include <FancyZonesLib/FancyZonesData/DockLayouts.h>
 #include <FancyZonesLib/AppRules.h>
 #include <FancyZonesLib/Settings.h>
+#include <FancyZonesLib/SignInTask.h>
 #include <FancyZonesLib/Tray.h>
 #include <FancyZonesLib/StageMode.h>
 #include <FancyZonesLib/StatusFeed.h>
@@ -51,6 +52,7 @@ namespace
     constexpr wchar_t Usage[] = L"Usage: Muntin.exe list | save <name> | load <name> | delete <name> | restart\n"
                                 L"       Muntin.exe why [text] | rule float|multiwindow|remove <app.exe>\n"
                                 L"       Muntin.exe status [--json]\n"
+                                L"       Muntin.exe startup on|off|status\n"
                                 L"A name has at most 100 characters and none of \\ / : * ? \" < > | %\n";
 
     // A GUI app has no console of its own: write to the redirected output, or to the console of the shell that started it
@@ -159,6 +161,13 @@ namespace
         if (verb == L"why" || verb == L"rule")
         {
             return std::pair{ verb, std::wstring{} }; // Their arguments are read by WhyOrRule
+        }
+
+        if (verb == L"startup")
+        {
+            const std::wstring state = count == 3 ? args.get()[2] : L"";
+            const bool known = state == L"on" || state == L"off" || state == L"status";
+            return std::pair{ known ? verb : std::wstring{ L"help" }, state };
         }
 
         if (verb == L"list" || verb == L"restart")
@@ -660,6 +669,19 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
             return Status(name == L"json");
         }
 
+        // Works without a running Muntin. status: exit code 0 when on
+        if (verb == L"startup")
+        {
+            if (name == L"status")
+            {
+                const bool enabled = SignInTask::Enabled();
+                Print(enabled ? L"on\n" : L"off\n");
+                return enabled ? 0 : 1;
+            }
+
+            return SignInTask::Set(name == L"on") ? 0 : 1;
+        }
+
         if (verb == L"why" || verb == L"rule")
         {
             int count = 0;
@@ -760,6 +782,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         FancyZonesSettings::SaveValue(NonLocalizable::ShiftDragID, json::value(FancyZonesSettings::settings().shiftDrag));
     }
 
+    SignInTask::Migrate();
     StartWatchdog();
     Tray::Start(hInstance, firstRun);
     run_message_loop();

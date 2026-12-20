@@ -2803,6 +2803,49 @@ bool FancyZones::DockCommand(const std::wstring& verb, const std::wstring& name)
         }
     }
 
+    if (verb == L"mode")
+    {
+        // "dock <monitor>" or "stage <monitor>", for the page that monitor shows. <monitor>: its key in the status feed (CmdPal),
+        // or "#<HMONITOR>" (the tray)
+        const auto space = name.find(L' ');
+        const auto mode = name.substr(0, space);
+        if (space == std::wstring::npos || (mode != L"dock" && mode != L"stage"))
+        {
+            return false;
+        }
+
+        // Zones that span monitors have one work area, which no monitor's own mode reaches: the global mode is switched
+        if (FancyZonesSettings::settings().spanZonesAcrossMonitors)
+        {
+            return FancyZonesSettings::SaveValues({ { NonLocalizable::PerPageModesID, json::value(false) }, { NonLocalizable::ArrangeModeID, json::value(mode == L"stage" ? 1 : 0) } });
+        }
+
+        const auto selector = name.substr(space + 1);
+        for (const auto& [monitor, workArea] : m_workAreaConfiguration.GetAllWorkAreas())
+        {
+            if (!workArea)
+            {
+                continue;
+            }
+
+            const auto id = workArea->UniqueId();
+            const auto key = id.monitorId.toString();
+            if (selector != key && selector != L"#" + std::to_wstring(reinterpret_cast<uintptr_t>(monitor)))
+            {
+                continue;
+            }
+
+            // Per-page modes that were off start from nothing, so only this page differs from the global mode
+            const auto& settings = FancyZonesSettings::settings();
+            const PageModes::Mode global{ settings.arrangeMode, settings.arrangeMode == 1 ? settings.stageLayout : std::wstring{} };
+            auto table = settings.perPageModes ? settings.pageModes : PageModes::Table{};
+            table.Set(key, DockLayouts::instance().Page(id), mode == L"stage" ? PageModes::Mode{ 1, settings.stageLayout } : PageModes::Mode{ 0, L"" }, global);
+            return FancyZonesSettings::SaveValues({ { NonLocalizable::PerPageModesID, json::value(true) }, { NonLocalizable::PageModesID, json::value(PageModes::ToJson(table)) } });
+        }
+
+        return false;
+    }
+
     auto& layouts = DockLayouts::instance();
     if (FancyZonesSettings::settings().spanZonesAcrossMonitors && verb != L"delete")
     {

@@ -60,11 +60,15 @@ Type: filesandordirs; Name: "{app}\Settings"
 [Icons]
 Name: "{userprograms}\Muntin\Muntin"; Filename: "{app}\Muntin.exe"
 Name: "{userprograms}\Muntin\Muntin Settings"; Filename: "{app}\Settings\Muntin.Settings.exe"; Parameters: "--muntin ""{app}\Muntin.exe"""; IconFilename: "{app}\Muntin.exe"
-; The same shortcut the tray menu's "Start at sign-in" item writes
+; Muntin turns this into its "Start at sign-in" scheduled task when it starts
 Name: "{userstartup}\Muntin"; Filename: "{app}\Muntin.exe"; Tasks: startup
 
 [Run]
 Filename: "{app}\Muntin.exe"; Description: "Start Muntin now"; Flags: nowait postinstall
+
+[UninstallRun]
+; Removes the sign-in task, while Muntin.exe is still there
+Filename: "{app}\Muntin.exe"; Parameters: "startup off"; Flags: runhidden; RunOnceId: "SignInTask"
 
 [UninstallDelete]
 ; Start menu entries of the named layouts, which Muntin makes, and the sign-in shortcut if the tray made it

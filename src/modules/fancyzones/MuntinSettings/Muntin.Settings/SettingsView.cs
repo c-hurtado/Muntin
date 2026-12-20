@@ -32,7 +32,7 @@ internal sealed partial class SettingsView
     {
         _store = store;
         _dispatcher = dispatcher;
-        _muntinExe = muntinExe ?? StartupShortcut.FindMuntinExe();
+        _muntinExe = muntinExe ?? SignIn.FindMuntinExe();
     }
 
     public event Action<string>? SaveFailed;
@@ -891,6 +891,8 @@ internal sealed partial class SettingsView
     private FrameworkElement BuildStartup()
     {
         var toggle = new ToggleSwitch();
+        // Asking starts Muntin.exe: once here and after a change, not on every refresh
+        var enabled = SignIn.Enabled(_muntinExe);
         var signIn = new SettingsCard { Header = "Start at sign-in", Content = toggle };
         toggle.Toggled += (_, _) =>
         {
@@ -899,21 +901,21 @@ internal sealed partial class SettingsView
                 return;
             }
 
-            if (!StartupShortcut.Set(toggle.IsOn, _muntinExe, out var error))
+            if (!SignIn.Set(toggle.IsOn, _muntinExe, out var error))
             {
                 SaveFailed?.Invoke(error);
             }
 
+            enabled = SignIn.Enabled(_muntinExe);
             _dispatcher.TryEnqueue(RefreshControls);
         };
         _refreshers.Add(() =>
         {
-            var exists = StartupShortcut.Exists();
-            toggle.IsOn = exists;
-            signIn.IsEnabled = exists || _muntinExe is not null; // Turning it off needs no Muntin.exe
+            toggle.IsOn = enabled;
+            signIn.IsEnabled = _muntinExe is not null;
             signIn.Description = _muntinExe is null
-                ? "Muntin.exe wasn't found, so the shortcut can't be made from here. Use the tray menu."
-                : "Adds Muntin.lnk to the Startup folder.";
+                ? "Muntin.exe wasn't found, so this can't be changed from here. Use the tray menu."
+                : "Starts Muntin 30 seconds after you sign in.";
         });
 
         var folder = new Button { Content = "Open" };
