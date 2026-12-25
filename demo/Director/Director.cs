@@ -157,7 +157,7 @@ static class Director
             Put("Editor", 180, 230, 900, 660); Wait(800); Glide(1500, 800, 200); Where("start");
             if (want("dock")) Clip("dock", Dock); else Quick();
             if (want("resize")) Clip("resize", Resize);
-            if (want("keys")) Clip("keys", Keys);
+            if (want("keys")) { Wait(1500); Bring("Editor"); Glide(980, 640, 300); Wait(800); Where("before keys"); Clip("keys", Keys); }
             if (only("dock", want)) return;
             Tell("save", "Studio"); if (want("scenes")) { Tell("save", "Code"); Tell("delete", "Studio"); } Wait(400);
             Open("Notes", 300, 200, 620, 560); Open("Music", 700, 260, 520, 640); Wait(600);
@@ -187,21 +187,22 @@ static class Director
             Sure("Charts", 1440, 940, r => r.T == 521); Sure("Terminal", 480, 940, r => r.T == 521); Wait(700); Where("docked");
         }
 
+        // Slow on purpose, played at double speed: windows drawn without a graphics card follow a slow hand better
         static void Resize()
         {
-            var e = Rect("Editor"); Glide(e.R + 5, 420, 500); Wait(150); Down(); Wait(100); Glide(1240, 440, 900, 0); Glide(1090, 440, 700, 0); Wait(120); Up(); Wait(500);
-            var c = Rect("Canvas"); Glide((c.L + c.R) / 2.0, c.B + 5, 500); Wait(120); Down(); Wait(100); Glide((c.L + c.R) / 2.0, 680, 800, 0); Wait(120); Up();
+            var e = Rect("Editor"); Glide(e.R + 5, 420, 700); Wait(200); Down(); Wait(200); Glide(1250, 440, 2600, 0); Glide(1090, 440, 2000, 0); Wait(500); Up(); Wait(900);
+            var c = Rect("Canvas"); Glide((c.L + c.R) / 2.0, c.B + 5, 900); Wait(200); Down(); Wait(200); Glide((c.L + c.R) / 2.0, 690, 2200, 0); Wait(500); Up(); Wait(600);
         }
 
         static void Keys()
         {
-            Focus("Editor"); var e = Rect("Editor");
+            var e = Rect("Editor");
             var b = OfClass("Muntin_DockCaptionButtons"); foreach (var x in b) Console.WriteLine("  buttons " + x.r);
-            var mine = b.Where(x => x.r.L >= e.L && x.r.R <= e.R && x.r.T < e.T + 60).Select(x => x.r).DefaultIfEmpty(new Director.RECT { L = e.R - 220, T = e.T, R = e.R - 150, B = e.T + 32 }).First();
-            Glide(mine.R - mine.W * .25, (mine.T + mine.B) / 2.0, 600); Wait(250); Click(); Wait(1200);
-            Focus("Canvas"); Chord(Win, Shift, Left); Wait(1000);
-            Chord(Win, 0x4A); Wait(1100);
-            Chord(Win, Ctrl, 0x5A); Wait(700); Chord(Win, Ctrl, 0x5A); Wait(700); Chord(Win, Ctrl, 0x5A);
+            var mine = b.Where(x => x.r.L >= e.L && x.r.R <= e.R && x.r.T < e.T + 60).Select(x => x.r).First();
+            Glide(mine.R - mine.W * .25, (mine.T + mine.B) / 2.0, 700); Wait(300); Click(); Wait(1300); Glide(cx + 60, cy + 330, 500); Wait(200);
+            Chord(Win, Shift, DownKey); Wait(1100); Chord(Win, Shift, Left); Wait(1200);
+            Chord(Win, 0x4A); Wait(1300);
+            Chord(Win, Ctrl, 0x5A); Wait(650); Chord(Win, Ctrl, 0x5A); Wait(650); Chord(Win, Ctrl, 0x5A); Wait(650); Chord(Win, Ctrl, 0x5A); Wait(300);
         }
 
         // Where the overview draws a point of a page while it is open and scrolled by `offset` pages

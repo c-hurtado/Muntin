@@ -14,9 +14,9 @@ jobs:
       matrix:
         include: # Side by side, each on a machine of its own
           - { part: a, scenes: 'dock,resize,keys', effects: 'no' }
-          - { part: b, scenes: 'pages', effects: 'no' }
-          - { part: c, scenes: 'stage', effects: 'no' }
-          - { part: d, scenes: 'scenes', effects: 'no' }
+          #- { part: b, scenes: 'pages', effects: 'no' }
+          #- { part: c, scenes: 'stage', effects: 'no' }
+          #- { part: d, scenes: 'scenes', effects: 'no' }
           - { part: e, scenes: 'settings', effects: 'no' }
     runs-on: windows-11-arm
     timeout-minutes: 15

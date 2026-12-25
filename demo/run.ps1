@@ -4,7 +4,7 @@ function T($m) { "[{0:HH:mm:ss}] {1}" -f (Get-Date), $m }
 New-Item -ItemType Directory out, apps -Force | Out-Null
 T 'tools'
 if ($Scenes -contains 'settings') { # The settings window with its runtimes inside: the installed one asks for the Windows App Runtime, which this machine lacks
-  dotnet publish tree/src/modules/fancyzones/MuntinSettings/Muntin.Settings/Muntin.Settings.csproj -c Release -r win-arm64 -p:Platform=ARM64 --self-contained -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -o settings-app --nologo -v q | Select-Object -Last 8
+  dotnet publish tree/src/modules/fancyzones/MuntinSettings/Muntin.Settings/Muntin.Settings.csproj -c Release -r win-x64 --self-contained -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -o settings-app --nologo -v q | Select-Object -Last 8
 }
 $choco = Start-Job { choco install ffmpeg -y --no-progress | Select-Object -Last 2 }
 dotnet build demo/DemoApp -c Release -o apps --nologo -v q; if ($LASTEXITCODE) { exit 1 }
