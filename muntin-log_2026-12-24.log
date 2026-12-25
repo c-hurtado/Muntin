@@ -1,0 +1,41 @@
+[2026-12-24 21:37:40.450731] [p-9176] [t-11116] [info] fancyzones logger is initialized
+[2026-12-24 21:37:40.614772] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:37:40.614830] [p-9176] [t-8912] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:37:40.616986] [p-9176] [t-11116] [info] Stage: arrange mode is now dock
+[2026-12-24 21:37:40.617747] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:37:40.643956] [p-9176] [t-8912] [trace] OnThreadExecutor::worker_thread(loop) Exit
+[2026-12-24 21:37:40.644209] [p-9176] [t-8912] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:37:40.721561] [p-9176] [t-11116] [info] Display changed, type: Initialization
+[2026-12-24 21:37:40.721654] [p-9176] [t-11116] [debug] Update work areas
+[2026-12-24 21:37:40.721804] [p-9176] [t-11116] [info] Identifying monitors
+[2026-12-24 21:37:40.722260] [p-9176] [t-11116] [info] Get display device for display \\.\DISPLAY1 : \\?\DISPLAY#MSH062E#5&1a097cd8&0&UID5527112#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}
+[2026-12-24 21:37:40.820610] [p-9176] [t-11116] [info] InstanceName: DISPLAY\MSH062E\5&1a097cd8&0&UID5527112_0
+[2026-12-24 21:37:40.820684] [p-9176] [t-11116] [info] Serial number: 0
+[2026-12-24 21:37:40.821406] [p-9176] [t-11116] [trace] Monitor was added or removed
+[2026-12-24 21:37:40.821596] [p-9176] [t-11116] [debug] Add new work area on virtual desktop {00000000-0000-0000-0000-000000000000}
+[2026-12-24 21:37:40.822417] [p-9176] [t-11116] [info] Creating new ZonesOverlay window, hWnd = 0x6020c
+[2026-12-24 21:37:40.941769] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:37:40.942695] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:37:58.465645] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:02.929227] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:05.552405] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:08.084463] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:10.637354] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:12.779777] [p-3636] [t-3056] [info] fancyzones logger is initialized
+[2026-12-24 21:38:13.084769] [p-9892] [t-9876] [info] fancyzones logger is initialized
+[2026-12-24 21:38:13.244374] [p-6744] [t-9344] [info] fancyzones logger is initialized
+[2026-12-24 21:38:18.104843] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:20.767420] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:23.435087] [p-9176] [t-11116] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:27.099555] [p-1568] [t-9160] [info] fancyzones logger is initialized
+[2026-12-24 21:38:27.745071] [p-9316] [t-8476] [info] fancyzones logger is initialized
+[2026-12-24 21:38:27.816036] [p-9176] [t-11116] [warning] Layout Code: Muntin runs as administrator, apps that aren't open are not started
+[2026-12-24 21:38:27.816746] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:27.818326] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:36.318667] [p-9176] [t-11116] [warning] Layout Paint: Muntin runs as administrator, apps that aren't open are not started
+[2026-12-24 21:38:36.319559] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:36.324130] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:38.918340] [p-7076] [t-2656] [info] fancyzones logger is initialized
+[2026-12-24 21:38:38.982981] [p-9176] [t-11116] [warning] Layout Code: Muntin runs as administrator, apps that aren't open are not started
+[2026-12-24 21:38:38.983533] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:38.984713] [p-9176] [t-11116] [trace] FancyZonesSettings::LoadSettings Exit
