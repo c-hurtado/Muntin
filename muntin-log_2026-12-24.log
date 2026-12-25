@@ -1,0 +1,24 @@
+[2026-12-24 21:37:40.139976] [p-8580] [t-9024] [info] fancyzones logger is initialized
+[2026-12-24 21:37:40.306679] [p-8580] [t-9024] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:37:40.306708] [p-8580] [t-8460] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:37:40.308790] [p-8580] [t-9024] [info] Stage: arrange mode is now dock
+[2026-12-24 21:37:40.309517] [p-8580] [t-9024] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:37:40.335022] [p-8580] [t-8460] [trace] OnThreadExecutor::worker_thread(loop) Exit
+[2026-12-24 21:37:40.335227] [p-8580] [t-8460] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:37:40.411343] [p-8580] [t-9024] [info] Display changed, type: Initialization
+[2026-12-24 21:37:40.411419] [p-8580] [t-9024] [debug] Update work areas
+[2026-12-24 21:37:40.411520] [p-8580] [t-9024] [info] Identifying monitors
+[2026-12-24 21:37:40.411935] [p-8580] [t-9024] [info] Get display device for display \\.\DISPLAY1 : \\?\DISPLAY#MSH062E#5&1a097cd8&0&UID5527112#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}
+[2026-12-24 21:37:40.510791] [p-8580] [t-9024] [info] InstanceName: DISPLAY\MSH062E\5&1a097cd8&0&UID5527112_0
+[2026-12-24 21:37:40.510849] [p-8580] [t-9024] [info] Serial number: 0
+[2026-12-24 21:37:40.511464] [p-8580] [t-9024] [trace] Monitor was added or removed
+[2026-12-24 21:37:40.511650] [p-8580] [t-9024] [debug] Add new work area on virtual desktop {00000000-0000-0000-0000-000000000000}
+[2026-12-24 21:37:40.512409] [p-8580] [t-9024] [info] Creating new ZonesOverlay window, hWnd = 0x60064
+[2026-12-24 21:37:40.611646] [p-8580] [t-9024] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:37:40.612482] [p-8580] [t-9024] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:37:58.232379] [p-8580] [t-9024] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:02.681973] [p-8580] [t-9024] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:05.291376] [p-8580] [t-9024] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:07.849369] [p-8580] [t-9024] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:10.412047] [p-8580] [t-9024] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:12.552151] [p-6416] [t-7800] [info] fancyzones logger is initialized
