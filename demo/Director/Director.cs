@@ -170,14 +170,14 @@ static class Director
 
         static void Dock()
         {
-            Drag("Editor", 14, 470, true);
-            Wait(350); Drag("Canvas", 1905, 430, true, grab: .5);
+            Drag("Editor", 36, 470, true);
+            Wait(350); Drag("Canvas", 1884, 430, true, grab: .5);
             Wait(300); Bring("Charts"); Drag("Charts", 1440, 940, true, 800);
             Wait(300); Bring("Terminal"); Drag("Terminal", 480, 940, true, 800);
         }
         static void Quick()
         {
-            Bring("Editor"); Drag("Editor", 14, 470, true, 300); Bring("Canvas"); Drag("Canvas", 1905, 430, true, 300, .5);
+            Bring("Editor"); Drag("Editor", 36, 470, true, 300); Bring("Canvas"); Drag("Canvas", 1884, 430, true, 300, .5);
             Bring("Charts"); Drag("Charts", 1440, 940, true, 300); Bring("Terminal"); Drag("Terminal", 480, 940, true, 300); Wait(700); Where("docked");
         }
 
@@ -226,7 +226,7 @@ static class Director
         static void PrepareScenes()
         {
             foreach (var a in new[] { "Editor", "Terminal", "Charts", "Canvas" }) { PostMessageW(Hwnd(a), 0x112, 0xF020, 0); Wait(250); }
-            Bring("Canvas"); Drag("Canvas", 14, 500, true, 400); Wait(500); Bring("Notes"); Drag("Notes", 1905, 430, true, 400, .7); Wait(500); Bring("Music"); Drag("Music", 1440, 940, true, 400, .6); Wait(800);
+            Bring("Canvas"); Drag("Canvas", 36, 500, true, 400); Wait(500); Bring("Notes"); Drag("Notes", 1884, 430, true, 400, .7); Wait(500); Bring("Music"); Drag("Music", 1440, 940, true, 400, .6); Wait(800);
             var c = Rect("Canvas"); Glide(c.R + 5, 420, 300); Down(); Wait(100); Glide(1260, 440, 400, 0); Wait(120); Up(); Wait(900);
             Tell("save", "Paint"); Wait(500); Where("paint"); Tell("load", "Code"); Wait(3000); Where("code"); Glide(1250, 600, 300);
         }

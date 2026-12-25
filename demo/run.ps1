@@ -17,6 +17,8 @@ Receive-Job $choco -Wait
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\ProgramData\chocolatey\bin;' + $env:Path
 T 'desktop'
 $ErrorActionPreference = 'Continue'
+# Something on the runner keeps starting wsl.exe, which opens a console window: it starts nothing instead
+$ifeo = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'; New-Item $ifeo -Force | Out-Null; Set-ItemProperty $ifeo Debugger 'C:\Windows\System32\systray.exe'
 # Rounded corners and see-through surfaces, which Windows turns off on a machine without a graphics card
 New-Item 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Force -ErrorAction SilentlyContinue | Out-Null
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' ForceEffectMode 2 -Type DWord

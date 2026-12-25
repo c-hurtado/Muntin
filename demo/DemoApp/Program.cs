@@ -49,6 +49,7 @@ static class Program
             DwmSetWindowAttribute(h, 20, ref dark, 4);
             DwmSetWindowAttribute(h, 35, ref caption, 4);
             DwmSetWindowAttribute(h, 36, ref t, 4);
+            HwndSource.FromHwnd(h).CompositionTarget.BackgroundColor = (Color)ColorConverter.ConvertFromString(back); // Not black before the first paint
         };
         // Side panes go when there is no room for them, like in a real app
         w.SizeChanged += (_, e) =>
@@ -82,14 +83,10 @@ static class Program
         };
         // Windows restored without the focus come back at the very bottom: this one goes below them again
         var timer = new DispatcherTimer(DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(15) };
-        timer.Tick += (_, _) => { var h = new WindowInteropHelper(w).Handle; if (GetWindow(h, 2) is var below && below != 0 && IsWindowVisible(below) && GetWindowTextLengthW(below) > 0 && FindWindowW("Progman", null) != below) SetWindowPos(h, new IntPtr(1), 0, 0, 0, 0, 0x13); };
+        timer.Tick += (_, _) => SetWindowPos(new WindowInteropHelper(w).Handle, new IntPtr(1), 0, 0, 0, 0, 0x413);
         timer.Start();
         new Application().Run(w);
     }
-    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint c);
-    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-    [DllImport("user32.dll")] static extern int GetWindowTextLengthW(IntPtr h);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowW(string? c, string? t);
 
     static BitmapSource MakeIcon(string accent)
     {
