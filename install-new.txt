@@ -1,0 +1,2741 @@
+﻿2026-12-25 05:38:24.771   Log opened. (Time zone: UTC+00:00)
+2026-12-25 05:38:24.771   Setup version: Inno Setup version 6.7.1
+2026-12-25 05:38:24.771   Original Setup EXE: D:\a\Muntin\Muntin\new\Muntin-0.3.0.0-setup.exe
+2026-12-25 05:38:24.771   Setup command line: /SL5="$6023C,47866563,860672,D:\a\Muntin\Muntin\new\Muntin-0.3.0.0-setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=D:\a\Muntin\Muntin\out\install-new.txt
+2026-12-25 05:38:24.771   Windows version: 10.0.26100
+2026-12-25 05:38:24.771   Windows architecture: x64 (64-bit)
+2026-12-25 05:38:24.771   Machine types supported by system: x86 x64
+2026-12-25 05:38:24.771   User privileges: Administrative
+2026-12-25 05:38:24.777   Administrative install mode: No
+2026-12-25 05:38:24.777   Install mode root key: HKEY_CURRENT_USER
+2026-12-25 05:38:24.777   64-bit install mode: Yes
+2026-12-25 05:38:24.777   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-25 05:38:24.779   Created protected temporary directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-U7HUFARD70.tmp
+2026-12-25 05:38:24.973   Found 320 files to register with RestartManager.
+2026-12-25 05:38:24.973   Calling RestartManager's RmGetList.
+2026-12-25 05:38:24.994   RmGetList finished successfully.
+2026-12-25 05:38:24.994   RestartManager found no applications using one of our files.
+2026-12-25 05:38:24.996   Starting the installation process.
+2026-12-25 05:38:25.026   Directory for uninstall files: C:\Users\runneradmin\AppData\Local\Muntin
+2026-12-25 05:38:25.026   Will append to existing uninstall log: C:\Users\runneradmin\AppData\Local\Muntin\unins000.dat
+2026-12-25 05:38:25.028   -- File entry --
+2026-12-25 05:38:25.028   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\unins000.exe
+2026-12-25 05:38:25.028   Non-default bitness: 32-bit
+2026-12-25 05:38:25.030   Time stamp of our file: 2026-12-25 05:38:24.717
+2026-12-25 05:38:25.030   Dest file exists.
+2026-12-25 05:38:25.030   Time stamp of existing file: 2026-12-25 05:38:18.491
+2026-12-25 05:38:25.030   Version of our file: 51.1054.0.0
+2026-12-25 05:38:25.032   Version of existing file: 51.1054.0.0
+2026-12-25 05:38:25.032   Installing the file.
+2026-12-25 05:38:25.040   Leaving temporary file in place for now.
+2026-12-25 05:38:25.040   -- File entry --
+2026-12-25 05:38:25.040   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Muntin.exe
+2026-12-25 05:38:25.040   Time stamp of our file: 2026-12-25 05:31:44.000
+2026-12-25 05:38:25.040   Dest file exists.
+2026-12-25 05:38:25.040   Time stamp of existing file: 2026-12-19 03:51:38.000
+2026-12-25 05:38:25.040   Installing the file.
+2026-12-25 05:38:25.094   Successfully installed the file.
+2026-12-25 05:38:25.094   -- File entry --
+2026-12-25 05:38:25.094   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\LICENSE.txt
+2026-12-25 05:38:25.094   Time stamp of our file: 2026-12-25 05:28:18.000
+2026-12-25 05:38:25.094   Dest file exists.
+2026-12-25 05:38:25.094   Time stamp of existing file: 2026-12-19 03:47:48.000
+2026-12-25 05:38:25.094   Version of our file: (none)
+2026-12-25 05:38:25.094   Version of existing file: (none)
+2026-12-25 05:38:25.094   Installing the file.
+2026-12-25 05:38:25.096   Successfully installed the file.
+2026-12-25 05:38:25.096   -- File entry --
+2026-12-25 05:38:25.096   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\NOTICE.md
+2026-12-25 05:38:25.096   Time stamp of our file: 2026-12-25 05:28:18.000
+2026-12-25 05:38:25.096   Dest file exists.
+2026-12-25 05:38:25.096   Time stamp of existing file: 2026-12-19 03:47:48.000
+2026-12-25 05:38:25.096   Version of our file: (none)
+2026-12-25 05:38:25.097   Version of existing file: (none)
+2026-12-25 05:38:25.097   Installing the file.
+2026-12-25 05:38:25.099   Successfully installed the file.
+2026-12-25 05:38:25.099   -- File entry --
+2026-12-25 05:38:25.099   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\clretwrc.dll
+2026-12-25 05:38:25.099   Time stamp of our file: 2026-11-19 23:25:56.000
+2026-12-25 05:38:25.099   Installing the file.
+2026-12-25 05:38:25.099   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings
+2026-12-25 05:38:25.107   Successfully installed the file.
+2026-12-25 05:38:25.107   -- File entry --
+2026-12-25 05:38:25.107   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\clrgc.dll
+2026-12-25 05:38:25.107   Time stamp of our file: 2026-11-19 23:25:10.000
+2026-12-25 05:38:25.107   Installing the file.
+2026-12-25 05:38:25.129   Successfully installed the file.
+2026-12-25 05:38:25.129   -- File entry --
+2026-12-25 05:38:25.131   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\clrgcexp.dll
+2026-12-25 05:38:25.131   Time stamp of our file: 2026-11-19 23:25:10.000
+2026-12-25 05:38:25.131   Installing the file.
+2026-12-25 05:38:25.149   Successfully installed the file.
+2026-12-25 05:38:25.149   -- File entry --
+2026-12-25 05:38:25.149   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\clrjit.dll
+2026-12-25 05:38:25.149   Time stamp of our file: 2026-11-19 23:26:10.000
+2026-12-25 05:38:25.149   Installing the file.
+2026-12-25 05:38:25.220   Successfully installed the file.
+2026-12-25 05:38:25.220   -- File entry --
+2026-12-25 05:38:25.220   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\CommunityToolkit.Common.dll
+2026-12-25 05:38:25.220   Time stamp of our file: 2023-07-05 18:52:44.000
+2026-12-25 05:38:25.220   Installing the file.
+2026-12-25 05:38:25.224   Successfully installed the file.
+2026-12-25 05:38:25.224   -- File entry --
+2026-12-25 05:38:25.224   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\CommunityToolkit.WinUI.Controls.SettingsControls.dll
+2026-12-25 05:38:25.224   Time stamp of our file: 2025-12-20 01:04:54.000
+2026-12-25 05:38:25.224   Installing the file.
+2026-12-25 05:38:25.228   Successfully installed the file.
+2026-12-25 05:38:25.228   -- File entry --
+2026-12-25 05:38:25.228   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\CommunityToolkit.WinUI.Extensions.dll
+2026-12-25 05:38:25.228   Time stamp of our file: 2025-12-20 01:04:56.000
+2026-12-25 05:38:25.228   Installing the file.
+2026-12-25 05:38:25.234   Successfully installed the file.
+2026-12-25 05:38:25.234   -- File entry --
+2026-12-25 05:38:25.234   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\CommunityToolkit.WinUI.Helpers.dll
+2026-12-25 05:38:25.234   Time stamp of our file: 2025-12-20 01:04:56.000
+2026-12-25 05:38:25.234   Installing the file.
+2026-12-25 05:38:25.236   Successfully installed the file.
+2026-12-25 05:38:25.236   -- File entry --
+2026-12-25 05:38:25.236   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\CommunityToolkit.WinUI.Triggers.dll
+2026-12-25 05:38:25.236   Time stamp of our file: 2025-12-20 01:04:56.000
+2026-12-25 05:38:25.236   Installing the file.
+2026-12-25 05:38:25.238   Successfully installed the file.
+2026-12-25 05:38:25.238   -- File entry --
+2026-12-25 05:38:25.238   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\coreclr.dll
+2026-12-25 05:38:25.238   Time stamp of our file: 2026-11-19 23:27:00.000
+2026-12-25 05:38:25.238   Installing the file.
+2026-12-25 05:38:25.379   Successfully installed the file.
+2026-12-25 05:38:25.379   -- File entry --
+2026-12-25 05:38:25.379   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\CoreMessagingXP.dll
+2026-12-25 05:38:25.379   Time stamp of our file: 2026-05-28 16:28:00.000
+2026-12-25 05:38:25.379   Installing the file.
+2026-12-25 05:38:25.410   Successfully installed the file.
+2026-12-25 05:38:25.410   -- File entry --
+2026-12-25 05:38:25.410   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\createdump.exe
+2026-12-25 05:38:25.410   Time stamp of our file: 2026-11-19 23:25:58.000
+2026-12-25 05:38:25.410   Installing the file.
+2026-12-25 05:38:25.412   Successfully installed the file.
+2026-12-25 05:38:25.412   -- File entry --
+2026-12-25 05:38:25.412   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\dcompi.dll
+2026-12-25 05:38:25.413   Time stamp of our file: 2026-05-28 16:27:38.000
+2026-12-25 05:38:25.413   Installing the file.
+2026-12-25 05:38:25.456   Successfully installed the file.
+2026-12-25 05:38:25.456   -- File entry --
+2026-12-25 05:38:25.456   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\dwmcorei.dll
+2026-12-25 05:38:25.456   Time stamp of our file: 2026-05-28 16:27:08.000
+2026-12-25 05:38:25.456   Installing the file.
+2026-12-25 05:38:25.531   Successfully installed the file.
+2026-12-25 05:38:25.531   -- File entry --
+2026-12-25 05:38:25.531   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\DwmSceneI.dll
+2026-12-25 05:38:25.531   Time stamp of our file: 2026-05-28 16:27:28.000
+2026-12-25 05:38:25.531   Installing the file.
+2026-12-25 05:38:25.584   Successfully installed the file.
+2026-12-25 05:38:25.584   -- File entry --
+2026-12-25 05:38:25.584   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\DWriteCore.dll
+2026-12-25 05:38:25.584   Time stamp of our file: 2026-05-08 18:39:46.000
+2026-12-25 05:38:25.584   Installing the file.
+2026-12-25 05:38:25.681   Successfully installed the file.
+2026-12-25 05:38:25.681   -- File entry --
+2026-12-25 05:38:25.681   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hostfxr.dll
+2026-12-25 05:38:25.681   Time stamp of our file: 2026-11-19 23:43:16.000
+2026-12-25 05:38:25.681   Installing the file.
+2026-12-25 05:38:25.693   Successfully installed the file.
+2026-12-25 05:38:25.693   -- File entry --
+2026-12-25 05:38:25.693   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hostpolicy.dll
+2026-12-25 05:38:25.693   Time stamp of our file: 2026-11-19 23:43:16.000
+2026-12-25 05:38:25.693   Installing the file.
+2026-12-25 05:38:25.703   Successfully installed the file.
+2026-12-25 05:38:25.703   -- File entry --
+2026-12-25 05:38:25.703   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\marshal.dll
+2026-12-25 05:38:25.703   Time stamp of our file: 2026-05-28 16:27:10.000
+2026-12-25 05:38:25.703   Installing the file.
+2026-12-25 05:38:25.719   Successfully installed the file.
+2026-12-25 05:38:25.719   -- File entry --
+2026-12-25 05:38:25.719   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.CSharp.dll
+2026-12-25 05:38:25.719   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:25.719   Installing the file.
+2026-12-25 05:38:25.752   Successfully installed the file.
+2026-12-25 05:38:25.752   -- File entry --
+2026-12-25 05:38:25.752   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.DiaSymReader.Native.amd64.dll
+2026-12-25 05:38:25.754   Time stamp of our file: 2026-10-14 16:08:44.000
+2026-12-25 05:38:25.754   Installing the file.
+2026-12-25 05:38:25.826   Successfully installed the file.
+2026-12-25 05:38:25.826   -- File entry --
+2026-12-25 05:38:25.826   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.DirectManipulation.dll
+2026-12-25 05:38:25.826   Time stamp of our file: 2026-05-28 16:27:28.000
+2026-12-25 05:38:25.826   Installing the file.
+2026-12-25 05:38:25.848   Successfully installed the file.
+2026-12-25 05:38:25.848   -- File entry --
+2026-12-25 05:38:25.848   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Foundation.winmd
+2026-12-25 05:38:25.848   Time stamp of our file: 2026-05-28 16:48:06.000
+2026-12-25 05:38:25.848   Installing the file.
+2026-12-25 05:38:25.850   Successfully installed the file.
+2026-12-25 05:38:25.850   -- File entry --
+2026-12-25 05:38:25.850   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.Display.dll
+2026-12-25 05:38:25.850   Time stamp of our file: 2026-05-28 16:27:38.000
+2026-12-25 05:38:25.850   Installing the file.
+2026-12-25 05:38:25.856   Successfully installed the file.
+2026-12-25 05:38:25.856   -- File entry --
+2026-12-25 05:38:25.856   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.Imaging.dll
+2026-12-25 05:38:25.857   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:25.857   Installing the file.
+2026-12-25 05:38:25.861   Successfully installed the file.
+2026-12-25 05:38:25.861   -- File entry --
+2026-12-25 05:38:25.861   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.Imaging.Projection.dll
+2026-12-25 05:38:25.861   Time stamp of our file: 2026-06-02 19:19:42.000
+2026-12-25 05:38:25.861   Installing the file.
+2026-12-25 05:38:25.863   Successfully installed the file.
+2026-12-25 05:38:25.863   -- File entry --
+2026-12-25 05:38:25.863   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.Imaging.winmd
+2026-12-25 05:38:25.863   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:25.863   Installing the file.
+2026-12-25 05:38:25.863   Successfully installed the file.
+2026-12-25 05:38:25.863   -- File entry --
+2026-12-25 05:38:25.865   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.ImagingInternal.ImageObjectRemover.winmd
+2026-12-25 05:38:25.865   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:25.865   Installing the file.
+2026-12-25 05:38:25.865   Successfully installed the file.
+2026-12-25 05:38:25.865   -- File entry --
+2026-12-25 05:38:25.865   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.ImagingInternal.winmd
+2026-12-25 05:38:25.865   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:25.865   Installing the file.
+2026-12-25 05:38:25.869   Successfully installed the file.
+2026-12-25 05:38:25.869   -- File entry --
+2026-12-25 05:38:25.869   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.Internal.Imaging.winmd
+2026-12-25 05:38:25.869   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:25.869   Installing the file.
+2026-12-25 05:38:25.871   Successfully installed the file.
+2026-12-25 05:38:25.871   -- File entry --
+2026-12-25 05:38:25.871   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Graphics.winmd
+2026-12-25 05:38:25.871   Time stamp of our file: 2026-05-28 16:47:56.000
+2026-12-25 05:38:25.871   Installing the file.
+2026-12-25 05:38:25.872   Successfully installed the file.
+2026-12-25 05:38:25.872   -- File entry --
+2026-12-25 05:38:25.872   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.InputStateManager.dll
+2026-12-25 05:38:25.872   Time stamp of our file: 2026-05-28 16:27:28.000
+2026-12-25 05:38:25.872   Installing the file.
+2026-12-25 05:38:25.885   Successfully installed the file.
+2026-12-25 05:38:25.885   -- File entry --
+2026-12-25 05:38:25.885   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.InteractiveExperiences.Projection.dll
+2026-12-25 05:38:25.885   Time stamp of our file: 2026-05-28 16:27:08.000
+2026-12-25 05:38:25.885   Installing the file.
+2026-12-25 05:38:25.922   Successfully installed the file.
+2026-12-25 05:38:25.922   -- File entry --
+2026-12-25 05:38:25.924   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Internal.FrameworkUdk.dll
+2026-12-25 05:38:25.924   Time stamp of our file: 2026-05-28 16:46:58.000
+2026-12-25 05:38:25.924   Installing the file.
+2026-12-25 05:38:25.946   Successfully installed the file.
+2026-12-25 05:38:25.946   -- File entry --
+2026-12-25 05:38:25.946   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Security.Authentication.OAuth.Projection.dll
+2026-12-25 05:38:25.946   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:25.946   Installing the file.
+2026-12-25 05:38:25.948   Successfully installed the file.
+2026-12-25 05:38:25.948   -- File entry --
+2026-12-25 05:38:25.948   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Security.Authentication.OAuth.winmd
+2026-12-25 05:38:25.948   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:25.948   Installing the file.
+2026-12-25 05:38:25.950   Successfully installed the file.
+2026-12-25 05:38:25.950   -- File entry --
+2026-12-25 05:38:25.950   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Composition.OSSupport.dll
+2026-12-25 05:38:25.950   Time stamp of our file: 2026-05-28 16:27:28.000
+2026-12-25 05:38:25.950   Installing the file.
+2026-12-25 05:38:25.952   Successfully installed the file.
+2026-12-25 05:38:25.952   -- File entry --
+2026-12-25 05:38:25.952   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Designer.dll
+2026-12-25 05:38:25.952   Time stamp of our file: 2026-05-28 16:27:28.000
+2026-12-25 05:38:25.952   Installing the file.
+2026-12-25 05:38:25.956   Successfully installed the file.
+2026-12-25 05:38:25.956   -- File entry --
+2026-12-25 05:38:25.956   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.dll
+2026-12-25 05:38:25.956   Time stamp of our file: 2026-05-28 16:27:58.000
+2026-12-25 05:38:25.956   Installing the file.
+2026-12-25 05:38:25.960   Successfully installed the file.
+2026-12-25 05:38:25.960   -- File entry --
+2026-12-25 05:38:25.960   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Input.dll
+2026-12-25 05:38:25.960   Time stamp of our file: 2026-05-28 16:27:58.000
+2026-12-25 05:38:25.960   Installing the file.
+2026-12-25 05:38:26.002   Successfully installed the file.
+2026-12-25 05:38:26.002   -- File entry --
+2026-12-25 05:38:26.002   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.pri
+2026-12-25 05:38:26.002   Time stamp of our file: 2026-05-28 16:44:18.000
+2026-12-25 05:38:26.002   Installing the file.
+2026-12-25 05:38:26.006   Successfully installed the file.
+2026-12-25 05:38:26.006   -- File entry --
+2026-12-25 05:38:26.006   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Text.winmd
+2026-12-25 05:38:26.006   Time stamp of our file: 2026-06-01 18:40:52.000
+2026-12-25 05:38:26.006   Installing the file.
+2026-12-25 05:38:26.008   Successfully installed the file.
+2026-12-25 05:38:26.008   -- File entry --
+2026-12-25 05:38:26.008   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Windowing.Core.dll
+2026-12-25 05:38:26.008   Time stamp of our file: 2026-05-28 16:27:58.000
+2026-12-25 05:38:26.008   Installing the file.
+2026-12-25 05:38:26.039   Successfully installed the file.
+2026-12-25 05:38:26.039   -- File entry --
+2026-12-25 05:38:26.039   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Windowing.dll
+2026-12-25 05:38:26.039   Time stamp of our file: 2026-05-28 16:27:48.000
+2026-12-25 05:38:26.039   Installing the file.
+2026-12-25 05:38:26.051   Successfully installed the file.
+2026-12-25 05:38:26.051   -- File entry --
+2026-12-25 05:38:26.051   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.winmd
+2026-12-25 05:38:26.051   Time stamp of our file: 2026-05-28 16:48:06.000
+2026-12-25 05:38:26.051   Installing the file.
+2026-12-25 05:38:26.059   Successfully installed the file.
+2026-12-25 05:38:26.059   -- File entry --
+2026-12-25 05:38:26.061   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml.Controls.dll
+2026-12-25 05:38:26.061   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:26.061   Installing the file.
+2026-12-25 05:38:26.223   Successfully installed the file.
+2026-12-25 05:38:26.223   -- File entry --
+2026-12-25 05:38:26.223   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml.Controls.pri
+2026-12-25 05:38:26.225   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:26.225   Installing the file.
+2026-12-25 05:38:26.251   Successfully installed the file.
+2026-12-25 05:38:26.251   -- File entry --
+2026-12-25 05:38:26.251   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.ui.xaml.dll
+2026-12-25 05:38:26.251   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:26.251   Installing the file.
+2026-12-25 05:38:26.636   Successfully installed the file.
+2026-12-25 05:38:26.636   -- File entry --
+2026-12-25 05:38:26.636   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml.Internal.dll
+2026-12-25 05:38:26.636   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:26.636   Installing the file.
+2026-12-25 05:38:26.666   Successfully installed the file.
+2026-12-25 05:38:26.666   -- File entry --
+2026-12-25 05:38:26.666   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml.Phone.dll
+2026-12-25 05:38:26.666   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:26.666   Installing the file.
+2026-12-25 05:38:26.696   Successfully installed the file.
+2026-12-25 05:38:26.696   -- File entry --
+2026-12-25 05:38:26.696   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.ui.xaml.resources.19h1.dll
+2026-12-25 05:38:26.696   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:26.696   Installing the file.
+2026-12-25 05:38:26.708   Successfully installed the file.
+2026-12-25 05:38:26.708   -- File entry --
+2026-12-25 05:38:26.708   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.ui.xaml.resources.common.dll
+2026-12-25 05:38:26.708   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:26.708   Installing the file.
+2026-12-25 05:38:26.714   Successfully installed the file.
+2026-12-25 05:38:26.714   -- File entry --
+2026-12-25 05:38:26.714   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml.winmd
+2026-12-25 05:38:26.714   Time stamp of our file: 2026-06-01 18:40:52.000
+2026-12-25 05:38:26.714   Installing the file.
+2026-12-25 05:38:26.752   Successfully installed the file.
+2026-12-25 05:38:26.752   -- File entry --
+2026-12-25 05:38:26.752   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.VisualBasic.Core.dll
+2026-12-25 05:38:26.752   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:26.752   Installing the file.
+2026-12-25 05:38:26.795   Successfully installed the file.
+2026-12-25 05:38:26.795   -- File entry --
+2026-12-25 05:38:26.795   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.VisualBasic.dll
+2026-12-25 05:38:26.795   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-25 05:38:26.795   Installing the file.
+2026-12-25 05:38:26.799   Successfully installed the file.
+2026-12-25 05:38:26.799   -- File entry --
+2026-12-25 05:38:26.799   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Web.WebView2.Core.dll
+2026-12-25 05:38:26.799   Time stamp of our file: 2026-01-14 10:12:50.000
+2026-12-25 05:38:26.799   Installing the file.
+2026-12-25 05:38:26.817   Successfully installed the file.
+2026-12-25 05:38:26.817   -- File entry --
+2026-12-25 05:38:26.817   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Web.WebView2.Core.Projection.dll
+2026-12-25 05:38:26.817   Time stamp of our file: 2026-01-14 10:13:00.000
+2026-12-25 05:38:26.817   Installing the file.
+2026-12-25 05:38:26.835   Successfully installed the file.
+2026-12-25 05:38:26.835   -- File entry --
+2026-12-25 05:38:26.835   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Win32.Primitives.dll
+2026-12-25 05:38:26.835   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-25 05:38:26.835   Installing the file.
+2026-12-25 05:38:26.836   Successfully installed the file.
+2026-12-25 05:38:26.836   -- File entry --
+2026-12-25 05:38:26.836   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Win32.Registry.dll
+2026-12-25 05:38:26.837   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:26.837   Installing the file.
+2026-12-25 05:38:26.841   Successfully installed the file.
+2026-12-25 05:38:26.841   -- File entry --
+2026-12-25 05:38:26.841   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.AICapabilities.dll
+2026-12-25 05:38:26.841   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:26.841   Installing the file.
+2026-12-25 05:38:26.845   Successfully installed the file.
+2026-12-25 05:38:26.845   -- File entry --
+2026-12-25 05:38:26.845   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.ContentModerationInternal.winmd
+2026-12-25 05:38:26.845   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.845   Installing the file.
+2026-12-25 05:38:26.847   Successfully installed the file.
+2026-12-25 05:38:26.847   -- File entry --
+2026-12-25 05:38:26.847   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.ContentSafety.dll
+2026-12-25 05:38:26.847   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:26.847   Installing the file.
+2026-12-25 05:38:26.849   Successfully installed the file.
+2026-12-25 05:38:26.849   -- File entry --
+2026-12-25 05:38:26.849   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.ContentSafety.Projection.dll
+2026-12-25 05:38:26.849   Time stamp of our file: 2026-06-02 19:19:42.000
+2026-12-25 05:38:26.849   Installing the file.
+2026-12-25 05:38:26.851   Successfully installed the file.
+2026-12-25 05:38:26.851   -- File entry --
+2026-12-25 05:38:26.851   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.ContentSafety.winmd
+2026-12-25 05:38:26.851   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.851   Installing the file.
+2026-12-25 05:38:26.855   Successfully installed the file.
+2026-12-25 05:38:26.855   -- File entry --
+2026-12-25 05:38:26.855   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Foundation.Projection.dll
+2026-12-25 05:38:26.855   Time stamp of our file: 2026-06-02 19:19:42.000
+2026-12-25 05:38:26.855   Installing the file.
+2026-12-25 05:38:26.857   Successfully installed the file.
+2026-12-25 05:38:26.857   -- File entry --
+2026-12-25 05:38:26.857   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Foundation.winmd
+2026-12-25 05:38:26.857   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.857   Installing the file.
+2026-12-25 05:38:26.859   Successfully installed the file.
+2026-12-25 05:38:26.859   -- File entry --
+2026-12-25 05:38:26.859   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.FoundationInternal.winmd
+2026-12-25 05:38:26.859   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.859   Installing the file.
+2026-12-25 05:38:26.861   Successfully installed the file.
+2026-12-25 05:38:26.861   -- File entry --
+2026-12-25 05:38:26.861   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.GenerativeInternal.winmd
+2026-12-25 05:38:26.861   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.861   Installing the file.
+2026-12-25 05:38:26.861   Successfully installed the file.
+2026-12-25 05:38:26.861   -- File entry --
+2026-12-25 05:38:26.861   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Imaging.dll
+2026-12-25 05:38:26.861   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:26.861   Installing the file.
+2026-12-25 05:38:26.880   Successfully installed the file.
+2026-12-25 05:38:26.880   -- File entry --
+2026-12-25 05:38:26.880   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Imaging.Projection.dll
+2026-12-25 05:38:26.880   Time stamp of our file: 2026-06-02 19:19:42.000
+2026-12-25 05:38:26.880   Installing the file.
+2026-12-25 05:38:26.884   Successfully installed the file.
+2026-12-25 05:38:26.884   -- File entry --
+2026-12-25 05:38:26.884   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Imaging.winmd
+2026-12-25 05:38:26.884   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.884   Installing the file.
+2026-12-25 05:38:26.886   Successfully installed the file.
+2026-12-25 05:38:26.886   -- File entry --
+2026-12-25 05:38:26.886   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Projection.dll
+2026-12-25 05:38:26.886   Time stamp of our file: 2026-06-02 19:19:42.000
+2026-12-25 05:38:26.886   Installing the file.
+2026-12-25 05:38:26.886   Successfully installed the file.
+2026-12-25 05:38:26.886   -- File entry --
+2026-12-25 05:38:26.886   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Text.dll
+2026-12-25 05:38:26.888   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:26.888   Installing the file.
+2026-12-25 05:38:26.907   Successfully installed the file.
+2026-12-25 05:38:26.907   -- File entry --
+2026-12-25 05:38:26.907   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Text.Projection.dll
+2026-12-25 05:38:26.907   Time stamp of our file: 2026-06-02 19:19:42.000
+2026-12-25 05:38:26.907   Installing the file.
+2026-12-25 05:38:26.911   Successfully installed the file.
+2026-12-25 05:38:26.911   -- File entry --
+2026-12-25 05:38:26.911   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Text.winmd
+2026-12-25 05:38:26.911   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.911   Installing the file.
+2026-12-25 05:38:26.912   Successfully installed the file.
+2026-12-25 05:38:26.912   -- File entry --
+2026-12-25 05:38:26.912   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Video.dll
+2026-12-25 05:38:26.913   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.913   Installing the file.
+2026-12-25 05:38:26.926   Successfully installed the file.
+2026-12-25 05:38:26.926   -- File entry --
+2026-12-25 05:38:26.926   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Video.Projection.dll
+2026-12-25 05:38:26.926   Time stamp of our file: 2026-06-02 19:19:42.000
+2026-12-25 05:38:26.926   Installing the file.
+2026-12-25 05:38:26.928   Successfully installed the file.
+2026-12-25 05:38:26.928   -- File entry --
+2026-12-25 05:38:26.928   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.Video.winmd
+2026-12-25 05:38:26.928   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.928   Installing the file.
+2026-12-25 05:38:26.930   Successfully installed the file.
+2026-12-25 05:38:26.930   -- File entry --
+2026-12-25 05:38:26.930   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AI.winmd
+2026-12-25 05:38:26.930   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.930   Installing the file.
+2026-12-25 05:38:26.932   Successfully installed the file.
+2026-12-25 05:38:26.932   -- File entry --
+2026-12-25 05:38:26.932   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.Background.Projection.dll
+2026-12-25 05:38:26.932   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.932   Installing the file.
+2026-12-25 05:38:26.934   Successfully installed the file.
+2026-12-25 05:38:26.934   -- File entry --
+2026-12-25 05:38:26.934   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll
+2026-12-25 05:38:26.934   Time stamp of our file: 2026-05-30 00:11:34.000
+2026-12-25 05:38:26.934   Installing the file.
+2026-12-25 05:38:26.936   Successfully installed the file.
+2026-12-25 05:38:26.936   -- File entry --
+2026-12-25 05:38:26.936   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.winmd
+2026-12-25 05:38:26.938   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.938   Installing the file.
+2026-12-25 05:38:26.938   Successfully installed the file.
+2026-12-25 05:38:26.938   -- File entry --
+2026-12-25 05:38:26.938   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.Background.winmd
+2026-12-25 05:38:26.938   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.938   Installing the file.
+2026-12-25 05:38:26.940   Successfully installed the file.
+2026-12-25 05:38:26.940   -- File entry --
+2026-12-25 05:38:26.940   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.DynamicDependency.Projection.dll
+2026-12-25 05:38:26.940   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.940   Installing the file.
+2026-12-25 05:38:26.942   Successfully installed the file.
+2026-12-25 05:38:26.942   -- File entry --
+2026-12-25 05:38:26.942   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.DynamicDependency.winmd
+2026-12-25 05:38:26.942   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.942   Installing the file.
+2026-12-25 05:38:26.944   Successfully installed the file.
+2026-12-25 05:38:26.944   -- File entry --
+2026-12-25 05:38:26.944   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.Resources.dll
+2026-12-25 05:38:26.944   Time stamp of our file: 2026-05-30 00:12:52.000
+2026-12-25 05:38:26.944   Installing the file.
+2026-12-25 05:38:26.948   Successfully installed the file.
+2026-12-25 05:38:26.948   -- File entry --
+2026-12-25 05:38:26.948   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.Resources.Projection.dll
+2026-12-25 05:38:26.948   Time stamp of our file: 2026-05-30 00:12:54.000
+2026-12-25 05:38:26.948   Installing the file.
+2026-12-25 05:38:26.954   Successfully installed the file.
+2026-12-25 05:38:26.954   -- File entry --
+2026-12-25 05:38:26.954   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.Resources.winmd
+2026-12-25 05:38:26.954   Time stamp of our file: 2026-05-30 00:12:54.000
+2026-12-25 05:38:26.954   Installing the file.
+2026-12-25 05:38:26.956   Successfully installed the file.
+2026-12-25 05:38:26.956   -- File entry --
+2026-12-25 05:38:26.956   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.WindowsAppRuntime.Projection.dll
+2026-12-25 05:38:26.956   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.956   Installing the file.
+2026-12-25 05:38:26.958   Successfully installed the file.
+2026-12-25 05:38:26.958   -- File entry --
+2026-12-25 05:38:26.958   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ApplicationModel.WindowsAppRuntime.winmd
+2026-12-25 05:38:26.958   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.958   Installing the file.
+2026-12-25 05:38:26.958   Successfully installed the file.
+2026-12-25 05:38:26.960   -- File entry --
+2026-12-25 05:38:26.960   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AppLifecycle.Projection.dll
+2026-12-25 05:38:26.960   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.960   Installing the file.
+2026-12-25 05:38:26.962   Successfully installed the file.
+2026-12-25 05:38:26.962   -- File entry --
+2026-12-25 05:38:26.962   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AppLifecycle.winmd
+2026-12-25 05:38:26.962   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.962   Installing the file.
+2026-12-25 05:38:26.962   Successfully installed the file.
+2026-12-25 05:38:26.962   -- File entry --
+2026-12-25 05:38:26.962   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AppNotifications.Builder.Projection.dll
+2026-12-25 05:38:26.962   Time stamp of our file: 2026-05-30 00:12:24.000
+2026-12-25 05:38:26.964   Installing the file.
+2026-12-25 05:38:26.966   Successfully installed the file.
+2026-12-25 05:38:26.966   -- File entry --
+2026-12-25 05:38:26.966   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AppNotifications.Builder.winmd
+2026-12-25 05:38:26.966   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.966   Installing the file.
+2026-12-25 05:38:26.968   Successfully installed the file.
+2026-12-25 05:38:26.968   -- File entry --
+2026-12-25 05:38:26.968   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AppNotifications.Projection.dll
+2026-12-25 05:38:26.968   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.968   Installing the file.
+2026-12-25 05:38:26.970   Successfully installed the file.
+2026-12-25 05:38:26.970   -- File entry --
+2026-12-25 05:38:26.970   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.AppNotifications.winmd
+2026-12-25 05:38:26.970   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.970   Installing the file.
+2026-12-25 05:38:26.972   Successfully installed the file.
+2026-12-25 05:38:26.972   -- File entry --
+2026-12-25 05:38:26.972   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.BadgeNotifications.Projection.dll
+2026-12-25 05:38:26.972   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.972   Installing the file.
+2026-12-25 05:38:26.972   Successfully installed the file.
+2026-12-25 05:38:26.972   -- File entry --
+2026-12-25 05:38:26.972   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.BadgeNotifications.winmd
+2026-12-25 05:38:26.974   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.974   Installing the file.
+2026-12-25 05:38:26.974   Successfully installed the file.
+2026-12-25 05:38:26.974   -- File entry --
+2026-12-25 05:38:26.974   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Foundation.Projection.dll
+2026-12-25 05:38:26.974   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.974   Installing the file.
+2026-12-25 05:38:26.977   Successfully installed the file.
+2026-12-25 05:38:26.977   -- File entry --
+2026-12-25 05:38:26.977   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Foundation.winmd
+2026-12-25 05:38:26.977   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.977   Installing the file.
+2026-12-25 05:38:26.978   Successfully installed the file.
+2026-12-25 05:38:26.978   -- File entry --
+2026-12-25 05:38:26.978   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Globalization.winmd
+2026-12-25 05:38:26.978   Time stamp of our file: 2026-05-30 00:12:54.000
+2026-12-25 05:38:26.978   Installing the file.
+2026-12-25 05:38:26.979   Successfully installed the file.
+2026-12-25 05:38:26.979   -- File entry --
+2026-12-25 05:38:26.979   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.ImageCreationInternal.winmd
+2026-12-25 05:38:26.980   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.980   Installing the file.
+2026-12-25 05:38:26.981   Successfully installed the file.
+2026-12-25 05:38:26.981   -- File entry --
+2026-12-25 05:38:26.981   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Internal.AI.ContentModeration.winmd
+2026-12-25 05:38:26.981   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.981   Installing the file.
+2026-12-25 05:38:26.982   Successfully installed the file.
+2026-12-25 05:38:26.982   -- File entry --
+2026-12-25 05:38:26.982   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Internal.AI.Generative.winmd
+2026-12-25 05:38:26.982   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.982   Installing the file.
+2026-12-25 05:38:26.984   Successfully installed the file.
+2026-12-25 05:38:26.984   -- File entry --
+2026-12-25 05:38:26.984   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Internal.ImageCreation.winmd
+2026-12-25 05:38:26.984   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.984   Installing the file.
+2026-12-25 05:38:26.986   Successfully installed the file.
+2026-12-25 05:38:26.986   -- File entry --
+2026-12-25 05:38:26.986   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Internal.SemanticSearch.winmd
+2026-12-25 05:38:26.986   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.986   Installing the file.
+2026-12-25 05:38:26.987   Successfully installed the file.
+2026-12-25 05:38:26.987   -- File entry --
+2026-12-25 05:38:26.987   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Internal.Vision.winmd
+2026-12-25 05:38:26.987   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:26.987   Installing the file.
+2026-12-25 05:38:26.988   Successfully installed the file.
+2026-12-25 05:38:26.988   -- File entry --
+2026-12-25 05:38:26.988   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Management.Deployment.Projection.dll
+2026-12-25 05:38:26.988   Time stamp of our file: 2026-05-30 00:12:24.000
+2026-12-25 05:38:26.988   Installing the file.
+2026-12-25 05:38:26.994   Successfully installed the file.
+2026-12-25 05:38:26.994   -- File entry --
+2026-12-25 05:38:26.994   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Management.Deployment.winmd
+2026-12-25 05:38:26.994   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.994   Installing the file.
+2026-12-25 05:38:26.996   Successfully installed the file.
+2026-12-25 05:38:26.996   -- File entry --
+2026-12-25 05:38:26.996   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Media.Capture.Projection.dll
+2026-12-25 05:38:26.996   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:26.996   Installing the file.
+2026-12-25 05:38:26.999   Successfully installed the file.
+2026-12-25 05:38:26.999   -- File entry --
+2026-12-25 05:38:26.999   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Media.Capture.winmd
+2026-12-25 05:38:26.999   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:26.999   Installing the file.
+2026-12-25 05:38:27.001   Successfully installed the file.
+2026-12-25 05:38:27.001   -- File entry --
+2026-12-25 05:38:27.001   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Private.Workloads.SessionManager.winmd
+2026-12-25 05:38:27.001   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.001   Installing the file.
+2026-12-25 05:38:27.003   Successfully installed the file.
+2026-12-25 05:38:27.003   -- File entry --
+2026-12-25 05:38:27.003   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.PrivateCommon.winmd
+2026-12-25 05:38:27.003   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.003   Installing the file.
+2026-12-25 05:38:27.003   Successfully installed the file.
+2026-12-25 05:38:27.003   -- File entry --
+2026-12-25 05:38:27.003   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.PushNotifications.Projection.dll
+2026-12-25 05:38:27.003   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:27.003   Installing the file.
+2026-12-25 05:38:27.005   Successfully installed the file.
+2026-12-25 05:38:27.005   -- File entry --
+2026-12-25 05:38:27.005   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.PushNotifications.winmd
+2026-12-25 05:38:27.005   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:27.005   Installing the file.
+2026-12-25 05:38:27.007   Successfully installed the file.
+2026-12-25 05:38:27.007   -- File entry --
+2026-12-25 05:38:27.007   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.SDK.NET.dll
+2026-12-25 05:38:27.007   Time stamp of our file: 2026-07-17 08:19:36.000
+2026-12-25 05:38:27.007   Installing the file.
+2026-12-25 05:38:27.530   Successfully installed the file.
+2026-12-25 05:38:27.530   -- File entry --
+2026-12-25 05:38:27.530   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Security.AccessControl.Projection.dll
+2026-12-25 05:38:27.531   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:27.531   Installing the file.
+2026-12-25 05:38:27.532   Successfully installed the file.
+2026-12-25 05:38:27.532   -- File entry --
+2026-12-25 05:38:27.532   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Security.AccessControl.winmd
+2026-12-25 05:38:27.532   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:27.532   Installing the file.
+2026-12-25 05:38:27.534   Successfully installed the file.
+2026-12-25 05:38:27.534   -- File entry --
+2026-12-25 05:38:27.534   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.SemanticSearch.winmd
+2026-12-25 05:38:27.534   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.534   Installing the file.
+2026-12-25 05:38:27.535   Successfully installed the file.
+2026-12-25 05:38:27.535   -- File entry --
+2026-12-25 05:38:27.535   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.SemanticSearchInternal.winmd
+2026-12-25 05:38:27.536   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.536   Installing the file.
+2026-12-25 05:38:27.536   Successfully installed the file.
+2026-12-25 05:38:27.536   -- File entry --
+2026-12-25 05:38:27.536   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Storage.Pickers.Projection.dll
+2026-12-25 05:38:27.536   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:27.536   Installing the file.
+2026-12-25 05:38:27.540   Successfully installed the file.
+2026-12-25 05:38:27.540   -- File entry --
+2026-12-25 05:38:27.540   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Storage.Pickers.winmd
+2026-12-25 05:38:27.540   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:27.540   Installing the file.
+2026-12-25 05:38:27.540   Successfully installed the file.
+2026-12-25 05:38:27.540   -- File entry --
+2026-12-25 05:38:27.542   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Storage.Projection.dll
+2026-12-25 05:38:27.542   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:27.542   Installing the file.
+2026-12-25 05:38:27.544   Successfully installed the file.
+2026-12-25 05:38:27.544   -- File entry --
+2026-12-25 05:38:27.544   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Storage.winmd
+2026-12-25 05:38:27.544   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:27.544   Installing the file.
+2026-12-25 05:38:27.544   Successfully installed the file.
+2026-12-25 05:38:27.544   -- File entry --
+2026-12-25 05:38:27.544   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.System.Power.Projection.dll
+2026-12-25 05:38:27.544   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:27.544   Installing the file.
+2026-12-25 05:38:27.546   Successfully installed the file.
+2026-12-25 05:38:27.546   -- File entry --
+2026-12-25 05:38:27.546   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.System.Power.winmd
+2026-12-25 05:38:27.546   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:27.546   Installing the file.
+2026-12-25 05:38:27.548   Successfully installed the file.
+2026-12-25 05:38:27.548   -- File entry --
+2026-12-25 05:38:27.548   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.System.Projection.dll
+2026-12-25 05:38:27.548   Time stamp of our file: 2026-05-30 00:12:22.000
+2026-12-25 05:38:27.548   Installing the file.
+2026-12-25 05:38:27.550   Successfully installed the file.
+2026-12-25 05:38:27.550   -- File entry --
+2026-12-25 05:38:27.550   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.System.winmd
+2026-12-25 05:38:27.550   Time stamp of our file: 2026-05-30 00:12:26.000
+2026-12-25 05:38:27.550   Installing the file.
+2026-12-25 05:38:27.552   Successfully installed the file.
+2026-12-25 05:38:27.552   -- File entry --
+2026-12-25 05:38:27.552   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Vision.winmd
+2026-12-25 05:38:27.552   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.552   Installing the file.
+2026-12-25 05:38:27.554   Successfully installed the file.
+2026-12-25 05:38:27.554   -- File entry --
+2026-12-25 05:38:27.554   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.VisionInternal.winmd
+2026-12-25 05:38:27.554   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.554   Installing the file.
+2026-12-25 05:38:27.554   Successfully installed the file.
+2026-12-25 05:38:27.554   -- File entry --
+2026-12-25 05:38:27.554   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Widgets.dll
+2026-12-25 05:38:27.556   Time stamp of our file: 2026-05-08 08:19:44.000
+2026-12-25 05:38:27.556   Installing the file.
+2026-12-25 05:38:27.616   Successfully installed the file.
+2026-12-25 05:38:27.616   -- File entry --
+2026-12-25 05:38:27.616   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Widgets.Projection.dll
+2026-12-25 05:38:27.616   Time stamp of our file: 2026-05-08 08:19:44.000
+2026-12-25 05:38:27.616   Installing the file.
+2026-12-25 05:38:27.622   Successfully installed the file.
+2026-12-25 05:38:27.622   -- File entry --
+2026-12-25 05:38:27.622   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Widgets.winmd
+2026-12-25 05:38:27.622   Time stamp of our file: 2026-05-08 08:19:56.000
+2026-12-25 05:38:27.622   Installing the file.
+2026-12-25 05:38:27.626   Successfully installed the file.
+2026-12-25 05:38:27.626   -- File entry --
+2026-12-25 05:38:27.626   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Workloads.dll
+2026-12-25 05:38:27.626   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:27.626   Installing the file.
+2026-12-25 05:38:27.640   Successfully installed the file.
+2026-12-25 05:38:27.640   -- File entry --
+2026-12-25 05:38:27.640   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Workloads.pri
+2026-12-25 05:38:27.640   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:27.640   Installing the file.
+2026-12-25 05:38:27.640   Successfully installed the file.
+2026-12-25 05:38:27.640   -- File entry --
+2026-12-25 05:38:27.642   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Workloads.Resources.dll
+2026-12-25 05:38:27.642   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.642   Installing the file.
+2026-12-25 05:38:27.645   Successfully installed the file.
+2026-12-25 05:38:27.645   -- File entry --
+2026-12-25 05:38:27.645   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Workloads.Resources_ec.dll
+2026-12-25 05:38:27.645   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.645   Installing the file.
+2026-12-25 05:38:27.649   Successfully installed the file.
+2026-12-25 05:38:27.650   -- File entry --
+2026-12-25 05:38:27.650   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.Windows.Workloads.winmd
+2026-12-25 05:38:27.650   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:27.650   Installing the file.
+2026-12-25 05:38:27.651   Successfully installed the file.
+2026-12-25 05:38:27.651   -- File entry --
+2026-12-25 05:38:27.651   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.WindowsAppRuntime.Bootstrap.dll
+2026-12-25 05:38:27.651   Time stamp of our file: 2026-05-30 00:11:34.000
+2026-12-25 05:38:27.651   Installing the file.
+2026-12-25 05:38:27.662   Successfully installed the file.
+2026-12-25 05:38:27.662   -- File entry --
+2026-12-25 05:38:27.662   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.WindowsAppRuntime.Bootstrap.Net.dll
+2026-12-25 05:38:27.662   Time stamp of our file: 2026-05-30 00:12:50.000
+2026-12-25 05:38:27.662   Installing the file.
+2026-12-25 05:38:27.663   Successfully installed the file.
+2026-12-25 05:38:27.663   -- File entry --
+2026-12-25 05:38:27.663   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.WindowsAppRuntime.dll
+2026-12-25 05:38:27.664   Time stamp of our file: 2026-05-30 00:11:34.000
+2026-12-25 05:38:27.664   Installing the file.
+2026-12-25 05:38:27.726   Successfully installed the file.
+2026-12-25 05:38:27.726   -- File entry --
+2026-12-25 05:38:27.726   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.WindowsAppRuntime.pri
+2026-12-25 05:38:27.726   Time stamp of our file: 2026-05-30 00:11:34.000
+2026-12-25 05:38:27.726   Installing the file.
+2026-12-25 05:38:27.730   Successfully installed the file.
+2026-12-25 05:38:27.730   -- File entry --
+2026-12-25 05:38:27.730   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.WinUI.dll
+2026-12-25 05:38:27.730   Time stamp of our file: 2026-06-01 18:40:52.000
+2026-12-25 05:38:27.730   Installing the file.
+2026-12-25 05:38:27.892   Successfully installed the file.
+2026-12-25 05:38:27.892   -- File entry --
+2026-12-25 05:38:27.892   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\MRM.dll
+2026-12-25 05:38:27.892   Time stamp of our file: 2026-05-30 00:12:52.000
+2026-12-25 05:38:27.892   Installing the file.
+2026-12-25 05:38:27.902   Successfully installed the file.
+2026-12-25 05:38:27.902   -- File entry --
+2026-12-25 05:38:27.902   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mscordaccore.dll
+2026-12-25 05:38:27.902   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-25 05:38:27.902   Installing the file.
+2026-12-25 05:38:27.944   Successfully installed the file.
+2026-12-25 05:38:27.944   -- File entry --
+2026-12-25 05:38:27.944   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mscordaccore_amd64_amd64_10.0.1626.57010.dll
+2026-12-25 05:38:27.944   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-25 05:38:27.944   Installing the file.
+2026-12-25 05:38:27.960   Successfully installed the file.
+2026-12-25 05:38:27.961   -- File entry --
+2026-12-25 05:38:27.961   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mscordbi.dll
+2026-12-25 05:38:27.961   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-25 05:38:27.961   Installing the file.
+2026-12-25 05:38:27.993   Successfully installed the file.
+2026-12-25 05:38:27.993   -- File entry --
+2026-12-25 05:38:27.993   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mscorlib.dll
+2026-12-25 05:38:27.993   Time stamp of our file: 2026-11-19 23:47:56.000
+2026-12-25 05:38:27.993   Installing the file.
+2026-12-25 05:38:27.997   Successfully installed the file.
+2026-12-25 05:38:27.997   -- File entry --
+2026-12-25 05:38:27.997   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mscorrc.dll
+2026-12-25 05:38:27.997   Time stamp of our file: 2026-11-19 23:26:04.000
+2026-12-25 05:38:27.997   Installing the file.
+2026-12-25 05:38:27.999   Successfully installed the file.
+2026-12-25 05:38:27.999   -- File entry --
+2026-12-25 05:38:27.999   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\msquic.dll
+2026-12-25 05:38:28.001   Time stamp of our file: 2026-11-13 00:07:46.000
+2026-12-25 05:38:28.001   Installing the file.
+2026-12-25 05:38:28.019   Successfully installed the file.
+2026-12-25 05:38:28.019   -- File entry --
+2026-12-25 05:38:28.019   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Muntin.ico
+2026-12-25 05:38:28.019   Time stamp of our file: 2026-12-25 05:28:20.000
+2026-12-25 05:38:28.019   Installing the file.
+2026-12-25 05:38:28.021   Successfully installed the file.
+2026-12-25 05:38:28.021   -- File entry --
+2026-12-25 05:38:28.021   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Muntin.Settings.Core.dll
+2026-12-25 05:38:28.021   Time stamp of our file: 2026-12-25 05:34:20.000
+2026-12-25 05:38:28.021   Installing the file.
+2026-12-25 05:38:28.025   Successfully installed the file.
+2026-12-25 05:38:28.025   -- File entry --
+2026-12-25 05:38:28.025   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Muntin.Settings.deps.json
+2026-12-25 05:38:28.025   Time stamp of our file: 2026-12-25 05:34:32.000
+2026-12-25 05:38:28.025   Installing the file.
+2026-12-25 05:38:28.027   Successfully installed the file.
+2026-12-25 05:38:28.027   -- File entry --
+2026-12-25 05:38:28.027   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Muntin.Settings.dll
+2026-12-25 05:38:28.027   Time stamp of our file: 2026-12-25 05:34:30.000
+2026-12-25 05:38:28.027   Installing the file.
+2026-12-25 05:38:28.034   Successfully installed the file.
+2026-12-25 05:38:28.034   -- File entry --
+2026-12-25 05:38:28.034   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Muntin.Settings.exe
+2026-12-25 05:38:28.035   Time stamp of our file: 2026-12-25 05:34:30.000
+2026-12-25 05:38:28.035   Installing the file.
+2026-12-25 05:38:28.041   Successfully installed the file.
+2026-12-25 05:38:28.041   -- File entry --
+2026-12-25 05:38:28.041   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Muntin.Settings.pri
+2026-12-25 05:38:28.041   Time stamp of our file: 2026-12-25 05:34:32.000
+2026-12-25 05:38:28.041   Installing the file.
+2026-12-25 05:38:28.072   Successfully installed the file.
+2026-12-25 05:38:28.072   -- File entry --
+2026-12-25 05:38:28.072   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Muntin.Settings.runtimeconfig.json
+2026-12-25 05:38:28.072   Time stamp of our file: 2026-12-25 05:34:32.000
+2026-12-25 05:38:28.072   Installing the file.
+2026-12-25 05:38:28.074   Successfully installed the file.
+2026-12-25 05:38:28.074   -- File entry --
+2026-12-25 05:38:28.074   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\netstandard.dll
+2026-12-25 05:38:28.074   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-25 05:38:28.074   Installing the file.
+2026-12-25 05:38:28.076   Successfully installed the file.
+2026-12-25 05:38:28.076   -- File entry --
+2026-12-25 05:38:28.076   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\NPUDetect.dll
+2026-12-25 05:38:28.076   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:28.076   Installing the file.
+2026-12-25 05:38:28.086   Successfully installed the file.
+2026-12-25 05:38:28.086   -- File entry --
+2026-12-25 05:38:28.086   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\PerceptiveStreaming.dll
+2026-12-25 05:38:28.086   Time stamp of our file: 2026-06-02 18:21:28.000
+2026-12-25 05:38:28.088   Installing the file.
+2026-12-25 05:38:28.128   Successfully installed the file.
+2026-12-25 05:38:28.128   -- File entry --
+2026-12-25 05:38:28.128   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\PushNotificationsLongRunningTask.ProxyStub.dll
+2026-12-25 05:38:28.128   Time stamp of our file: 2026-05-30 00:11:30.000
+2026-12-25 05:38:28.128   Installing the file.
+2026-12-25 05:38:28.130   Successfully installed the file.
+2026-12-25 05:38:28.130   -- File entry --
+2026-12-25 05:38:28.130   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\RestartAgent.exe
+2026-12-25 05:38:28.130   Time stamp of our file: 2026-05-30 00:11:32.000
+2026-12-25 05:38:28.130   Installing the file.
+2026-12-25 05:38:28.132   Successfully installed the file.
+2026-12-25 05:38:28.132   -- File entry --
+2026-12-25 05:38:28.132   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\SessionHandleIPCProxyStub.dll
+2026-12-25 05:38:28.132   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:28.132   Installing the file.
+2026-12-25 05:38:28.134   Successfully installed the file.
+2026-12-25 05:38:28.134   -- File entry --
+2026-12-25 05:38:28.134   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.AppContext.dll
+2026-12-25 05:38:28.136   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-25 05:38:28.136   Installing the file.
+2026-12-25 05:38:28.136   Successfully installed the file.
+2026-12-25 05:38:28.136   -- File entry --
+2026-12-25 05:38:28.136   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Buffers.dll
+2026-12-25 05:38:28.136   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-25 05:38:28.136   Installing the file.
+2026-12-25 05:38:28.138   Successfully installed the file.
+2026-12-25 05:38:28.138   -- File entry --
+2026-12-25 05:38:28.138   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Collections.Concurrent.dll
+2026-12-25 05:38:28.138   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:28.138   Installing the file.
+2026-12-25 05:38:28.146   Successfully installed the file.
+2026-12-25 05:38:28.146   -- File entry --
+2026-12-25 05:38:28.146   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Collections.dll
+2026-12-25 05:38:28.148   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:28.148   Installing the file.
+2026-12-25 05:38:28.158   Successfully installed the file.
+2026-12-25 05:38:28.158   -- File entry --
+2026-12-25 05:38:28.158   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Collections.Immutable.dll
+2026-12-25 05:38:28.158   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:28.158   Installing the file.
+2026-12-25 05:38:28.189   Successfully installed the file.
+2026-12-25 05:38:28.190   -- File entry --
+2026-12-25 05:38:28.190   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Collections.NonGeneric.dll
+2026-12-25 05:38:28.190   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:28.190   Installing the file.
+2026-12-25 05:38:28.194   Successfully installed the file.
+2026-12-25 05:38:28.194   -- File entry --
+2026-12-25 05:38:28.194   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Collections.Specialized.dll
+2026-12-25 05:38:28.194   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:28.194   Installing the file.
+2026-12-25 05:38:28.199   Successfully installed the file.
+2026-12-25 05:38:28.199   -- File entry --
+2026-12-25 05:38:28.199   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ComponentModel.Annotations.dll
+2026-12-25 05:38:28.199   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-25 05:38:28.199   Installing the file.
+2026-12-25 05:38:28.207   Successfully installed the file.
+2026-12-25 05:38:28.207   -- File entry --
+2026-12-25 05:38:28.207   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ComponentModel.DataAnnotations.dll
+2026-12-25 05:38:28.207   Time stamp of our file: 2026-11-19 23:48:06.000
+2026-12-25 05:38:28.207   Installing the file.
+2026-12-25 05:38:28.207   Successfully installed the file.
+2026-12-25 05:38:28.207   -- File entry --
+2026-12-25 05:38:28.209   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ComponentModel.dll
+2026-12-25 05:38:28.209   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-25 05:38:28.209   Installing the file.
+2026-12-25 05:38:28.209   Successfully installed the file.
+2026-12-25 05:38:28.209   -- File entry --
+2026-12-25 05:38:28.209   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ComponentModel.EventBasedAsync.dll
+2026-12-25 05:38:28.209   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-25 05:38:28.209   Installing the file.
+2026-12-25 05:38:28.211   Successfully installed the file.
+2026-12-25 05:38:28.211   -- File entry --
+2026-12-25 05:38:28.213   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ComponentModel.Primitives.dll
+2026-12-25 05:38:28.213   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-25 05:38:28.213   Installing the file.
+2026-12-25 05:38:28.216   Successfully installed the file.
+2026-12-25 05:38:28.216   -- File entry --
+2026-12-25 05:38:28.216   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ComponentModel.TypeConverter.dll
+2026-12-25 05:38:28.216   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-25 05:38:28.216   Installing the file.
+2026-12-25 05:38:28.241   Successfully installed the file.
+2026-12-25 05:38:28.241   -- File entry --
+2026-12-25 05:38:28.241   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Configuration.dll
+2026-12-25 05:38:28.241   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-25 05:38:28.241   Installing the file.
+2026-12-25 05:38:28.243   Successfully installed the file.
+2026-12-25 05:38:28.243   -- File entry --
+2026-12-25 05:38:28.243   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Console.dll
+2026-12-25 05:38:28.243   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-25 05:38:28.243   Installing the file.
+2026-12-25 05:38:28.249   Successfully installed the file.
+2026-12-25 05:38:28.249   -- File entry --
+2026-12-25 05:38:28.249   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Core.dll
+2026-12-25 05:38:28.249   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-25 05:38:28.249   Installing the file.
+2026-12-25 05:38:28.251   Successfully installed the file.
+2026-12-25 05:38:28.251   -- File entry --
+2026-12-25 05:38:28.251   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Data.Common.dll
+2026-12-25 05:38:28.251   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-25 05:38:28.251   Installing the file.
+2026-12-25 05:38:28.344   Successfully installed the file.
+2026-12-25 05:38:28.344   -- File entry --
+2026-12-25 05:38:28.344   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Data.DataSetExtensions.dll
+2026-12-25 05:38:28.344   Time stamp of our file: 2026-11-19 23:48:20.000
+2026-12-25 05:38:28.344   Installing the file.
+2026-12-25 05:38:28.348   Successfully installed the file.
+2026-12-25 05:38:28.348   -- File entry --
+2026-12-25 05:38:28.348   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Data.dll
+2026-12-25 05:38:28.348   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-25 05:38:28.348   Installing the file.
+2026-12-25 05:38:28.350   Successfully installed the file.
+2026-12-25 05:38:28.350   -- File entry --
+2026-12-25 05:38:28.350   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.Contracts.dll
+2026-12-25 05:38:28.350   Time stamp of our file: 2026-11-19 23:47:42.000
+2026-12-25 05:38:28.350   Installing the file.
+2026-12-25 05:38:28.351   Successfully installed the file.
+2026-12-25 05:38:28.351   -- File entry --
+2026-12-25 05:38:28.351   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.Debug.dll
+2026-12-25 05:38:28.351   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:28.351   Installing the file.
+2026-12-25 05:38:28.353   Successfully installed the file.
+2026-12-25 05:38:28.353   -- File entry --
+2026-12-25 05:38:28.353   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.DiagnosticSource.dll
+2026-12-25 05:38:28.353   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.353   Installing the file.
+2026-12-25 05:38:28.370   Successfully installed the file.
+2026-12-25 05:38:28.370   -- File entry --
+2026-12-25 05:38:28.370   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.FileVersionInfo.dll
+2026-12-25 05:38:28.370   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.370   Installing the file.
+2026-12-25 05:38:28.374   Successfully installed the file.
+2026-12-25 05:38:28.374   -- File entry --
+2026-12-25 05:38:28.374   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.Process.dll
+2026-12-25 05:38:28.374   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.374   Installing the file.
+2026-12-25 05:38:28.390   Successfully installed the file.
+2026-12-25 05:38:28.390   -- File entry --
+2026-12-25 05:38:28.390   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.StackTrace.dll
+2026-12-25 05:38:28.390   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.390   Installing the file.
+2026-12-25 05:38:28.392   Successfully installed the file.
+2026-12-25 05:38:28.392   -- File entry --
+2026-12-25 05:38:28.392   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.TextWriterTraceListener.dll
+2026-12-25 05:38:28.392   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.392   Installing the file.
+2026-12-25 05:38:28.396   Successfully installed the file.
+2026-12-25 05:38:28.396   -- File entry --
+2026-12-25 05:38:28.396   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.Tools.dll
+2026-12-25 05:38:28.396   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-25 05:38:28.396   Installing the file.
+2026-12-25 05:38:28.397   Successfully installed the file.
+2026-12-25 05:38:28.397   -- File entry --
+2026-12-25 05:38:28.397   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.TraceSource.dll
+2026-12-25 05:38:28.398   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.398   Installing the file.
+2026-12-25 05:38:28.404   Successfully installed the file.
+2026-12-25 05:38:28.404   -- File entry --
+2026-12-25 05:38:28.404   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Diagnostics.Tracing.dll
+2026-12-25 05:38:28.404   Time stamp of our file: 2026-11-19 23:44:08.000
+2026-12-25 05:38:28.404   Installing the file.
+2026-12-25 05:38:28.405   Successfully installed the file.
+2026-12-25 05:38:28.406   -- File entry --
+2026-12-25 05:38:28.406   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.dll
+2026-12-25 05:38:28.406   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-25 05:38:28.406   Installing the file.
+2026-12-25 05:38:28.408   Successfully installed the file.
+2026-12-25 05:38:28.408   -- File entry --
+2026-12-25 05:38:28.408   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Drawing.dll
+2026-12-25 05:38:28.408   Time stamp of our file: 2026-11-19 23:48:04.000
+2026-12-25 05:38:28.408   Installing the file.
+2026-12-25 05:38:28.410   Successfully installed the file.
+2026-12-25 05:38:28.410   -- File entry --
+2026-12-25 05:38:28.410   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Drawing.Primitives.dll
+2026-12-25 05:38:28.410   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.410   Installing the file.
+2026-12-25 05:38:28.414   Successfully installed the file.
+2026-12-25 05:38:28.414   -- File entry --
+2026-12-25 05:38:28.414   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Dynamic.Runtime.dll
+2026-12-25 05:38:28.414   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:28.414   Installing the file.
+2026-12-25 05:38:28.416   Successfully installed the file.
+2026-12-25 05:38:28.416   -- File entry --
+2026-12-25 05:38:28.416   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Formats.Asn1.dll
+2026-12-25 05:38:28.416   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.416   Installing the file.
+2026-12-25 05:38:28.425   Successfully installed the file.
+2026-12-25 05:38:28.425   -- File entry --
+2026-12-25 05:38:28.425   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Formats.Tar.dll
+2026-12-25 05:38:28.425   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.425   Installing the file.
+2026-12-25 05:38:28.435   Successfully installed the file.
+2026-12-25 05:38:28.435   -- File entry --
+2026-12-25 05:38:28.435   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Globalization.Calendars.dll
+2026-12-25 05:38:28.435   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:28.435   Installing the file.
+2026-12-25 05:38:28.437   Successfully installed the file.
+2026-12-25 05:38:28.437   -- File entry --
+2026-12-25 05:38:28.437   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Globalization.dll
+2026-12-25 05:38:28.438   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-25 05:38:28.438   Installing the file.
+2026-12-25 05:38:28.438   Successfully installed the file.
+2026-12-25 05:38:28.438   -- File entry --
+2026-12-25 05:38:28.438   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Globalization.Extensions.dll
+2026-12-25 05:38:28.438   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:28.438   Installing the file.
+2026-12-25 05:38:28.440   Successfully installed the file.
+2026-12-25 05:38:28.440   -- File entry --
+2026-12-25 05:38:28.440   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Compression.Brotli.dll
+2026-12-25 05:38:28.440   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.440   Installing the file.
+2026-12-25 05:38:28.444   Successfully installed the file.
+2026-12-25 05:38:28.444   -- File entry --
+2026-12-25 05:38:28.444   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Compression.dll
+2026-12-25 05:38:28.444   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.444   Installing the file.
+2026-12-25 05:38:28.458   Successfully installed the file.
+2026-12-25 05:38:28.458   -- File entry --
+2026-12-25 05:38:28.458   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Compression.FileSystem.dll
+2026-12-25 05:38:28.458   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-25 05:38:28.458   Installing the file.
+2026-12-25 05:38:28.459   Successfully installed the file.
+2026-12-25 05:38:28.459   -- File entry --
+2026-12-25 05:38:28.459   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Compression.Native.dll
+2026-12-25 05:38:28.459   Time stamp of our file: 2026-11-19 23:43:48.000
+2026-12-25 05:38:28.460   Installing the file.
+2026-12-25 05:38:28.490   Successfully installed the file.
+2026-12-25 05:38:28.491   -- File entry --
+2026-12-25 05:38:28.491   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Compression.ZipFile.dll
+2026-12-25 05:38:28.491   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.491   Installing the file.
+2026-12-25 05:38:28.494   Successfully installed the file.
+2026-12-25 05:38:28.494   -- File entry --
+2026-12-25 05:38:28.494   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.dll
+2026-12-25 05:38:28.495   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-25 05:38:28.495   Installing the file.
+2026-12-25 05:38:28.496   Successfully installed the file.
+2026-12-25 05:38:28.496   -- File entry --
+2026-12-25 05:38:28.496   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.FileSystem.AccessControl.dll
+2026-12-25 05:38:28.497   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-25 05:38:28.497   Installing the file.
+2026-12-25 05:38:28.500   Successfully installed the file.
+2026-12-25 05:38:28.500   -- File entry --
+2026-12-25 05:38:28.500   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.FileSystem.dll
+2026-12-25 05:38:28.500   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-25 05:38:28.500   Installing the file.
+2026-12-25 05:38:28.502   Successfully installed the file.
+2026-12-25 05:38:28.502   -- File entry --
+2026-12-25 05:38:28.502   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.FileSystem.DriveInfo.dll
+2026-12-25 05:38:28.502   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.502   Installing the file.
+2026-12-25 05:38:28.504   Successfully installed the file.
+2026-12-25 05:38:28.504   -- File entry --
+2026-12-25 05:38:28.504   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.FileSystem.Primitives.dll
+2026-12-25 05:38:28.504   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-25 05:38:28.504   Installing the file.
+2026-12-25 05:38:28.504   Successfully installed the file.
+2026-12-25 05:38:28.504   -- File entry --
+2026-12-25 05:38:28.504   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.FileSystem.Watcher.dll
+2026-12-25 05:38:28.506   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.506   Installing the file.
+2026-12-25 05:38:28.508   Successfully installed the file.
+2026-12-25 05:38:28.508   -- File entry --
+2026-12-25 05:38:28.508   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.IsolatedStorage.dll
+2026-12-25 05:38:28.508   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.508   Installing the file.
+2026-12-25 05:38:28.512   Successfully installed the file.
+2026-12-25 05:38:28.512   -- File entry --
+2026-12-25 05:38:28.512   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.MemoryMappedFiles.dll
+2026-12-25 05:38:28.512   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.512   Installing the file.
+2026-12-25 05:38:28.516   Successfully installed the file.
+2026-12-25 05:38:28.516   -- File entry --
+2026-12-25 05:38:28.516   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Pipelines.dll
+2026-12-25 05:38:28.516   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.516   Installing the file.
+2026-12-25 05:38:28.522   Successfully installed the file.
+2026-12-25 05:38:28.522   -- File entry --
+2026-12-25 05:38:28.522   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Pipes.AccessControl.dll
+2026-12-25 05:38:28.522   Time stamp of our file: 2026-11-19 23:45:34.000
+2026-12-25 05:38:28.522   Installing the file.
+2026-12-25 05:38:28.524   Successfully installed the file.
+2026-12-25 05:38:28.524   -- File entry --
+2026-12-25 05:38:28.524   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.Pipes.dll
+2026-12-25 05:38:28.524   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.524   Installing the file.
+2026-12-25 05:38:28.530   Successfully installed the file.
+2026-12-25 05:38:28.530   -- File entry --
+2026-12-25 05:38:28.530   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.IO.UnmanagedMemoryStream.dll
+2026-12-25 05:38:28.530   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-25 05:38:28.530   Installing the file.
+2026-12-25 05:38:28.532   Successfully installed the file.
+2026-12-25 05:38:28.532   -- File entry --
+2026-12-25 05:38:28.532   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Linq.AsyncEnumerable.dll
+2026-12-25 05:38:28.532   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.532   Installing the file.
+2026-12-25 05:38:28.568   Successfully installed the file.
+2026-12-25 05:38:28.568   -- File entry --
+2026-12-25 05:38:28.568   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Linq.dll
+2026-12-25 05:38:28.568   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-25 05:38:28.568   Installing the file.
+2026-12-25 05:38:28.590   Successfully installed the file.
+2026-12-25 05:38:28.590   -- File entry --
+2026-12-25 05:38:28.590   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Linq.Expressions.dll
+2026-12-25 05:38:28.590   Time stamp of our file: 2026-11-19 23:59:24.000
+2026-12-25 05:38:28.590   Installing the file.
+2026-12-25 05:38:28.685   Successfully installed the file.
+2026-12-25 05:38:28.685   -- File entry --
+2026-12-25 05:38:28.685   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Linq.Parallel.dll
+2026-12-25 05:38:28.685   Time stamp of our file: 2026-11-19 23:59:24.000
+2026-12-25 05:38:28.685   Installing the file.
+2026-12-25 05:38:28.710   Successfully installed the file.
+2026-12-25 05:38:28.710   -- File entry --
+2026-12-25 05:38:28.710   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Linq.Queryable.dll
+2026-12-25 05:38:28.710   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.710   Installing the file.
+2026-12-25 05:38:28.714   Successfully installed the file.
+2026-12-25 05:38:28.714   -- File entry --
+2026-12-25 05:38:28.714   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Memory.dll
+2026-12-25 05:38:28.716   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.716   Installing the file.
+2026-12-25 05:38:28.722   Successfully installed the file.
+2026-12-25 05:38:28.722   -- File entry --
+2026-12-25 05:38:28.722   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.dll
+2026-12-25 05:38:28.722   Time stamp of our file: 2026-11-19 23:48:04.000
+2026-12-25 05:38:28.722   Installing the file.
+2026-12-25 05:38:28.726   Successfully installed the file.
+2026-12-25 05:38:28.726   -- File entry --
+2026-12-25 05:38:28.726   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Http.dll
+2026-12-25 05:38:28.726   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.726   Installing the file.
+2026-12-25 05:38:28.785   Successfully installed the file.
+2026-12-25 05:38:28.785   -- File entry --
+2026-12-25 05:38:28.785   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Http.Json.dll
+2026-12-25 05:38:28.785   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.785   Installing the file.
+2026-12-25 05:38:28.789   Successfully installed the file.
+2026-12-25 05:38:28.789   -- File entry --
+2026-12-25 05:38:28.789   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.HttpListener.dll
+2026-12-25 05:38:28.789   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.789   Installing the file.
+2026-12-25 05:38:28.809   Successfully installed the file.
+2026-12-25 05:38:28.809   -- File entry --
+2026-12-25 05:38:28.809   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Mail.dll
+2026-12-25 05:38:28.809   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.810   Installing the file.
+2026-12-25 05:38:28.826   Successfully installed the file.
+2026-12-25 05:38:28.826   -- File entry --
+2026-12-25 05:38:28.826   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.NameResolution.dll
+2026-12-25 05:38:28.826   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.826   Installing the file.
+2026-12-25 05:38:28.835   Successfully installed the file.
+2026-12-25 05:38:28.835   -- File entry --
+2026-12-25 05:38:28.835   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.NetworkInformation.dll
+2026-12-25 05:38:28.835   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.835   Installing the file.
+2026-12-25 05:38:28.841   Successfully installed the file.
+2026-12-25 05:38:28.841   -- File entry --
+2026-12-25 05:38:28.841   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Ping.dll
+2026-12-25 05:38:28.841   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-25 05:38:28.841   Installing the file.
+2026-12-25 05:38:28.845   Successfully installed the file.
+2026-12-25 05:38:28.845   -- File entry --
+2026-12-25 05:38:28.845   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Primitives.dll
+2026-12-25 05:38:28.845   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.845   Installing the file.
+2026-12-25 05:38:28.852   Successfully installed the file.
+2026-12-25 05:38:28.853   -- File entry --
+2026-12-25 05:38:28.853   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Quic.dll
+2026-12-25 05:38:28.853   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.853   Installing the file.
+2026-12-25 05:38:28.864   Successfully installed the file.
+2026-12-25 05:38:28.864   -- File entry --
+2026-12-25 05:38:28.864   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Requests.dll
+2026-12-25 05:38:28.864   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.864   Installing the file.
+2026-12-25 05:38:28.878   Successfully installed the file.
+2026-12-25 05:38:28.878   -- File entry --
+2026-12-25 05:38:28.878   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Security.dll
+2026-12-25 05:38:28.878   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.878   Installing the file.
+2026-12-25 05:38:28.901   Successfully installed the file.
+2026-12-25 05:38:28.901   -- File entry --
+2026-12-25 05:38:28.901   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.ServerSentEvents.dll
+2026-12-25 05:38:28.902   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.902   Installing the file.
+2026-12-25 05:38:28.906   Successfully installed the file.
+2026-12-25 05:38:28.906   -- File entry --
+2026-12-25 05:38:28.906   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.ServicePoint.dll
+2026-12-25 05:38:28.906   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-25 05:38:28.906   Installing the file.
+2026-12-25 05:38:28.907   Successfully installed the file.
+2026-12-25 05:38:28.907   -- File entry --
+2026-12-25 05:38:28.907   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.Sockets.dll
+2026-12-25 05:38:28.908   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.908   Installing the file.
+2026-12-25 05:38:28.926   Successfully installed the file.
+2026-12-25 05:38:28.926   -- File entry --
+2026-12-25 05:38:28.926   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.WebClient.dll
+2026-12-25 05:38:28.926   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.926   Installing the file.
+2026-12-25 05:38:28.933   Successfully installed the file.
+2026-12-25 05:38:28.933   -- File entry --
+2026-12-25 05:38:28.933   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.WebHeaderCollection.dll
+2026-12-25 05:38:28.933   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.933   Installing the file.
+2026-12-25 05:38:28.935   Successfully installed the file.
+2026-12-25 05:38:28.935   -- File entry --
+2026-12-25 05:38:28.935   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.WebProxy.dll
+2026-12-25 05:38:28.935   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.935   Installing the file.
+2026-12-25 05:38:28.937   Successfully installed the file.
+2026-12-25 05:38:28.937   -- File entry --
+2026-12-25 05:38:28.937   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.WebSockets.Client.dll
+2026-12-25 05:38:28.937   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-25 05:38:28.937   Installing the file.
+2026-12-25 05:38:28.942   Successfully installed the file.
+2026-12-25 05:38:28.942   -- File entry --
+2026-12-25 05:38:28.942   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Net.WebSockets.dll
+2026-12-25 05:38:28.942   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-25 05:38:28.942   Installing the file.
+2026-12-25 05:38:28.950   Successfully installed the file.
+2026-12-25 05:38:28.950   -- File entry --
+2026-12-25 05:38:28.950   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Numerics.dll
+2026-12-25 05:38:28.950   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:28.950   Installing the file.
+2026-12-25 05:38:28.953   Successfully installed the file.
+2026-12-25 05:38:28.953   -- File entry --
+2026-12-25 05:38:28.953   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Numerics.Tensors.dll
+2026-12-25 05:38:28.953   Time stamp of our file: 2024-10-29 02:38:12.000
+2026-12-25 05:38:28.953   Installing the file.
+2026-12-25 05:38:28.964   Successfully installed the file.
+2026-12-25 05:38:28.964   -- File entry --
+2026-12-25 05:38:28.964   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Numerics.Vectors.dll
+2026-12-25 05:38:28.964   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-25 05:38:28.964   Installing the file.
+2026-12-25 05:38:28.965   Successfully installed the file.
+2026-12-25 05:38:28.965   -- File entry --
+2026-12-25 05:38:28.965   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ObjectModel.dll
+2026-12-25 05:38:28.965   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-25 05:38:28.965   Installing the file.
+2026-12-25 05:38:28.969   Successfully installed the file.
+2026-12-25 05:38:28.969   -- File entry --
+2026-12-25 05:38:28.969   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Private.CoreLib.dll
+2026-12-25 05:38:28.969   Time stamp of our file: 2026-11-19 23:30:22.000
+2026-12-25 05:38:28.969   Installing the file.
+2026-12-25 05:38:29.441   Successfully installed the file.
+2026-12-25 05:38:29.441   -- File entry --
+2026-12-25 05:38:29.441   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Private.DataContractSerialization.dll
+2026-12-25 05:38:29.441   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-25 05:38:29.441   Installing the file.
+2026-12-25 05:38:29.507   Successfully installed the file.
+2026-12-25 05:38:29.507   -- File entry --
+2026-12-25 05:38:29.507   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Private.Uri.dll
+2026-12-25 05:38:29.507   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-25 05:38:29.507   Installing the file.
+2026-12-25 05:38:29.518   Successfully installed the file.
+2026-12-25 05:38:29.518   -- File entry --
+2026-12-25 05:38:29.518   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Private.Xml.dll
+2026-12-25 05:38:29.518   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-25 05:38:29.518   Installing the file.
+2026-12-25 05:38:29.765   Successfully installed the file.
+2026-12-25 05:38:29.765   -- File entry --
+2026-12-25 05:38:29.765   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Private.Xml.Linq.dll
+2026-12-25 05:38:29.765   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-25 05:38:29.765   Installing the file.
+2026-12-25 05:38:29.779   Successfully installed the file.
+2026-12-25 05:38:29.779   -- File entry --
+2026-12-25 05:38:29.779   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.DispatchProxy.dll
+2026-12-25 05:38:29.779   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-25 05:38:29.779   Installing the file.
+2026-12-25 05:38:29.783   Successfully installed the file.
+2026-12-25 05:38:29.783   -- File entry --
+2026-12-25 05:38:29.783   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.dll
+2026-12-25 05:38:29.783   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:29.783   Installing the file.
+2026-12-25 05:38:29.783   Successfully installed the file.
+2026-12-25 05:38:29.783   -- File entry --
+2026-12-25 05:38:29.783   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.Emit.dll
+2026-12-25 05:38:29.783   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-25 05:38:29.783   Installing the file.
+2026-12-25 05:38:29.795   Successfully installed the file.
+2026-12-25 05:38:29.795   -- File entry --
+2026-12-25 05:38:29.795   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.Emit.ILGeneration.dll
+2026-12-25 05:38:29.795   Time stamp of our file: 2026-11-19 23:44:24.000
+2026-12-25 05:38:29.795   Installing the file.
+2026-12-25 05:38:29.797   Successfully installed the file.
+2026-12-25 05:38:29.797   -- File entry --
+2026-12-25 05:38:29.797   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.Emit.Lightweight.dll
+2026-12-25 05:38:29.797   Time stamp of our file: 2026-11-19 23:44:24.000
+2026-12-25 05:38:29.797   Installing the file.
+2026-12-25 05:38:29.797   Successfully installed the file.
+2026-12-25 05:38:29.797   -- File entry --
+2026-12-25 05:38:29.797   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.Extensions.dll
+2026-12-25 05:38:29.799   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-25 05:38:29.799   Installing the file.
+2026-12-25 05:38:29.800   Successfully installed the file.
+2026-12-25 05:38:29.800   -- File entry --
+2026-12-25 05:38:29.800   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.Metadata.dll
+2026-12-25 05:38:29.800   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.800   Installing the file.
+2026-12-25 05:38:29.837   Successfully installed the file.
+2026-12-25 05:38:29.837   -- File entry --
+2026-12-25 05:38:29.837   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.Primitives.dll
+2026-12-25 05:38:29.837   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-25 05:38:29.837   Installing the file.
+2026-12-25 05:38:29.838   Successfully installed the file.
+2026-12-25 05:38:29.838   -- File entry --
+2026-12-25 05:38:29.838   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Reflection.TypeExtensions.dll
+2026-12-25 05:38:29.838   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.838   Installing the file.
+2026-12-25 05:38:29.840   Successfully installed the file.
+2026-12-25 05:38:29.840   -- File entry --
+2026-12-25 05:38:29.840   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Resources.Reader.dll
+2026-12-25 05:38:29.840   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:29.840   Installing the file.
+2026-12-25 05:38:29.842   Successfully installed the file.
+2026-12-25 05:38:29.842   -- File entry --
+2026-12-25 05:38:29.842   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Resources.ResourceManager.dll
+2026-12-25 05:38:29.842   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:29.842   Installing the file.
+2026-12-25 05:38:29.843   Successfully installed the file.
+2026-12-25 05:38:29.843   -- File entry --
+2026-12-25 05:38:29.843   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Resources.Writer.dll
+2026-12-25 05:38:29.843   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.843   Installing the file.
+2026-12-25 05:38:29.844   Successfully installed the file.
+2026-12-25 05:38:29.844   -- File entry --
+2026-12-25 05:38:29.844   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.CompilerServices.Unsafe.dll
+2026-12-25 05:38:29.846   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:29.846   Installing the file.
+2026-12-25 05:38:29.846   Successfully installed the file.
+2026-12-25 05:38:29.846   -- File entry --
+2026-12-25 05:38:29.846   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.CompilerServices.VisualC.dll
+2026-12-25 05:38:29.846   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.846   Installing the file.
+2026-12-25 05:38:29.848   Successfully installed the file.
+2026-12-25 05:38:29.848   -- File entry --
+2026-12-25 05:38:29.848   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.dll
+2026-12-25 05:38:29.848   Time stamp of our file: 2026-11-19 23:44:22.000
+2026-12-25 05:38:29.848   Installing the file.
+2026-12-25 05:38:29.850   Successfully installed the file.
+2026-12-25 05:38:29.850   -- File entry --
+2026-12-25 05:38:29.850   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Extensions.dll
+2026-12-25 05:38:29.850   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:29.850   Installing the file.
+2026-12-25 05:38:29.852   Successfully installed the file.
+2026-12-25 05:38:29.852   -- File entry --
+2026-12-25 05:38:29.852   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Handles.dll
+2026-12-25 05:38:29.852   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-25 05:38:29.852   Installing the file.
+2026-12-25 05:38:29.854   Successfully installed the file.
+2026-12-25 05:38:29.854   -- File entry --
+2026-12-25 05:38:29.854   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.InteropServices.dll
+2026-12-25 05:38:29.854   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.854   Installing the file.
+2026-12-25 05:38:29.858   Successfully installed the file.
+2026-12-25 05:38:29.858   -- File entry --
+2026-12-25 05:38:29.858   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.InteropServices.JavaScript.dll
+2026-12-25 05:38:29.858   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.858   Installing the file.
+2026-12-25 05:38:29.860   Successfully installed the file.
+2026-12-25 05:38:29.860   -- File entry --
+2026-12-25 05:38:29.860   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.InteropServices.RuntimeInformation.dll
+2026-12-25 05:38:29.860   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-25 05:38:29.860   Installing the file.
+2026-12-25 05:38:29.862   Successfully installed the file.
+2026-12-25 05:38:29.862   -- File entry --
+2026-12-25 05:38:29.862   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Intrinsics.dll
+2026-12-25 05:38:29.862   Time stamp of our file: 2026-11-19 23:44:18.000
+2026-12-25 05:38:29.862   Installing the file.
+2026-12-25 05:38:29.864   Successfully installed the file.
+2026-12-25 05:38:29.864   -- File entry --
+2026-12-25 05:38:29.864   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Loader.dll
+2026-12-25 05:38:29.864   Time stamp of our file: 2026-11-19 23:44:22.000
+2026-12-25 05:38:29.864   Installing the file.
+2026-12-25 05:38:29.866   Successfully installed the file.
+2026-12-25 05:38:29.866   -- File entry --
+2026-12-25 05:38:29.866   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Numerics.dll
+2026-12-25 05:38:29.866   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.866   Installing the file.
+2026-12-25 05:38:29.878   Successfully installed the file.
+2026-12-25 05:38:29.878   -- File entry --
+2026-12-25 05:38:29.880   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Serialization.dll
+2026-12-25 05:38:29.880   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-25 05:38:29.880   Installing the file.
+2026-12-25 05:38:29.880   Successfully installed the file.
+2026-12-25 05:38:29.880   -- File entry --
+2026-12-25 05:38:29.880   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Serialization.Formatters.dll
+2026-12-25 05:38:29.880   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.880   Installing the file.
+2026-12-25 05:38:29.886   Successfully installed the file.
+2026-12-25 05:38:29.886   -- File entry --
+2026-12-25 05:38:29.886   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Serialization.Json.dll
+2026-12-25 05:38:29.886   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-25 05:38:29.886   Installing the file.
+2026-12-25 05:38:29.886   Successfully installed the file.
+2026-12-25 05:38:29.886   -- File entry --
+2026-12-25 05:38:29.886   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Serialization.Primitives.dll
+2026-12-25 05:38:29.886   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.886   Installing the file.
+2026-12-25 05:38:29.888   Successfully installed the file.
+2026-12-25 05:38:29.888   -- File entry --
+2026-12-25 05:38:29.888   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Runtime.Serialization.Xml.dll
+2026-12-25 05:38:29.888   Time stamp of our file: 2026-11-19 23:47:54.000
+2026-12-25 05:38:29.888   Installing the file.
+2026-12-25 05:38:29.890   Successfully installed the file.
+2026-12-25 05:38:29.890   -- File entry --
+2026-12-25 05:38:29.890   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.AccessControl.dll
+2026-12-25 05:38:29.890   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.890   Installing the file.
+2026-12-25 05:38:29.897   Successfully installed the file.
+2026-12-25 05:38:29.897   -- File entry --
+2026-12-25 05:38:29.899   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Claims.dll
+2026-12-25 05:38:29.899   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-25 05:38:29.899   Installing the file.
+2026-12-25 05:38:29.905   Successfully installed the file.
+2026-12-25 05:38:29.905   -- File entry --
+2026-12-25 05:38:29.905   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.Algorithms.dll
+2026-12-25 05:38:29.905   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-25 05:38:29.905   Installing the file.
+2026-12-25 05:38:29.906   Successfully installed the file.
+2026-12-25 05:38:29.907   -- File entry --
+2026-12-25 05:38:29.907   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.Cng.dll
+2026-12-25 05:38:29.907   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-25 05:38:29.907   Installing the file.
+2026-12-25 05:38:29.907   Successfully installed the file.
+2026-12-25 05:38:29.907   -- File entry --
+2026-12-25 05:38:29.907   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.Csp.dll
+2026-12-25 05:38:29.907   Time stamp of our file: 2026-11-19 23:47:40.000
+2026-12-25 05:38:29.907   Installing the file.
+2026-12-25 05:38:29.910   Successfully installed the file.
+2026-12-25 05:38:29.910   -- File entry --
+2026-12-25 05:38:29.910   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.dll
+2026-12-25 05:38:29.910   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-25 05:38:29.910   Installing the file.
+2026-12-25 05:38:29.988   Successfully installed the file.
+2026-12-25 05:38:29.988   -- File entry --
+2026-12-25 05:38:29.988   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.Encoding.dll
+2026-12-25 05:38:29.988   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-25 05:38:29.988   Installing the file.
+2026-12-25 05:38:29.990   Successfully installed the file.
+2026-12-25 05:38:29.990   -- File entry --
+2026-12-25 05:38:29.990   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.OpenSsl.dll
+2026-12-25 05:38:29.990   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-25 05:38:29.990   Installing the file.
+2026-12-25 05:38:29.990   Successfully installed the file.
+2026-12-25 05:38:29.990   -- File entry --
+2026-12-25 05:38:29.990   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.Primitives.dll
+2026-12-25 05:38:29.990   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-25 05:38:29.990   Installing the file.
+2026-12-25 05:38:29.992   Successfully installed the file.
+2026-12-25 05:38:29.992   -- File entry --
+2026-12-25 05:38:29.992   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Cryptography.X509Certificates.dll
+2026-12-25 05:38:29.992   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-25 05:38:29.992   Installing the file.
+2026-12-25 05:38:29.994   Successfully installed the file.
+2026-12-25 05:38:29.994   -- File entry --
+2026-12-25 05:38:29.994   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.dll
+2026-12-25 05:38:29.994   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-25 05:38:29.994   Installing the file.
+2026-12-25 05:38:29.996   Successfully installed the file.
+2026-12-25 05:38:29.996   -- File entry --
+2026-12-25 05:38:29.996   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Principal.dll
+2026-12-25 05:38:29.996   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:29.996   Installing the file.
+2026-12-25 05:38:29.996   Successfully installed the file.
+2026-12-25 05:38:29.996   -- File entry --
+2026-12-25 05:38:29.996   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.Principal.Windows.dll
+2026-12-25 05:38:29.996   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-25 05:38:29.996   Installing the file.
+2026-12-25 05:38:30.004   Successfully installed the file.
+2026-12-25 05:38:30.004   -- File entry --
+2026-12-25 05:38:30.004   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Security.SecureString.dll
+2026-12-25 05:38:30.006   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:30.006   Installing the file.
+2026-12-25 05:38:30.006   Successfully installed the file.
+2026-12-25 05:38:30.006   -- File entry --
+2026-12-25 05:38:30.006   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ServiceModel.Web.dll
+2026-12-25 05:38:30.008   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-25 05:38:30.008   Installing the file.
+2026-12-25 05:38:30.008   Successfully installed the file.
+2026-12-25 05:38:30.008   -- File entry --
+2026-12-25 05:38:30.008   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ServiceProcess.dll
+2026-12-25 05:38:30.008   Time stamp of our file: 2026-11-19 23:47:42.000
+2026-12-25 05:38:30.008   Installing the file.
+2026-12-25 05:38:30.010   Successfully installed the file.
+2026-12-25 05:38:30.010   -- File entry --
+2026-12-25 05:38:30.010   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Text.Encoding.CodePages.dll
+2026-12-25 05:38:30.010   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-25 05:38:30.010   Installing the file.
+2026-12-25 05:38:30.036   Successfully installed the file.
+2026-12-25 05:38:30.036   -- File entry --
+2026-12-25 05:38:30.036   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Text.Encoding.dll
+2026-12-25 05:38:30.036   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:30.036   Installing the file.
+2026-12-25 05:38:30.038   Successfully installed the file.
+2026-12-25 05:38:30.038   -- File entry --
+2026-12-25 05:38:30.038   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Text.Encoding.Extensions.dll
+2026-12-25 05:38:30.038   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-25 05:38:30.038   Installing the file.
+2026-12-25 05:38:30.040   Successfully installed the file.
+2026-12-25 05:38:30.040   -- File entry --
+2026-12-25 05:38:30.040   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Text.Encodings.Web.dll
+2026-12-25 05:38:30.040   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-25 05:38:30.040   Installing the file.
+2026-12-25 05:38:30.044   Successfully installed the file.
+2026-12-25 05:38:30.044   -- File entry --
+2026-12-25 05:38:30.044   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Text.Json.dll
+2026-12-25 05:38:30.044   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-25 05:38:30.044   Installing the file.
+2026-12-25 05:38:30.103   Successfully installed the file.
+2026-12-25 05:38:30.103   -- File entry --
+2026-12-25 05:38:30.103   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Text.RegularExpressions.dll
+2026-12-25 05:38:30.103   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.103   Installing the file.
+2026-12-25 05:38:30.139   Successfully installed the file.
+2026-12-25 05:38:30.139   -- File entry --
+2026-12-25 05:38:30.139   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.AccessControl.dll
+2026-12-25 05:38:30.141   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.141   Installing the file.
+2026-12-25 05:38:30.143   Successfully installed the file.
+2026-12-25 05:38:30.143   -- File entry --
+2026-12-25 05:38:30.143   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Channels.dll
+2026-12-25 05:38:30.143   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.143   Installing the file.
+2026-12-25 05:38:30.149   Successfully installed the file.
+2026-12-25 05:38:30.149   -- File entry --
+2026-12-25 05:38:30.149   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.dll
+2026-12-25 05:38:30.149   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.149   Installing the file.
+2026-12-25 05:38:30.153   Successfully installed the file.
+2026-12-25 05:38:30.153   -- File entry --
+2026-12-25 05:38:30.153   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Overlapped.dll
+2026-12-25 05:38:30.153   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-25 05:38:30.153   Installing the file.
+2026-12-25 05:38:30.153   Successfully installed the file.
+2026-12-25 05:38:30.155   -- File entry --
+2026-12-25 05:38:30.155   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Tasks.Dataflow.dll
+2026-12-25 05:38:30.155   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.155   Installing the file.
+2026-12-25 05:38:30.170   Successfully installed the file.
+2026-12-25 05:38:30.170   -- File entry --
+2026-12-25 05:38:30.170   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Tasks.dll
+2026-12-25 05:38:30.170   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-25 05:38:30.170   Installing the file.
+2026-12-25 05:38:30.170   Successfully installed the file.
+2026-12-25 05:38:30.170   -- File entry --
+2026-12-25 05:38:30.170   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Tasks.Extensions.dll
+2026-12-25 05:38:30.172   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:30.172   Installing the file.
+2026-12-25 05:38:30.172   Successfully installed the file.
+2026-12-25 05:38:30.172   -- File entry --
+2026-12-25 05:38:30.172   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Tasks.Parallel.dll
+2026-12-25 05:38:30.172   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.172   Installing the file.
+2026-12-25 05:38:30.178   Successfully installed the file.
+2026-12-25 05:38:30.178   -- File entry --
+2026-12-25 05:38:30.178   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Thread.dll
+2026-12-25 05:38:30.179   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-25 05:38:30.179   Installing the file.
+2026-12-25 05:38:30.180   Successfully installed the file.
+2026-12-25 05:38:30.180   -- File entry --
+2026-12-25 05:38:30.180   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.ThreadPool.dll
+2026-12-25 05:38:30.180   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-25 05:38:30.180   Installing the file.
+2026-12-25 05:38:30.181   Successfully installed the file.
+2026-12-25 05:38:30.181   -- File entry --
+2026-12-25 05:38:30.181   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Threading.Timer.dll
+2026-12-25 05:38:30.181   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:30.181   Installing the file.
+2026-12-25 05:38:30.183   Successfully installed the file.
+2026-12-25 05:38:30.183   -- File entry --
+2026-12-25 05:38:30.183   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Transactions.dll
+2026-12-25 05:38:30.183   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-25 05:38:30.183   Installing the file.
+2026-12-25 05:38:30.184   Successfully installed the file.
+2026-12-25 05:38:30.184   -- File entry --
+2026-12-25 05:38:30.184   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Transactions.Local.dll
+2026-12-25 05:38:30.184   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.184   Installing the file.
+2026-12-25 05:38:30.204   Successfully installed the file.
+2026-12-25 05:38:30.204   -- File entry --
+2026-12-25 05:38:30.204   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.ValueTuple.dll
+2026-12-25 05:38:30.204   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:30.204   Installing the file.
+2026-12-25 05:38:30.206   Successfully installed the file.
+2026-12-25 05:38:30.206   -- File entry --
+2026-12-25 05:38:30.206   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Web.dll
+2026-12-25 05:38:30.208   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-25 05:38:30.208   Installing the file.
+2026-12-25 05:38:30.208   Successfully installed the file.
+2026-12-25 05:38:30.208   -- File entry --
+2026-12-25 05:38:30.208   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Web.HttpUtility.dll
+2026-12-25 05:38:30.208   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.208   Installing the file.
+2026-12-25 05:38:30.212   Successfully installed the file.
+2026-12-25 05:38:30.212   -- File entry --
+2026-12-25 05:38:30.212   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Windows.dll
+2026-12-25 05:38:30.212   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-25 05:38:30.212   Installing the file.
+2026-12-25 05:38:30.214   Successfully installed the file.
+2026-12-25 05:38:30.214   -- File entry --
+2026-12-25 05:38:30.214   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.dll
+2026-12-25 05:38:30.214   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-25 05:38:30.214   Installing the file.
+2026-12-25 05:38:30.214   Successfully installed the file.
+2026-12-25 05:38:30.214   -- File entry --
+2026-12-25 05:38:30.214   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.Linq.dll
+2026-12-25 05:38:30.214   Time stamp of our file: 2026-11-19 23:47:46.000
+2026-12-25 05:38:30.214   Installing the file.
+2026-12-25 05:38:30.216   Successfully installed the file.
+2026-12-25 05:38:30.216   -- File entry --
+2026-12-25 05:38:30.216   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.ReaderWriter.dll
+2026-12-25 05:38:30.216   Time stamp of our file: 2026-11-19 23:46:48.000
+2026-12-25 05:38:30.216   Installing the file.
+2026-12-25 05:38:30.218   Successfully installed the file.
+2026-12-25 05:38:30.218   -- File entry --
+2026-12-25 05:38:30.218   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.Serialization.dll
+2026-12-25 05:38:30.218   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-25 05:38:30.218   Installing the file.
+2026-12-25 05:38:30.220   Successfully installed the file.
+2026-12-25 05:38:30.220   -- File entry --
+2026-12-25 05:38:30.220   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.XDocument.dll
+2026-12-25 05:38:30.220   Time stamp of our file: 2026-11-19 23:47:46.000
+2026-12-25 05:38:30.220   Installing the file.
+2026-12-25 05:38:30.220   Successfully installed the file.
+2026-12-25 05:38:30.220   -- File entry --
+2026-12-25 05:38:30.220   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.XmlDocument.dll
+2026-12-25 05:38:30.220   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-25 05:38:30.220   Installing the file.
+2026-12-25 05:38:30.222   Successfully installed the file.
+2026-12-25 05:38:30.222   -- File entry --
+2026-12-25 05:38:30.222   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.XmlSerializer.dll
+2026-12-25 05:38:30.222   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-25 05:38:30.222   Installing the file.
+2026-12-25 05:38:30.224   Successfully installed the file.
+2026-12-25 05:38:30.224   -- File entry --
+2026-12-25 05:38:30.224   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.XPath.dll
+2026-12-25 05:38:30.224   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-25 05:38:30.224   Installing the file.
+2026-12-25 05:38:30.226   Successfully installed the file.
+2026-12-25 05:38:30.226   -- File entry --
+2026-12-25 05:38:30.226   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\System.Xml.XPath.XDocument.dll
+2026-12-25 05:38:30.226   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-25 05:38:30.226   Installing the file.
+2026-12-25 05:38:30.226   Successfully installed the file.
+2026-12-25 05:38:30.226   -- File entry --
+2026-12-25 05:38:30.228   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\WebView2Loader.dll
+2026-12-25 05:38:30.228   Time stamp of our file: 2026-01-14 10:12:50.000
+2026-12-25 05:38:30.228   Installing the file.
+2026-12-25 05:38:30.234   Successfully installed the file.
+2026-12-25 05:38:30.234   -- File entry --
+2026-12-25 05:38:30.234   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\WindowsBase.dll
+2026-12-25 05:38:30.234   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-25 05:38:30.234   Installing the file.
+2026-12-25 05:38:30.236   Successfully installed the file.
+2026-12-25 05:38:30.236   -- File entry --
+2026-12-25 05:38:30.236   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\WinRT.Runtime.dll
+2026-12-25 05:38:30.236   Time stamp of our file: 2026-07-17 08:19:36.000
+2026-12-25 05:38:30.236   Installing the file.
+2026-12-25 05:38:30.256   Successfully installed the file.
+2026-12-25 05:38:30.256   -- File entry --
+2026-12-25 05:38:30.256   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\WinUIEdit.dll
+2026-12-25 05:38:30.256   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.256   Installing the file.
+2026-12-25 05:38:30.368   Successfully installed the file.
+2026-12-25 05:38:30.368   -- File entry --
+2026-12-25 05:38:30.368   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\workloads.365.json
+2026-12-25 05:38:30.368   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:30.368   Installing the file.
+2026-12-25 05:38:30.368   Successfully installed the file.
+2026-12-25 05:38:30.368   -- File entry --
+2026-12-25 05:38:30.368   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\workloads.j32.json
+2026-12-25 05:38:30.371   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:30.371   Installing the file.
+2026-12-25 05:38:30.371   Successfully installed the file.
+2026-12-25 05:38:30.371   -- File entry --
+2026-12-25 05:38:30.371   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\workloads.json
+2026-12-25 05:38:30.373   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:30.373   Installing the file.
+2026-12-25 05:38:30.373   Successfully installed the file.
+2026-12-25 05:38:30.373   -- File entry --
+2026-12-25 05:38:30.373   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\workloads.lnl.json
+2026-12-25 05:38:30.373   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:30.373   Installing the file.
+2026-12-25 05:38:30.375   Successfully installed the file.
+2026-12-25 05:38:30.375   -- File entry --
+2026-12-25 05:38:30.375   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\workloads.qnn.json
+2026-12-25 05:38:30.375   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:30.375   Installing the file.
+2026-12-25 05:38:30.377   Successfully installed the file.
+2026-12-25 05:38:30.377   -- File entry --
+2026-12-25 05:38:30.377   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\workloads.stx.json
+2026-12-25 05:38:30.377   Time stamp of our file: 2026-06-02 18:21:26.000
+2026-12-25 05:38:30.377   Installing the file.
+2026-12-25 05:38:30.377   Successfully installed the file.
+2026-12-25 05:38:30.377   -- File entry --
+2026-12-25 05:38:30.377   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\wuceffectsi.dll
+2026-12-25 05:38:30.379   Time stamp of our file: 2026-05-28 16:27:28.000
+2026-12-25 05:38:30.379   Installing the file.
+2026-12-25 05:38:30.392   Successfully installed the file.
+2026-12-25 05:38:30.392   -- File entry --
+2026-12-25 05:38:30.392   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\af-ZA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.392   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.392   Installing the file.
+2026-12-25 05:38:30.392   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\af-ZA
+2026-12-25 05:38:30.395   Successfully installed the file.
+2026-12-25 05:38:30.395   -- File entry --
+2026-12-25 05:38:30.395   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\af-ZA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.395   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.395   Installing the file.
+2026-12-25 05:38:30.397   Successfully installed the file.
+2026-12-25 05:38:30.397   -- File entry --
+2026-12-25 05:38:30.397   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\am-ET\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.397   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.397   Installing the file.
+2026-12-25 05:38:30.397   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\am-ET
+2026-12-25 05:38:30.398   Successfully installed the file.
+2026-12-25 05:38:30.398   -- File entry --
+2026-12-25 05:38:30.398   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\am-ET\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.398   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.398   Installing the file.
+2026-12-25 05:38:30.398   Successfully installed the file.
+2026-12-25 05:38:30.398   -- File entry --
+2026-12-25 05:38:30.398   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ar-SA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.400   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.400   Installing the file.
+2026-12-25 05:38:30.400   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ar-SA
+2026-12-25 05:38:30.400   Successfully installed the file.
+2026-12-25 05:38:30.400   -- File entry --
+2026-12-25 05:38:30.400   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ar-SA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.402   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.402   Installing the file.
+2026-12-25 05:38:30.402   Successfully installed the file.
+2026-12-25 05:38:30.402   -- File entry --
+2026-12-25 05:38:30.402   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\as-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.402   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.402   Installing the file.
+2026-12-25 05:38:30.402   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\as-IN
+2026-12-25 05:38:30.404   Successfully installed the file.
+2026-12-25 05:38:30.404   -- File entry --
+2026-12-25 05:38:30.404   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\as-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.404   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.404   Installing the file.
+2026-12-25 05:38:30.406   Successfully installed the file.
+2026-12-25 05:38:30.406   -- File entry --
+2026-12-25 05:38:30.406   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\az-Latn-AZ\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.406   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.406   Installing the file.
+2026-12-25 05:38:30.406   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\az-Latn-AZ
+2026-12-25 05:38:30.408   Successfully installed the file.
+2026-12-25 05:38:30.408   -- File entry --
+2026-12-25 05:38:30.408   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\az-Latn-AZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.408   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.408   Installing the file.
+2026-12-25 05:38:30.408   Successfully installed the file.
+2026-12-25 05:38:30.408   -- File entry --
+2026-12-25 05:38:30.408   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bg-BG\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.408   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.408   Installing the file.
+2026-12-25 05:38:30.410   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bg-BG
+2026-12-25 05:38:30.410   Successfully installed the file.
+2026-12-25 05:38:30.410   -- File entry --
+2026-12-25 05:38:30.410   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bg-BG\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.410   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.410   Installing the file.
+2026-12-25 05:38:30.412   Successfully installed the file.
+2026-12-25 05:38:30.412   -- File entry --
+2026-12-25 05:38:30.412   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bn-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.412   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.412   Installing the file.
+2026-12-25 05:38:30.412   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bn-IN
+2026-12-25 05:38:30.414   Successfully installed the file.
+2026-12-25 05:38:30.414   -- File entry --
+2026-12-25 05:38:30.414   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bn-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.414   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.414   Installing the file.
+2026-12-25 05:38:30.417   Successfully installed the file.
+2026-12-25 05:38:30.417   -- File entry --
+2026-12-25 05:38:30.417   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bs-Latn-BA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.417   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.417   Installing the file.
+2026-12-25 05:38:30.417   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bs-Latn-BA
+2026-12-25 05:38:30.418   Successfully installed the file.
+2026-12-25 05:38:30.419   -- File entry --
+2026-12-25 05:38:30.419   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\bs-Latn-BA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.419   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.419   Installing the file.
+2026-12-25 05:38:30.419   Successfully installed the file.
+2026-12-25 05:38:30.419   -- File entry --
+2026-12-25 05:38:30.420   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ca-ES\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.420   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.420   Installing the file.
+2026-12-25 05:38:30.420   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ca-ES
+2026-12-25 05:38:30.421   Successfully installed the file.
+2026-12-25 05:38:30.421   -- File entry --
+2026-12-25 05:38:30.422   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ca-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.422   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.422   Installing the file.
+2026-12-25 05:38:30.423   Successfully installed the file.
+2026-12-25 05:38:30.423   -- File entry --
+2026-12-25 05:38:30.423   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ca-Es-VALENCIA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.423   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.423   Installing the file.
+2026-12-25 05:38:30.423   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ca-Es-VALENCIA
+2026-12-25 05:38:30.425   Successfully installed the file.
+2026-12-25 05:38:30.425   -- File entry --
+2026-12-25 05:38:30.425   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ca-Es-VALENCIA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.425   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.425   Installing the file.
+2026-12-25 05:38:30.426   Successfully installed the file.
+2026-12-25 05:38:30.426   -- File entry --
+2026-12-25 05:38:30.426   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\cs-CZ\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.426   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.426   Installing the file.
+2026-12-25 05:38:30.426   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\cs-CZ
+2026-12-25 05:38:30.428   Successfully installed the file.
+2026-12-25 05:38:30.428   -- File entry --
+2026-12-25 05:38:30.428   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\cs-CZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.428   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.428   Installing the file.
+2026-12-25 05:38:30.429   Successfully installed the file.
+2026-12-25 05:38:30.430   -- File entry --
+2026-12-25 05:38:30.430   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\cy-GB\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.430   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.430   Installing the file.
+2026-12-25 05:38:30.430   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\cy-GB
+2026-12-25 05:38:30.432   Successfully installed the file.
+2026-12-25 05:38:30.432   -- File entry --
+2026-12-25 05:38:30.432   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\cy-GB\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.432   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.432   Installing the file.
+2026-12-25 05:38:30.432   Successfully installed the file.
+2026-12-25 05:38:30.432   -- File entry --
+2026-12-25 05:38:30.432   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\da-DK\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.432   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.432   Installing the file.
+2026-12-25 05:38:30.434   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\da-DK
+2026-12-25 05:38:30.434   Successfully installed the file.
+2026-12-25 05:38:30.434   -- File entry --
+2026-12-25 05:38:30.434   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\da-DK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.434   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.434   Installing the file.
+2026-12-25 05:38:30.436   Successfully installed the file.
+2026-12-25 05:38:30.436   -- File entry --
+2026-12-25 05:38:30.436   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\de-DE\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.436   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.436   Installing the file.
+2026-12-25 05:38:30.436   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\de-DE
+2026-12-25 05:38:30.438   Successfully installed the file.
+2026-12-25 05:38:30.438   -- File entry --
+2026-12-25 05:38:30.438   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\de-DE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.438   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.438   Installing the file.
+2026-12-25 05:38:30.440   Successfully installed the file.
+2026-12-25 05:38:30.440   -- File entry --
+2026-12-25 05:38:30.440   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\el-GR\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.440   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.440   Installing the file.
+2026-12-25 05:38:30.440   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\el-GR
+2026-12-25 05:38:30.442   Successfully installed the file.
+2026-12-25 05:38:30.442   -- File entry --
+2026-12-25 05:38:30.442   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\el-GR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.442   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.442   Installing the file.
+2026-12-25 05:38:30.442   Successfully installed the file.
+2026-12-25 05:38:30.442   -- File entry --
+2026-12-25 05:38:30.442   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\en-GB\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.442   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.442   Installing the file.
+2026-12-25 05:38:30.444   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\en-GB
+2026-12-25 05:38:30.444   Successfully installed the file.
+2026-12-25 05:38:30.444   -- File entry --
+2026-12-25 05:38:30.444   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\en-GB\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.446   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.446   Installing the file.
+2026-12-25 05:38:30.446   Successfully installed the file.
+2026-12-25 05:38:30.446   -- File entry --
+2026-12-25 05:38:30.446   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\en-us\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.446   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.446   Installing the file.
+2026-12-25 05:38:30.446   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\en-us
+2026-12-25 05:38:30.448   Successfully installed the file.
+2026-12-25 05:38:30.448   -- File entry --
+2026-12-25 05:38:30.448   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\en-us\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.448   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.448   Installing the file.
+2026-12-25 05:38:30.450   Successfully installed the file.
+2026-12-25 05:38:30.450   -- File entry --
+2026-12-25 05:38:30.450   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\es-ES\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.450   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.450   Installing the file.
+2026-12-25 05:38:30.450   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\es-ES
+2026-12-25 05:38:30.452   Successfully installed the file.
+2026-12-25 05:38:30.452   -- File entry --
+2026-12-25 05:38:30.452   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\es-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.452   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.452   Installing the file.
+2026-12-25 05:38:30.452   Successfully installed the file.
+2026-12-25 05:38:30.452   -- File entry --
+2026-12-25 05:38:30.452   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\es-MX\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.452   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.454   Installing the file.
+2026-12-25 05:38:30.454   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\es-MX
+2026-12-25 05:38:30.454   Successfully installed the file.
+2026-12-25 05:38:30.454   -- File entry --
+2026-12-25 05:38:30.454   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\es-MX\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.454   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.454   Installing the file.
+2026-12-25 05:38:30.456   Successfully installed the file.
+2026-12-25 05:38:30.456   -- File entry --
+2026-12-25 05:38:30.456   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\et-EE\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.456   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.456   Installing the file.
+2026-12-25 05:38:30.456   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\et-EE
+2026-12-25 05:38:30.458   Successfully installed the file.
+2026-12-25 05:38:30.458   -- File entry --
+2026-12-25 05:38:30.458   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\et-EE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.458   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.458   Installing the file.
+2026-12-25 05:38:30.460   Successfully installed the file.
+2026-12-25 05:38:30.460   -- File entry --
+2026-12-25 05:38:30.460   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\eu-ES\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.460   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.460   Installing the file.
+2026-12-25 05:38:30.460   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\eu-ES
+2026-12-25 05:38:30.462   Successfully installed the file.
+2026-12-25 05:38:30.462   -- File entry --
+2026-12-25 05:38:30.462   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\eu-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.462   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.462   Installing the file.
+2026-12-25 05:38:30.462   Successfully installed the file.
+2026-12-25 05:38:30.462   -- File entry --
+2026-12-25 05:38:30.462   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fa-IR\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.462   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.462   Installing the file.
+2026-12-25 05:38:30.464   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fa-IR
+2026-12-25 05:38:30.464   Successfully installed the file.
+2026-12-25 05:38:30.464   -- File entry --
+2026-12-25 05:38:30.464   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fa-IR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.464   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.464   Installing the file.
+2026-12-25 05:38:30.466   Successfully installed the file.
+2026-12-25 05:38:30.466   -- File entry --
+2026-12-25 05:38:30.466   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fi-FI\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.466   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.466   Installing the file.
+2026-12-25 05:38:30.466   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fi-FI
+2026-12-25 05:38:30.468   Successfully installed the file.
+2026-12-25 05:38:30.468   -- File entry --
+2026-12-25 05:38:30.468   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fi-FI\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.468   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.468   Installing the file.
+2026-12-25 05:38:30.470   Successfully installed the file.
+2026-12-25 05:38:30.470   -- File entry --
+2026-12-25 05:38:30.470   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fil-PH\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.470   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.470   Installing the file.
+2026-12-25 05:38:30.470   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fil-PH
+2026-12-25 05:38:30.472   Successfully installed the file.
+2026-12-25 05:38:30.472   -- File entry --
+2026-12-25 05:38:30.472   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fil-PH\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.472   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.472   Installing the file.
+2026-12-25 05:38:30.472   Successfully installed the file.
+2026-12-25 05:38:30.472   -- File entry --
+2026-12-25 05:38:30.472   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fr-CA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.472   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.472   Installing the file.
+2026-12-25 05:38:30.472   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fr-CA
+2026-12-25 05:38:30.474   Successfully installed the file.
+2026-12-25 05:38:30.474   -- File entry --
+2026-12-25 05:38:30.474   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fr-CA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.474   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.474   Installing the file.
+2026-12-25 05:38:30.476   Successfully installed the file.
+2026-12-25 05:38:30.476   -- File entry --
+2026-12-25 05:38:30.476   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fr-FR\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.476   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.476   Installing the file.
+2026-12-25 05:38:30.476   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fr-FR
+2026-12-25 05:38:30.478   Successfully installed the file.
+2026-12-25 05:38:30.478   -- File entry --
+2026-12-25 05:38:30.478   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\fr-FR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.478   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.478   Installing the file.
+2026-12-25 05:38:30.480   Successfully installed the file.
+2026-12-25 05:38:30.480   -- File entry --
+2026-12-25 05:38:30.480   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ga-IE\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.480   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.480   Installing the file.
+2026-12-25 05:38:30.480   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ga-IE
+2026-12-25 05:38:30.482   Successfully installed the file.
+2026-12-25 05:38:30.482   -- File entry --
+2026-12-25 05:38:30.482   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ga-IE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.482   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.482   Installing the file.
+2026-12-25 05:38:30.482   Successfully installed the file.
+2026-12-25 05:38:30.482   -- File entry --
+2026-12-25 05:38:30.482   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gd-gb\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.482   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.482   Installing the file.
+2026-12-25 05:38:30.482   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gd-gb
+2026-12-25 05:38:30.484   Successfully installed the file.
+2026-12-25 05:38:30.484   -- File entry --
+2026-12-25 05:38:30.484   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gd-gb\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.484   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.484   Installing the file.
+2026-12-25 05:38:30.486   Successfully installed the file.
+2026-12-25 05:38:30.486   -- File entry --
+2026-12-25 05:38:30.486   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gl-ES\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.486   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.486   Installing the file.
+2026-12-25 05:38:30.486   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gl-ES
+2026-12-25 05:38:30.488   Successfully installed the file.
+2026-12-25 05:38:30.488   -- File entry --
+2026-12-25 05:38:30.488   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gl-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.488   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.488   Installing the file.
+2026-12-25 05:38:30.490   Successfully installed the file.
+2026-12-25 05:38:30.490   -- File entry --
+2026-12-25 05:38:30.490   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gu-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.490   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.490   Installing the file.
+2026-12-25 05:38:30.490   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gu-IN
+2026-12-25 05:38:30.490   Successfully installed the file.
+2026-12-25 05:38:30.492   -- File entry --
+2026-12-25 05:38:30.492   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\gu-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.492   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.492   Installing the file.
+2026-12-25 05:38:30.492   Successfully installed the file.
+2026-12-25 05:38:30.492   -- File entry --
+2026-12-25 05:38:30.492   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\he-IL\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.492   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.492   Installing the file.
+2026-12-25 05:38:30.492   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\he-IL
+2026-12-25 05:38:30.493   Successfully installed the file.
+2026-12-25 05:38:30.493   -- File entry --
+2026-12-25 05:38:30.493   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\he-IL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.493   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.493   Installing the file.
+2026-12-25 05:38:30.495   Successfully installed the file.
+2026-12-25 05:38:30.495   -- File entry --
+2026-12-25 05:38:30.495   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hi-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.495   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.495   Installing the file.
+2026-12-25 05:38:30.495   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hi-IN
+2026-12-25 05:38:30.497   Successfully installed the file.
+2026-12-25 05:38:30.497   -- File entry --
+2026-12-25 05:38:30.497   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hi-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.497   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.497   Installing the file.
+2026-12-25 05:38:30.499   Successfully installed the file.
+2026-12-25 05:38:30.499   -- File entry --
+2026-12-25 05:38:30.499   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hr-HR\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.499   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.499   Installing the file.
+2026-12-25 05:38:30.499   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hr-HR
+2026-12-25 05:38:30.499   Successfully installed the file.
+2026-12-25 05:38:30.499   -- File entry --
+2026-12-25 05:38:30.501   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hr-HR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.501   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.501   Installing the file.
+2026-12-25 05:38:30.501   Successfully installed the file.
+2026-12-25 05:38:30.501   -- File entry --
+2026-12-25 05:38:30.501   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hu-HU\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.501   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.501   Installing the file.
+2026-12-25 05:38:30.501   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hu-HU
+2026-12-25 05:38:30.503   Successfully installed the file.
+2026-12-25 05:38:30.503   -- File entry --
+2026-12-25 05:38:30.503   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hu-HU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.503   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.503   Installing the file.
+2026-12-25 05:38:30.505   Successfully installed the file.
+2026-12-25 05:38:30.505   -- File entry --
+2026-12-25 05:38:30.505   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hy-AM\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.505   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.505   Installing the file.
+2026-12-25 05:38:30.505   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hy-AM
+2026-12-25 05:38:30.507   Successfully installed the file.
+2026-12-25 05:38:30.507   -- File entry --
+2026-12-25 05:38:30.507   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\hy-AM\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.507   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.507   Installing the file.
+2026-12-25 05:38:30.509   Successfully installed the file.
+2026-12-25 05:38:30.509   -- File entry --
+2026-12-25 05:38:30.509   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\id-ID\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.509   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.509   Installing the file.
+2026-12-25 05:38:30.509   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\id-ID
+2026-12-25 05:38:30.511   Successfully installed the file.
+2026-12-25 05:38:30.511   -- File entry --
+2026-12-25 05:38:30.511   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\id-ID\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.511   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.511   Installing the file.
+2026-12-25 05:38:30.511   Successfully installed the file.
+2026-12-25 05:38:30.511   -- File entry --
+2026-12-25 05:38:30.511   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\is-IS\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.511   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.511   Installing the file.
+2026-12-25 05:38:30.511   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\is-IS
+2026-12-25 05:38:30.513   Successfully installed the file.
+2026-12-25 05:38:30.513   -- File entry --
+2026-12-25 05:38:30.513   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\is-IS\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.513   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.513   Installing the file.
+2026-12-25 05:38:30.515   Successfully installed the file.
+2026-12-25 05:38:30.515   -- File entry --
+2026-12-25 05:38:30.515   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\it-IT\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.515   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.515   Installing the file.
+2026-12-25 05:38:30.515   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\it-IT
+2026-12-25 05:38:30.517   Successfully installed the file.
+2026-12-25 05:38:30.517   -- File entry --
+2026-12-25 05:38:30.517   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\it-IT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.517   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.517   Installing the file.
+2026-12-25 05:38:30.519   Successfully installed the file.
+2026-12-25 05:38:30.519   -- File entry --
+2026-12-25 05:38:30.519   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ja-JP\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.519   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.519   Installing the file.
+2026-12-25 05:38:30.519   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ja-JP
+2026-12-25 05:38:30.520   Successfully installed the file.
+2026-12-25 05:38:30.520   -- File entry --
+2026-12-25 05:38:30.521   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ja-JP\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.521   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.521   Installing the file.
+2026-12-25 05:38:30.522   Successfully installed the file.
+2026-12-25 05:38:30.522   -- File entry --
+2026-12-25 05:38:30.522   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ka-GE\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.522   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.522   Installing the file.
+2026-12-25 05:38:30.522   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ka-GE
+2026-12-25 05:38:30.524   Successfully installed the file.
+2026-12-25 05:38:30.524   -- File entry --
+2026-12-25 05:38:30.524   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ka-GE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.524   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.524   Installing the file.
+2026-12-25 05:38:30.525   Successfully installed the file.
+2026-12-25 05:38:30.525   -- File entry --
+2026-12-25 05:38:30.525   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kk-KZ\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.525   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.525   Installing the file.
+2026-12-25 05:38:30.525   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kk-KZ
+2026-12-25 05:38:30.527   Successfully installed the file.
+2026-12-25 05:38:30.527   -- File entry --
+2026-12-25 05:38:30.527   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kk-KZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.527   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.527   Installing the file.
+2026-12-25 05:38:30.529   Successfully installed the file.
+2026-12-25 05:38:30.529   -- File entry --
+2026-12-25 05:38:30.529   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\km-KH\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.529   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.529   Installing the file.
+2026-12-25 05:38:30.529   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\km-KH
+2026-12-25 05:38:30.531   Successfully installed the file.
+2026-12-25 05:38:30.531   -- File entry --
+2026-12-25 05:38:30.531   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\km-KH\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.531   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.531   Installing the file.
+2026-12-25 05:38:30.531   Successfully installed the file.
+2026-12-25 05:38:30.531   -- File entry --
+2026-12-25 05:38:30.531   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kn-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.531   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.531   Installing the file.
+2026-12-25 05:38:30.531   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kn-IN
+2026-12-25 05:38:30.533   Successfully installed the file.
+2026-12-25 05:38:30.533   -- File entry --
+2026-12-25 05:38:30.533   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kn-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.533   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.533   Installing the file.
+2026-12-25 05:38:30.535   Successfully installed the file.
+2026-12-25 05:38:30.535   -- File entry --
+2026-12-25 05:38:30.535   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ko-KR\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.535   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.535   Installing the file.
+2026-12-25 05:38:30.535   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ko-KR
+2026-12-25 05:38:30.537   Successfully installed the file.
+2026-12-25 05:38:30.537   -- File entry --
+2026-12-25 05:38:30.537   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ko-KR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.537   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.537   Installing the file.
+2026-12-25 05:38:30.539   Successfully installed the file.
+2026-12-25 05:38:30.539   -- File entry --
+2026-12-25 05:38:30.539   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kok-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.539   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.539   Installing the file.
+2026-12-25 05:38:30.539   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kok-IN
+2026-12-25 05:38:30.541   Successfully installed the file.
+2026-12-25 05:38:30.541   -- File entry --
+2026-12-25 05:38:30.541   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\kok-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.543   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.543   Installing the file.
+2026-12-25 05:38:30.543   Successfully installed the file.
+2026-12-25 05:38:30.543   -- File entry --
+2026-12-25 05:38:30.543   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lb-LU\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.543   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.543   Installing the file.
+2026-12-25 05:38:30.545   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lb-LU
+2026-12-25 05:38:30.547   Successfully installed the file.
+2026-12-25 05:38:30.547   -- File entry --
+2026-12-25 05:38:30.547   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lb-LU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.547   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.547   Installing the file.
+2026-12-25 05:38:30.547   Successfully installed the file.
+2026-12-25 05:38:30.547   -- File entry --
+2026-12-25 05:38:30.549   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lo-LA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.549   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.549   Installing the file.
+2026-12-25 05:38:30.549   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lo-LA
+2026-12-25 05:38:30.551   Successfully installed the file.
+2026-12-25 05:38:30.551   -- File entry --
+2026-12-25 05:38:30.551   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lo-LA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.551   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.551   Installing the file.
+2026-12-25 05:38:30.553   Successfully installed the file.
+2026-12-25 05:38:30.553   -- File entry --
+2026-12-25 05:38:30.553   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lt-LT\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.553   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.553   Installing the file.
+2026-12-25 05:38:30.553   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lt-LT
+2026-12-25 05:38:30.555   Successfully installed the file.
+2026-12-25 05:38:30.555   -- File entry --
+2026-12-25 05:38:30.555   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lt-LT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.555   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.555   Installing the file.
+2026-12-25 05:38:30.557   Successfully installed the file.
+2026-12-25 05:38:30.557   -- File entry --
+2026-12-25 05:38:30.557   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lv-LV\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.557   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.557   Installing the file.
+2026-12-25 05:38:30.557   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lv-LV
+2026-12-25 05:38:30.559   Successfully installed the file.
+2026-12-25 05:38:30.559   -- File entry --
+2026-12-25 05:38:30.559   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\lv-LV\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.559   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.559   Installing the file.
+2026-12-25 05:38:30.561   Successfully installed the file.
+2026-12-25 05:38:30.561   -- File entry --
+2026-12-25 05:38:30.561   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mi-NZ\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.561   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.561   Installing the file.
+2026-12-25 05:38:30.561   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mi-NZ
+2026-12-25 05:38:30.563   Successfully installed the file.
+2026-12-25 05:38:30.563   -- File entry --
+2026-12-25 05:38:30.563   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mi-NZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.563   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.563   Installing the file.
+2026-12-25 05:38:30.563   Successfully installed the file.
+2026-12-25 05:38:30.563   -- File entry --
+2026-12-25 05:38:30.563   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml\Assets\map.html
+2026-12-25 05:38:30.563   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.563   Installing the file.
+2026-12-25 05:38:30.565   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml
+2026-12-25 05:38:30.565   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml\Assets
+2026-12-25 05:38:30.567   Successfully installed the file.
+2026-12-25 05:38:30.567   -- File entry --
+2026-12-25 05:38:30.567   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\Microsoft.UI.Xaml\Assets\NoiseAsset_256x256_PNG.png
+2026-12-25 05:38:30.567   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.567   Installing the file.
+2026-12-25 05:38:30.567   Successfully installed the file.
+2026-12-25 05:38:30.567   -- File entry --
+2026-12-25 05:38:30.567   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mk-MK\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.567   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.567   Installing the file.
+2026-12-25 05:38:30.567   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mk-MK
+2026-12-25 05:38:30.569   Successfully installed the file.
+2026-12-25 05:38:30.569   -- File entry --
+2026-12-25 05:38:30.569   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mk-MK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.569   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.569   Installing the file.
+2026-12-25 05:38:30.571   Successfully installed the file.
+2026-12-25 05:38:30.571   -- File entry --
+2026-12-25 05:38:30.571   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ml-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.571   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.571   Installing the file.
+2026-12-25 05:38:30.571   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ml-IN
+2026-12-25 05:38:30.573   Successfully installed the file.
+2026-12-25 05:38:30.573   -- File entry --
+2026-12-25 05:38:30.573   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ml-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.573   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.573   Installing the file.
+2026-12-25 05:38:30.575   Successfully installed the file.
+2026-12-25 05:38:30.575   -- File entry --
+2026-12-25 05:38:30.575   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mr-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.575   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.575   Installing the file.
+2026-12-25 05:38:30.575   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mr-IN
+2026-12-25 05:38:30.577   Successfully installed the file.
+2026-12-25 05:38:30.577   -- File entry --
+2026-12-25 05:38:30.577   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mr-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.577   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.577   Installing the file.
+2026-12-25 05:38:30.579   Successfully installed the file.
+2026-12-25 05:38:30.579   -- File entry --
+2026-12-25 05:38:30.579   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ms-MY\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.579   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.579   Installing the file.
+2026-12-25 05:38:30.579   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ms-MY
+2026-12-25 05:38:30.581   Successfully installed the file.
+2026-12-25 05:38:30.581   -- File entry --
+2026-12-25 05:38:30.581   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ms-MY\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.581   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.581   Installing the file.
+2026-12-25 05:38:30.581   Successfully installed the file.
+2026-12-25 05:38:30.581   -- File entry --
+2026-12-25 05:38:30.581   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mt-MT\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.583   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.583   Installing the file.
+2026-12-25 05:38:30.583   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mt-MT
+2026-12-25 05:38:30.583   Successfully installed the file.
+2026-12-25 05:38:30.583   -- File entry --
+2026-12-25 05:38:30.583   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\mt-MT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.583   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.585   Installing the file.
+2026-12-25 05:38:30.585   Successfully installed the file.
+2026-12-25 05:38:30.585   -- File entry --
+2026-12-25 05:38:30.585   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nb-NO\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.585   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.585   Installing the file.
+2026-12-25 05:38:30.585   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nb-NO
+2026-12-25 05:38:30.587   Successfully installed the file.
+2026-12-25 05:38:30.587   -- File entry --
+2026-12-25 05:38:30.587   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nb-NO\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.587   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.587   Installing the file.
+2026-12-25 05:38:30.589   Successfully installed the file.
+2026-12-25 05:38:30.589   -- File entry --
+2026-12-25 05:38:30.589   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ne-NP\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.589   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.589   Installing the file.
+2026-12-25 05:38:30.589   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ne-NP
+2026-12-25 05:38:30.591   Successfully installed the file.
+2026-12-25 05:38:30.591   -- File entry --
+2026-12-25 05:38:30.591   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ne-NP\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.591   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.591   Installing the file.
+2026-12-25 05:38:30.593   Successfully installed the file.
+2026-12-25 05:38:30.593   -- File entry --
+2026-12-25 05:38:30.593   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nl-NL\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.593   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.593   Installing the file.
+2026-12-25 05:38:30.593   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nl-NL
+2026-12-25 05:38:30.595   Successfully installed the file.
+2026-12-25 05:38:30.595   -- File entry --
+2026-12-25 05:38:30.595   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nl-NL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.595   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.595   Installing the file.
+2026-12-25 05:38:30.595   Successfully installed the file.
+2026-12-25 05:38:30.597   -- File entry --
+2026-12-25 05:38:30.597   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nn-NO\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.597   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.597   Installing the file.
+2026-12-25 05:38:30.597   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nn-NO
+2026-12-25 05:38:30.597   Successfully installed the file.
+2026-12-25 05:38:30.597   -- File entry --
+2026-12-25 05:38:30.597   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\nn-NO\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.599   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.599   Installing the file.
+2026-12-25 05:38:30.599   Successfully installed the file.
+2026-12-25 05:38:30.599   -- File entry --
+2026-12-25 05:38:30.599   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\or-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.599   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.599   Installing the file.
+2026-12-25 05:38:30.599   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\or-IN
+2026-12-25 05:38:30.601   Successfully installed the file.
+2026-12-25 05:38:30.601   -- File entry --
+2026-12-25 05:38:30.601   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\or-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.601   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.601   Installing the file.
+2026-12-25 05:38:30.603   Successfully installed the file.
+2026-12-25 05:38:30.603   -- File entry --
+2026-12-25 05:38:30.603   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pa-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.603   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.603   Installing the file.
+2026-12-25 05:38:30.603   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pa-IN
+2026-12-25 05:38:30.604   Successfully installed the file.
+2026-12-25 05:38:30.604   -- File entry --
+2026-12-25 05:38:30.604   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pa-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.604   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.604   Installing the file.
+2026-12-25 05:38:30.606   Successfully installed the file.
+2026-12-25 05:38:30.606   -- File entry --
+2026-12-25 05:38:30.606   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pl-PL\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.606   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.606   Installing the file.
+2026-12-25 05:38:30.606   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pl-PL
+2026-12-25 05:38:30.608   Successfully installed the file.
+2026-12-25 05:38:30.608   -- File entry --
+2026-12-25 05:38:30.608   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pl-PL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.608   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.608   Installing the file.
+2026-12-25 05:38:30.608   Successfully installed the file.
+2026-12-25 05:38:30.610   -- File entry --
+2026-12-25 05:38:30.610   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pt-BR\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.610   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.610   Installing the file.
+2026-12-25 05:38:30.610   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pt-BR
+2026-12-25 05:38:30.612   Successfully installed the file.
+2026-12-25 05:38:30.612   -- File entry --
+2026-12-25 05:38:30.612   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pt-BR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.612   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.612   Installing the file.
+2026-12-25 05:38:30.612   Successfully installed the file.
+2026-12-25 05:38:30.612   -- File entry --
+2026-12-25 05:38:30.612   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pt-PT\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.612   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.612   Installing the file.
+2026-12-25 05:38:30.612   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pt-PT
+2026-12-25 05:38:30.614   Successfully installed the file.
+2026-12-25 05:38:30.614   -- File entry --
+2026-12-25 05:38:30.614   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\pt-PT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.614   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.614   Installing the file.
+2026-12-25 05:38:30.616   Successfully installed the file.
+2026-12-25 05:38:30.616   -- File entry --
+2026-12-25 05:38:30.616   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\quz-PE\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.616   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.616   Installing the file.
+2026-12-25 05:38:30.616   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\quz-PE
+2026-12-25 05:38:30.619   Successfully installed the file.
+2026-12-25 05:38:30.619   -- File entry --
+2026-12-25 05:38:30.619   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\quz-PE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.619   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.619   Installing the file.
+2026-12-25 05:38:30.620   Successfully installed the file.
+2026-12-25 05:38:30.620   -- File entry --
+2026-12-25 05:38:30.620   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ro-RO\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.620   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.620   Installing the file.
+2026-12-25 05:38:30.620   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ro-RO
+2026-12-25 05:38:30.622   Successfully installed the file.
+2026-12-25 05:38:30.622   -- File entry --
+2026-12-25 05:38:30.622   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ro-RO\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.622   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.622   Installing the file.
+2026-12-25 05:38:30.622   Successfully installed the file.
+2026-12-25 05:38:30.622   -- File entry --
+2026-12-25 05:38:30.622   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ru-RU\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.624   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.624   Installing the file.
+2026-12-25 05:38:30.624   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ru-RU
+2026-12-25 05:38:30.624   Successfully installed the file.
+2026-12-25 05:38:30.624   -- File entry --
+2026-12-25 05:38:30.624   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ru-RU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.626   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.626   Installing the file.
+2026-12-25 05:38:30.626   Successfully installed the file.
+2026-12-25 05:38:30.626   -- File entry --
+2026-12-25 05:38:30.626   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sk-SK\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.626   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.626   Installing the file.
+2026-12-25 05:38:30.626   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sk-SK
+2026-12-25 05:38:30.628   Successfully installed the file.
+2026-12-25 05:38:30.628   -- File entry --
+2026-12-25 05:38:30.628   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sk-SK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.628   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.628   Installing the file.
+2026-12-25 05:38:30.630   Successfully installed the file.
+2026-12-25 05:38:30.630   -- File entry --
+2026-12-25 05:38:30.630   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sl-SI\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.630   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.630   Installing the file.
+2026-12-25 05:38:30.630   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sl-SI
+2026-12-25 05:38:30.632   Successfully installed the file.
+2026-12-25 05:38:30.632   -- File entry --
+2026-12-25 05:38:30.632   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sl-SI\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.632   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.632   Installing the file.
+2026-12-25 05:38:30.632   Successfully installed the file.
+2026-12-25 05:38:30.632   -- File entry --
+2026-12-25 05:38:30.632   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sq-AL\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.634   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.634   Installing the file.
+2026-12-25 05:38:30.634   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sq-AL
+2026-12-25 05:38:30.636   Successfully installed the file.
+2026-12-25 05:38:30.636   -- File entry --
+2026-12-25 05:38:30.636   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sq-AL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.636   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.636   Installing the file.
+2026-12-25 05:38:30.636   Successfully installed the file.
+2026-12-25 05:38:30.636   -- File entry --
+2026-12-25 05:38:30.636   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Cyrl-BA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.636   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.636   Installing the file.
+2026-12-25 05:38:30.636   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Cyrl-BA
+2026-12-25 05:38:30.638   Successfully installed the file.
+2026-12-25 05:38:30.638   -- File entry --
+2026-12-25 05:38:30.638   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Cyrl-BA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.638   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.638   Installing the file.
+2026-12-25 05:38:30.640   Successfully installed the file.
+2026-12-25 05:38:30.640   -- File entry --
+2026-12-25 05:38:30.640   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Cyrl-RS\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.640   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.640   Installing the file.
+2026-12-25 05:38:30.641   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Cyrl-RS
+2026-12-25 05:38:30.642   Successfully installed the file.
+2026-12-25 05:38:30.642   -- File entry --
+2026-12-25 05:38:30.642   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Cyrl-RS\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.642   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.642   Installing the file.
+2026-12-25 05:38:30.643   Successfully installed the file.
+2026-12-25 05:38:30.643   -- File entry --
+2026-12-25 05:38:30.643   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Latn-RS\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.643   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.643   Installing the file.
+2026-12-25 05:38:30.643   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Latn-RS
+2026-12-25 05:38:30.645   Successfully installed the file.
+2026-12-25 05:38:30.645   -- File entry --
+2026-12-25 05:38:30.645   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sr-Latn-RS\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.645   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.645   Installing the file.
+2026-12-25 05:38:30.646   Successfully installed the file.
+2026-12-25 05:38:30.646   -- File entry --
+2026-12-25 05:38:30.646   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sv-SE\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.646   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.646   Installing the file.
+2026-12-25 05:38:30.646   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sv-SE
+2026-12-25 05:38:30.650   Successfully installed the file.
+2026-12-25 05:38:30.650   -- File entry --
+2026-12-25 05:38:30.650   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\sv-SE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.650   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.650   Installing the file.
+2026-12-25 05:38:30.651   Successfully installed the file.
+2026-12-25 05:38:30.652   -- File entry --
+2026-12-25 05:38:30.652   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ta-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.652   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.652   Installing the file.
+2026-12-25 05:38:30.652   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ta-IN
+2026-12-25 05:38:30.652   Successfully installed the file.
+2026-12-25 05:38:30.654   -- File entry --
+2026-12-25 05:38:30.654   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ta-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.654   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.654   Installing the file.
+2026-12-25 05:38:30.654   Successfully installed the file.
+2026-12-25 05:38:30.654   -- File entry --
+2026-12-25 05:38:30.654   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\te-IN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.654   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.654   Installing the file.
+2026-12-25 05:38:30.654   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\te-IN
+2026-12-25 05:38:30.656   Successfully installed the file.
+2026-12-25 05:38:30.656   -- File entry --
+2026-12-25 05:38:30.656   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\te-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.656   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.656   Installing the file.
+2026-12-25 05:38:30.658   Successfully installed the file.
+2026-12-25 05:38:30.658   -- File entry --
+2026-12-25 05:38:30.658   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\th-TH\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.658   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.658   Installing the file.
+2026-12-25 05:38:30.658   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\th-TH
+2026-12-25 05:38:30.660   Successfully installed the file.
+2026-12-25 05:38:30.660   -- File entry --
+2026-12-25 05:38:30.660   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\th-TH\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.660   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.660   Installing the file.
+2026-12-25 05:38:30.660   Successfully installed the file.
+2026-12-25 05:38:30.662   -- File entry --
+2026-12-25 05:38:30.662   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\tr-TR\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.662   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.662   Installing the file.
+2026-12-25 05:38:30.662   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\tr-TR
+2026-12-25 05:38:30.662   Successfully installed the file.
+2026-12-25 05:38:30.662   -- File entry --
+2026-12-25 05:38:30.664   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\tr-TR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.664   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.664   Installing the file.
+2026-12-25 05:38:30.664   Successfully installed the file.
+2026-12-25 05:38:30.664   -- File entry --
+2026-12-25 05:38:30.664   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\tt-RU\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.664   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.664   Installing the file.
+2026-12-25 05:38:30.664   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\tt-RU
+2026-12-25 05:38:30.666   Successfully installed the file.
+2026-12-25 05:38:30.666   -- File entry --
+2026-12-25 05:38:30.666   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\tt-RU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.666   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.666   Installing the file.
+2026-12-25 05:38:30.668   Successfully installed the file.
+2026-12-25 05:38:30.668   -- File entry --
+2026-12-25 05:38:30.668   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ug-CN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.668   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.668   Installing the file.
+2026-12-25 05:38:30.668   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ug-CN
+2026-12-25 05:38:30.670   Successfully installed the file.
+2026-12-25 05:38:30.670   -- File entry --
+2026-12-25 05:38:30.670   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ug-CN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.670   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.670   Installing the file.
+2026-12-25 05:38:30.672   Successfully installed the file.
+2026-12-25 05:38:30.672   -- File entry --
+2026-12-25 05:38:30.672   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\uk-UA\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.672   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.672   Installing the file.
+2026-12-25 05:38:30.672   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\uk-UA
+2026-12-25 05:38:30.674   Successfully installed the file.
+2026-12-25 05:38:30.674   -- File entry --
+2026-12-25 05:38:30.674   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\uk-UA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.674   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.674   Installing the file.
+2026-12-25 05:38:30.674   Successfully installed the file.
+2026-12-25 05:38:30.674   -- File entry --
+2026-12-25 05:38:30.674   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ur-PK\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.674   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.674   Installing the file.
+2026-12-25 05:38:30.674   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ur-PK
+2026-12-25 05:38:30.676   Successfully installed the file.
+2026-12-25 05:38:30.676   -- File entry --
+2026-12-25 05:38:30.676   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\ur-PK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.676   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.676   Installing the file.
+2026-12-25 05:38:30.678   Successfully installed the file.
+2026-12-25 05:38:30.678   -- File entry --
+2026-12-25 05:38:30.678   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\uz-Latn-UZ\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.678   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.678   Installing the file.
+2026-12-25 05:38:30.678   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\uz-Latn-UZ
+2026-12-25 05:38:30.680   Successfully installed the file.
+2026-12-25 05:38:30.680   -- File entry --
+2026-12-25 05:38:30.680   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\uz-Latn-UZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.680   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.680   Installing the file.
+2026-12-25 05:38:30.680   Successfully installed the file.
+2026-12-25 05:38:30.680   -- File entry --
+2026-12-25 05:38:30.680   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\vi-VN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.680   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.680   Installing the file.
+2026-12-25 05:38:30.682   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\vi-VN
+2026-12-25 05:38:30.682   Successfully installed the file.
+2026-12-25 05:38:30.682   -- File entry --
+2026-12-25 05:38:30.684   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\vi-VN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.684   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.684   Installing the file.
+2026-12-25 05:38:30.684   Successfully installed the file.
+2026-12-25 05:38:30.684   -- File entry --
+2026-12-25 05:38:30.684   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\zh-CN\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.684   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.684   Installing the file.
+2026-12-25 05:38:30.684   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\zh-CN
+2026-12-25 05:38:30.686   Successfully installed the file.
+2026-12-25 05:38:30.686   -- File entry --
+2026-12-25 05:38:30.686   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\zh-CN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.686   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.686   Installing the file.
+2026-12-25 05:38:30.688   Successfully installed the file.
+2026-12-25 05:38:30.688   -- File entry --
+2026-12-25 05:38:30.688   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\zh-TW\Microsoft.ui.xaml.dll.mui
+2026-12-25 05:38:30.688   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.688   Installing the file.
+2026-12-25 05:38:30.688   Creating directory: C:\Users\runneradmin\AppData\Local\Muntin\Settings\zh-TW
+2026-12-25 05:38:30.690   Successfully installed the file.
+2026-12-25 05:38:30.690   -- File entry --
+2026-12-25 05:38:30.690   Dest filename: C:\Users\runneradmin\AppData\Local\Muntin\Settings\zh-TW\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-25 05:38:30.690   Time stamp of our file: 2026-06-01 18:40:56.000
+2026-12-25 05:38:30.690   Installing the file.
+2026-12-25 05:38:30.691   Successfully installed the file.
+2026-12-25 05:38:30.692   -- Icon entry --
+2026-12-25 05:38:30.692   Dest filename: C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Muntin\Muntin.lnk
+2026-12-25 05:38:30.692   Creating the icon.
+2026-12-25 05:38:30.739   Successfully created the icon.
+2026-12-25 05:38:30.749   -- Icon entry --
+2026-12-25 05:38:30.749   Dest filename: C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Muntin\Muntin Settings.lnk
+2026-12-25 05:38:30.751   Creating the icon.
+2026-12-25 05:38:30.755   Successfully created the icon.
+2026-12-25 05:38:30.761   -- Icon entry --
+2026-12-25 05:38:30.761   Dest filename: C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Muntin.lnk
+2026-12-25 05:38:30.761   Creating the icon.
+2026-12-25 05:38:30.766   Successfully created the icon.
+2026-12-25 05:38:30.772   Saving uninstall information.
+2026-12-25 05:38:30.772   Renaming uninstaller.
+2026-12-25 05:38:30.772   Deleting uninstall key left over from previous non administrative install.
+2026-12-25 05:38:30.772   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{04BEEECC-6BE4-488B-B335-89696E1B2207}_is1
+2026-12-25 05:38:30.772   Writing uninstall key values.
+2026-12-25 05:38:30.773   Detected previous administrative 64-bit install? No
+2026-12-25 05:38:30.773   Detected previous administrative 32-bit install? No
+2026-12-25 05:38:30.803   Installation process succeeded.
+2026-12-25 05:38:30.803   Need to restart Windows? No
+2026-12-25 05:38:30.807   -- Run entry --
+2026-12-25 05:38:30.807   Run as: Original user
+2026-12-25 05:38:30.807   Type: Exec
+2026-12-25 05:38:30.807   Filename: C:\Users\runneradmin\AppData\Local\Muntin\Muntin.exe
+2026-12-25 05:38:30.813   Deinitializing Setup.
+2026-12-25 05:38:30.821   Log closed.
