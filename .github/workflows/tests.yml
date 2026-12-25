@@ -1,0 +1,28 @@
+# Why does the unit test run stop without a summary? Temporary.
+name: Unit test runs
+on: { push: { branches: [fix-checks], paths: ['.github/workflows/tests.yml'] } }
+permissions: { contents: read }
+jobs:
+  tests:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: fix-settings-window }
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build
+        shell: pwsh
+        run: |
+          $env:VCPKG_ROOT = $env:VCPKG_INSTALLATION_ROOT
+          msbuild src\modules\fancyzones\FancyZonesTests\UnitTests\UnitTests.vcxproj -m -v:q -restore -p:RestorePackagesConfig=true -p:Platform=x64 -p:Configuration=Release "-p:SolutionDir=$env:GITHUB_WORKSPACE\\"
+          exit $LASTEXITCODE
+      - name: Runs
+        shell: pwsh
+        run: |
+          $v = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find '**\TestPlatform\vstest.console.exe' | Select-Object -First 1
+          $dll = 'x64\Release\tests\FancyZones.UnitTests\FancyZones.UnitTests.dll'
+          function Run($label, $more) { "=== $label"; $o = & $v $dll @more 2>&1; "exit $LASTEXITCODE, passed $(($o | Select-String '^\s+Passed ').Count)"; $o | Select-String -NotMatch '^\s+Passed ' | Select-Object -Last 14 }
+          $env:_NT_SYMBOL_PATH = ''
+          foreach ($c in (Get-ChildItem src\modules\fancyzones\FancyZonesTests\UnitTests\*.cpp | Select-String 'TEST_CLASS *\((\w+)\)' | ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique)) {
+            $o = & $v $dll "/TestCaseFilter:FullyQualifiedName~::${c}::" 2>&1; "$c exit $LASTEXITCODE, passed $(($o | Select-String '^\s+Passed ').Count)" }
+          exit 0

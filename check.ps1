@@ -62,7 +62,7 @@ OpenSettings 'old-settings'
 CloseSettings
 
 function Hammer($label, $seconds) { # Muntin saves again and again while something else reads the file: how often is it half written?
-  $reader = Start-ThreadJob { param($f, $s) $bad = 0; $n = 0; $end = (Get-Date).AddSeconds($s); while ((Get-Date) -lt $end) { try { $o = [IO.File]::Open($f, 'Open', 'Read', 'ReadWrite,Delete'); $r = [IO.StreamReader]::new($o); $t = $r.ReadToEnd(); $r.Dispose(); $n++; if (!$t.EndsWith('}')) { $bad++ } } catch { } }; "$n $bad" } -ArgumentList $file, $seconds
+  $reader = Start-ThreadJob { param($f, $s) $bad = 0; $n = 0; $end = (Get-Date).AddSeconds($s); while ((Get-Date) -lt $end) { try { $o = [IO.File]::Open($f, 'Open', 'Read', 'ReadWrite,Delete'); $r = [IO.StreamReader]::new($o); $t = $r.ReadToEnd(); $r.Dispose(); $n++; if (!$t.EndsWith('}')) { $bad++ } } catch { }; Start-Sleep -Milliseconds 1 }; "$n $bad" } -ArgumentList $file, $seconds
   $muntin = [W]::FindWindowW('Muntin', $null); $monitor = [W]::MonitorFromPoint(0, 1); $end = (Get-Date).AddSeconds($seconds); $saves = 0; $refused = 0
   while ((Get-Date) -lt $end) { $m = if ($saves % 2) { 'dock' } else { 'stage' }; if ([W]::Tell($muntin, 0x465A4443, "mode`n$m #$monitor")) { $saves++ } else { $refused++; if ($refused -gt 50) { break } } }
   $n, $bad = ($reader | Receive-Job -Wait).Split(' ')
@@ -110,6 +110,7 @@ foreach ($m in 'stage', 'dock') { # Muntin has to notice its own save: that goes
   $s = & $exe status --json | Out-String; Check "Muntin follows the saved mode ($m)" ($s -match "`"mode`"\s*:\s*`"$m`"") ($s.Substring(0, [math]::Min(300, $s.Length)) -replace '\s+', ' ')
 }
 
+Get-ChildItem $app\Logs -Recurse -File | ForEach-Object { Get-Content $_.FullName | Select-String "couldn't be written|can't be read" | Select-Object -First 8 }
 T 'back to 0.3.0, as someone who wants the old version again would'
 Install old; StartMuntin
 Check 'the settings survive going back' ((Value fancyzones_dockGap) -eq 7)
