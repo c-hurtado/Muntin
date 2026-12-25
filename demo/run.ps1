@@ -1,13 +1,13 @@
-param([string[]]$Scenes = @('all'))
+param([string[]]$Scenes = @('all'), [string]$Effects = 'yes')
 $ErrorActionPreference = 'Stop'
 function T($m) { "[{0:HH:mm:ss}] {1}" -f (Get-Date), $m }
 New-Item -ItemType Directory out, apps -Force | Out-Null
 T 'tools'
-$runtimes = Start-Job { # What the settings window needs: the x64 .NET 9 runtime and Windows App Runtime, both from Microsoft
+if ($Scenes -contains 'settings') { $runtimes = Start-Job { # What the settings window needs: the x64 .NET 9 runtime and Windows App Runtime, both from Microsoft
   $ProgressPreference = 'SilentlyContinue'; Set-Location $env:TEMP
   Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile di.ps1; ./di.ps1 -Channel 9.0 -Runtime dotnet -Architecture x64 -InstallDir 'C:\Program Files\dotnet\x64' | Select-Object -Last 1
-  Invoke-WebRequest https://aka.ms/windowsappsdk/2.2/latest/windowsappruntimeinstall-x64.exe -OutFile war.exe; $p = Start-Process ./war.exe '--quiet' -PassThru -Wait; "Windows App Runtime: $($p.ExitCode)"
-}
+  Invoke-WebRequest https://aka.ms/windowsappsdk/2.2/latest/windowsappruntimeinstall-x64.exe -OutFile war.exe; $p = Start-Process ./war.exe '--quiet' -PassThru; "Windows App Runtime done: $($p.WaitForExit(150000)) $($p.ExitCode)"
+} }
 $choco = Start-Job { choco install ffmpeg -y --no-progress | Select-Object -Last 2 }
 dotnet build demo/DemoApp -c Release -o apps --nologo -v q; if ($LASTEXITCODE) { exit 1 }
 foreach ($n in 'Editor','Terminal','Charts','Canvas','Notes','Music','Backdrop') { Copy-Item apps/DemoApp.exe "apps/$n.exe" }
@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Continue'
 # Rounded corners and see-through surfaces, which Windows turns off on a machine without a graphics card
 New-Item 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Force -ErrorAction SilentlyContinue | Out-Null
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' ForceEffectMode 2 -Type DWord
-Stop-Process -Name dwm -Force -ErrorAction SilentlyContinue; Start-Sleep 4
+if ($Effects -eq 'yes') { Stop-Process -Name dwm -Force -ErrorAction SilentlyContinue; Start-Sleep 4 }
 # The first sign-in page of a new Windows covers the desktop: closed unanswered, and not shown again
 $oobe = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE'; New-Item $oobe -Force | Out-Null; Set-ItemProperty $oobe DisablePrivacyExperience 1
 Get-Process | Where-Object SessionId -eq (Get-Process -Id $PID).SessionId | Group-Object Name | ForEach-Object Name | Join-String -Separator ' '
@@ -60,7 +60,7 @@ if (!(Get-Process Muntin -ErrorAction SilentlyContinue)) { Start-Process "$home2
 Start-Sleep 3
 # Its tray icon on the taskbar, not in the overflow
 Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue | Where-Object { $_.GetValue('ExecutablePath') -like '*Muntin*' } | ForEach-Object { "promoted $($_.PSChildName)"; Set-ItemProperty $_.PSPath IsPromoted 1 }
-Receive-Job $runtimes -Wait
+if ($runtimes) { [void](Wait-Job $runtimes -Timeout 200); Receive-Job $runtimes }
 Start-Sleep 2
 T 'record'
 & ./director/Director.exe @Scenes

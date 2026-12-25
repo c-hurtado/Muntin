@@ -1,4 +1,4 @@
-# Records the Muntin demo movie on a Windows 11 runner. The clips go to the branch demo-output, which each run replaces.
+# Records the Muntin demo movie on a Windows 11 runner. The clips go to the branches demo-output-*, which each run replaces.
 name: Record demo movie
 on:
   push:
@@ -9,8 +9,17 @@ permissions:
   actions: read
 jobs:
   record:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # Side by side, each on a machine of its own
+          - { part: a, scenes: 'dock,resize,keys', effects: 'yes' }
+          - { part: b, scenes: 'pages', effects: 'no' }
+          - { part: c, scenes: 'stage', effects: 'yes' }
+          - { part: d, scenes: 'scenes', effects: 'no' }
+          - { part: e, scenes: 'settings', effects: 'no' }
     runs-on: windows-11-arm
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Get Muntin
@@ -21,14 +30,14 @@ jobs:
           Expand-Archive muntin.zip muntin
       - name: Record
         shell: pwsh
-        timeout-minutes: 14
-        run: ./demo/run.ps1 -Scenes (Get-Content demo/scenes.txt)
+        timeout-minutes: 8
+        run: ./demo/run.ps1 -Scenes '${{ matrix.scenes }}'.Split(',') -Effects ${{ matrix.effects }}
       - name: Hand over the clips
         if: always()
         shell: pwsh
         run: |
           Set-Location out
-          git init -q -b demo-output
+          git init -q -b demo-output-${{ matrix.part }}
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A; git commit -qm 'Clips of the last recording'
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" demo-output
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" demo-output-${{ matrix.part }}

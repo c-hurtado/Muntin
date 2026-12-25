@@ -143,6 +143,7 @@ static class Director
 
     static class Scenes
     {
+        static bool only(string s, Func<string, bool> want) => want(s) && !want("pages") && !want("stage") && !want("scenes") && !want("settings");
         public static void Run(Func<string, bool> want)
         {
             To(cx = 1500, cy = 800);
@@ -155,6 +156,7 @@ static class Director
             if (want("dock")) Clip("dock", Dock); else Quick();
             if (want("resize")) Clip("resize", Resize);
             if (want("keys")) Clip("keys", Keys);
+            if (only("dock", want)) return;
             Open("Notes", 300, 200, 620, 560); Open("Music", 700, 260, 520, 640); Wait(600);
             if (want("pages")) { ShowDesktopOf("Notes", "Music"); Clip("pages", Pages); }
             if (want("stage")) { Clip("stage", Stage, 500); Set("fancyzones_arrangeMode", 0); Wait(2500); Where("dock again"); }
