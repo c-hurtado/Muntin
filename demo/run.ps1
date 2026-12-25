@@ -11,6 +11,10 @@ dotnet build demo/Director -c Release -o director --nologo -v q; if ($LASTEXITCO
 Receive-Job $choco -Wait
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\ProgramData\chocolatey\bin;' + $env:Path
 T 'desktop'
+# The first sign-in page of a new Windows covers the desktop: closed unanswered, and not shown again
+$oobe = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE'; New-Item $oobe -Force | Out-Null; Set-ItemProperty $oobe DisablePrivacyExperience 1
+Get-Process | Where-Object SessionId -eq (Get-Process -Id $PID).SessionId | Group-Object Name | ForEach-Object Name | Join-String -Separator ' '
+Stop-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker, FirstLogonAnim, msoobe -Force -ErrorAction SilentlyContinue
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class D {
@@ -31,6 +35,7 @@ $p = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 Set-ItemProperty $p AppsUseLightTheme 0; Set-ItemProperty $p SystemUsesLightTheme 0; Set-ItemProperty $p EnableTransparency 1
 [void][D]::SystemParametersInfoW(20, 0, "$PWD\demo\wallpaper.png", 3)
 Stop-Process -Name explorer -Force; Start-Sleep 3; if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
+Start-Sleep 6
 Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "open: $($_.Name) '$($_.MainWindowTitle)'" }
 Get-Process hosted-compute-agent, wsl -ErrorAction SilentlyContinue | Where-Object MainWindowHandle | ForEach-Object { [void]$_.MainWindowHandle }
 Add-Type 'using System; using System.Runtime.InteropServices; public static class S { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
