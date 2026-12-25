@@ -1,6 +1,6 @@
 # Stage mode: manual live-test checklist
 
-Nothing of Stage mode has been run on real windows yet (see "Stage mode status and known limitations" in `Muntin.md`). Do this on a spare desktop, with a few harmless windows (Notepad, Explorer, a browser), and keep a PowerShell window open outside Stage's reach (run it elevated: Stage skips windows of apps that run as administrator). Release build, installed with the Muntin deploy steps. Keep the Muntin log open: lines that start with `Stage:` say what was taken or skipped and why.
+Stage mode is in daily use, but which of these cases that covered isn't recorded (see "Stage mode status and known limitations" in `Muntin.md`). Do this on a spare desktop, with a few harmless windows (Notepad, Explorer, a browser), and keep a PowerShell window open outside Stage's reach (run it elevated: Stage skips windows of apps that run as administrator). Release build, installed with the Muntin deploy steps. Keep the Muntin log open: lines that start with `Stage:` say what was taken or skipped and why.
 
 ## 1. Enter and leave restore
 

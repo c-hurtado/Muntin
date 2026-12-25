@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    Publishes Muntin.Settings.exe (the WinUI settings window, framework-dependent: needs the .NET 9 Runtime and
-    Windows App Runtime 2.x >= 2.2) for win-x64 and copies it to
+    Publishes Muntin.Settings.exe (the WinUI settings window, with .NET and the Windows App Runtime inside; building it
+    needs the .NET 10 SDK) for win-x64 and copies it to
     %LOCALAPPDATA%\Muntin\Settings, where the Muntin tray's "Settings..." item looks first.
 
 .PARAMETER Destination

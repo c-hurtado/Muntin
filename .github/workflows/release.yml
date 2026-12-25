@@ -22,7 +22,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
 
       - name: Build Muntin.exe
         shell: pwsh
@@ -40,6 +40,16 @@ jobs:
           if ($version -ne "$($env:GITHUB_REF_NAME.TrimStart('v')).0") {
             throw "Tag $env:GITHUB_REF_NAME does not match MUNTIN_VERSION $version"
           }
+
+      - name: Test Muntin
+        shell: pwsh
+        run: |
+          $env:VCPKG_ROOT = $env:VCPKG_INSTALLATION_ROOT
+          msbuild src\modules\fancyzones\FancyZonesTests\UnitTests\UnitTests.vcxproj -m -restore -p:RestorePackagesConfig=true -p:Platform=x64 -p:Configuration=Release "-p:SolutionDir=$env:GITHUB_WORKSPACE\\"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find '**\TestPlatform\vstest.console.exe' | Select-Object -First 1
+          & $vstest x64\Release\tests\FancyZones.UnitTests\FancyZones.UnitTests.dll
+          exit $LASTEXITCODE
 
       - name: Test and publish the settings window
         shell: pwsh

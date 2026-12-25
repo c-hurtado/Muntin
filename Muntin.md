@@ -85,7 +85,7 @@ A window stays floating when it opens maximized, can't be resized, belongs to an
 
 Hold **Shift+Win** and roll the mouse wheel to scroll the windows of the monitor under the cursor up and down a tall canvas. Six notches scroll one screen. The windows glide for a moment after the last notch, and a click stops them. They stay wherever the scroll stops, cut off by the edge of the monitor if need be, and they work normally there. You can scroll down to the first full page past the lowest window, which is an empty screen, and a new window opens where you are.
 
-- **Overview:** with `fancyzones_desktopScrollOverview` on, the scroll zooms out to half size, so you see the pages stacked with a gap between them. A thin rounded border in the Windows accent color fades in as it zooms out and marks the whole canvas, from the first page to the last. Keep Shift+Win down and roll the wheel to move through them. Let go and it zooms back in on the nearest page. A window can't be picked or dragged in the overview, and the pages are not drawn with a wallpaper of their own.
+- **Overview:** with `fancyzones_desktopScrollOverview` on, the scroll zooms out to half size, so you see the pages stacked with a gap between them. A thin rounded border in the Windows accent color fades in as it zooms out and marks the whole canvas, from the first page to the last. Keep Shift+Win down and roll the wheel to move through them. Let go and it zooms back in on the nearest page. While it is open, click a page to go there, drag a window onto another page to move it there, and click a page's chip to switch that page between Dock and Stage. The pages are not drawn with a wallpaper of their own.
 - **Which windows scroll:** the ordinary windows on that monitor. Always-on-top, minimized and administrator windows stay where they are.
 - **A window out of sight:** Alt+Tab or a taskbar click scrolls to the page that holds it.
 - **Pages and docking:** every stretch of the canvas as tall as the monitor is a page with its own dock layout. A scroll that stops very close to a page rests exactly on it. The layout is in force while the monitor shows exactly that page. Docking a window or using a dock key between two pages scrolls to the nearest page first. Otherwise docked windows just scroll between pages, and resizing one doesn't move its neighbors until the monitor is back on that page. Only the layout of the first page is saved. The layouts of other pages last until Muntin closes or every window comes back to the first page.
@@ -335,7 +335,7 @@ Known limitations, found while reviewing and left as they are:
 
 ## Install it on another computer
 
-Muntin itself is one file, `Muntin.exe`. It needs Windows 10 or 11 (64-bit) and nothing else: no PowerToys, no Visual Studio, no runtime to install. The installer on the Releases page also adds the settings window, which needs the .NET 9 Runtime and Windows App Runtime 2.2 or later.
+Muntin itself is one file, `Muntin.exe`. It needs Windows 10 or 11 (64-bit) and nothing else: no PowerToys, no Visual Studio, no runtime to install. The installer on the Releases page also adds the settings window, which brings its own .NET and Windows App Runtime.
 
 1. Copy `Muntin.exe` to the other computer, for example to `%LOCALAPPDATA%\Muntin\`.
 2. If PowerToys is installed there, turn FancyZones off in it.

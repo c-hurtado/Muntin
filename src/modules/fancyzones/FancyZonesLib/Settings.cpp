@@ -6,6 +6,7 @@
 #include <common/SettingsAPI/FileWatcher.h>
 #include <common/utils/resources.h>
 #include <common/utils/string_utils.h>
+#include <common/utils/winapi_error.h>
 
 #include <FancyZonesLib/FancyZonesWinHookEventIDs.h>
 #include <FancyZonesLib/SettingsObserver.h>
@@ -547,7 +548,55 @@ bool FancyZonesSettings::Write(json::JsonObject settings, const std::vector<std:
     settings.SetNamedValue(L"version", json::value(L"1.0"));
 
     // The file watcher reloads the settings
-    json::to_file(file, settings);
+    return Replace(settings, file);
+}
+
+bool FancyZonesSettings::Replace(const json::JsonObject& settings, const std::wstring& file)
+{
+    // Temp file next to the target, then a rename over it: a crash or a full disk leaves the old file whole, and a reader never sees half of one
+    const auto temp = file + L"." + std::to_wstring(GetCurrentProcessId()) + L"." + std::to_wstring(GetCurrentThreadId()) + L".tmp";
+    json::to_file(temp, settings);
+    bool written = json::from_file(temp).has_value();
+    if (written)
+    {
+        // On the disk before the rename, so a power cut can't leave the new name on an empty file
+        const wil::unique_hfile handle{ CreateFileW(temp.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr) };
+        written = handle && FlushFileBuffers(handle.get());
+    }
+
+    // A reader that has the file open for a moment blocks the rename
+    bool replaced = false;
+    for (DWORD attempt = 0; written && !replaced && attempt < 5; attempt++)
+    {
+        if (attempt != 0)
+        {
+            Sleep(20 * attempt);
+        }
+
+        replaced = MoveFileExW(temp.c_str(), file.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    }
+
+    if (!replaced)
+    {
+        Logger::error(L"{} couldn't be written. {}", file, get_last_error_or_default(GetLastError()));
+        DeleteFileW(temp.c_str());
+        return false;
+    }
+
+    // The file watcher only listens for writes, and a rename isn't one
+    for (DWORD attempt = 0; attempt < 5; attempt++)
+    {
+        const wil::unique_hfile handle{ CreateFileW(file.c_str(), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr) };
+        FILETIME now{};
+        GetSystemTimeAsFileTime(&now);
+        if (handle && SetFileTime(handle.get(), nullptr, nullptr, &now))
+        {
+            break;
+        }
+
+        Sleep(20 * (attempt + 1));
+    }
+
     return true;
 }
 
