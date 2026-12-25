@@ -3,11 +3,9 @@ $ErrorActionPreference = 'Stop'
 function T($m) { "[{0:HH:mm:ss}] {1}" -f (Get-Date), $m }
 New-Item -ItemType Directory out, apps -Force | Out-Null
 T 'tools'
-if ($Scenes -contains 'settings') { $runtimes = Start-Job { # What the settings window needs: the x64 .NET 9 runtime and Windows App Runtime, both from Microsoft
-  $ProgressPreference = 'SilentlyContinue'; Set-Location $env:TEMP
-  Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile di.ps1; ./di.ps1 -Channel 9.0 -Runtime dotnet -Architecture x64 -InstallDir 'C:\Program Files\dotnet\x64' | Select-Object -Last 1
-  Invoke-WebRequest https://aka.ms/windowsappsdk/2.2/latest/windowsappruntimeinstall-x64.exe -OutFile war.exe; $p = Start-Process ./war.exe '--quiet' -PassThru; "Windows App Runtime done: $($p.WaitForExit(150000)) $($p.ExitCode)"
-} }
+if ($Scenes -contains 'settings') { # The settings window with its runtimes inside: the installed one asks for the Windows App Runtime, which this machine lacks
+  dotnet publish tree/src/modules/fancyzones/MuntinSettings/Muntin.Settings/Muntin.Settings.csproj -c Release -r win-arm64 -p:Platform=ARM64 --self-contained -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -o settings-app --nologo -v q | Select-Object -Last 8
+}
 $choco = Start-Job { choco install ffmpeg -y --no-progress | Select-Object -Last 2 }
 dotnet build demo/DemoApp -c Release -o apps --nologo -v q; if ($LASTEXITCODE) { exit 1 }
 foreach ($n in 'Editor','Terminal','Charts','Canvas','Notes','Music','Backdrop') { Copy-Item apps/DemoApp.exe "apps/$n.exe" }
@@ -62,7 +60,7 @@ if (!(Get-Process Muntin -ErrorAction SilentlyContinue)) { Start-Process "$home2
 Start-Sleep 3
 # Its tray icon on the taskbar, not in the overflow
 Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue | Where-Object { $_.GetValue('ExecutablePath') -like '*Muntin*' } | ForEach-Object { "promoted $($_.PSChildName)"; Set-ItemProperty $_.PSPath IsPromoted 1 }
-if ($runtimes) { [void](Wait-Job $runtimes -Timeout 200); Receive-Job $runtimes }
+if (Test-Path settings-app) { Remove-Item $home2\Settings -Recurse -Force; Copy-Item settings-app $home2\Settings -Recurse }
 # The runner's own windows: a paging file notice and a WSL notice
 Stop-Process -Name SystemPropertiesPerformance, wsl, WindowsTerminal, OpenConsole -Force -ErrorAction SilentlyContinue
 Start-Sleep 2

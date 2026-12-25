@@ -10,7 +10,7 @@ VK = {0x10: 'Shift', 0x11: 'Ctrl', 0x5B: 'Win', 0x25: '←', 0x26: '↑', 0x27: 
 
 class Clip:
     def __init__(s, folder, name):
-        s.path = f'{folder}/{name}.mp4'; d = json.load(open(f'{folder}/{name}.json')); s.rate = d['rate']; s.log = d['log']
+        s.path = f'{folder}/{name}.mp4'; d = json.load(open(f'{folder}/{name}.json')); s.rate = d['rate']; s.log = d['log']; s.new = sorted({max(0, -int(-(t * d['rate'] - .5) // 1)) for t in d['frames']})
         m = [(e[0], e[2], e[3]) for e in s.log if e[1] == 'm']; s.mt = [a[0] for a in m]; s.m = m
         s.btn = [(e[0], e[1] == 'down') for e in s.log if e[1] in ('down', 'up')]
         s.key = [(e[0], VK.get(e[2]), e[1] == 'keydown') for e in s.log if e[1] in ('keydown', 'keyup')]
@@ -51,7 +51,11 @@ def at(track, t):
 def source_frames(shot, clip):
     """The clip's frame for every frame of the movie: whole steps only, so motion never stutters"""
     out = []
-    for a, b, step in shot['cuts']: out += list(range(int(a * clip.rate), int(b * clip.rate), step))
+    for a, b, step in shot['cuts']:
+        a, b = int(a * clip.rate), int(b * clip.rate)
+        # 'each': every picture once. The overview moves a share of the way per picture, so on a machine that draws only
+        # 30 a second it takes twice as long; this gives it the speed it has on a 60 Hz display.
+        out += [f for f in clip.new if a <= f < b] if step == 'each' else list(range(a, b, step))
     return out
 
 def render(args):
@@ -70,7 +74,6 @@ def render(args):
             buf = b; have += 1
         t = f / clip.rate
         rec = Image.frombuffer('RGB', (L.RW, L.RH), buf, 'raw', 'RGB', 0, 1).copy()
-        for box in shot.get('blur', []): pass
         zoom, zx, zy = at(shot['camera'], t) if shot.get('camera') else (1, 960, 540)
         x, y = clip.cursor(t); down = clip.down(t)
         if zoom > 1.0005:
