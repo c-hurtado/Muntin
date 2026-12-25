@@ -19,6 +19,7 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly; // No graphics card here: WPF's own drawing is quicker than emulating one
         var name = Path.GetFileNameWithoutExtension(Environment.ProcessPath)!;
         if (name == "DemoApp") name = args[0];
         if (name == "Backdrop") { Backdrop(); return; }

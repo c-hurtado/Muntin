@@ -60,12 +60,12 @@ def source_frames(shot, clip):
 
 def render(args):
     folder, n, out = args; shot = SHOTS[n]
-    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L.CW}x{L.CH}', '-r', str(FPS), '-i', '-', '-threads', '1', '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '4', '-pix_fmt', 'yuv444p', out], stdin=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L.CW}x{L.CH}', '-r', str(FPS), '-i', '-', '-threads', '1', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv444p', '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '4', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', out], stdin=subprocess.PIPE)
     if 'title' in shot:
         for i in range(int(shot['title'] * FPS)): enc.stdin.write(L.title(i / FPS, shot.get('end', False)).tobytes())
         enc.stdin.close(); enc.wait(); return n
     clip = Clip(folder, shot['clip']); frames = source_frames(shot, clip); want = max(frames) + 1
-    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-threads', '1', '-i', clip.path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-threads', '1', '-i', clip.path, '-vf', 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     size = L.RW * L.RH * 3; have = -1; buf = None
     for i, f in enumerate(frames):
         while have < f:
@@ -101,5 +101,5 @@ if __name__ == '__main__':
     for i in range(1, len(files)):
         chain.append(f'[{last}][{i}:v]xfade=transition=fade:duration={X}:offset={pos - X:.4f}[v{i}]'); last = f'v{i}'; pos += dur[i] - X
     chain.append(f'[{last}]format=yuv420p[o]' if len(files) > 1 else '[0:v]format=yuv420p[o]')
-    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', *sum((['-i', f] for f in files), []), '-filter_complex', ';'.join(chain), '-map', '[o]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high', '-tune', 'animation', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', out])
+    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', *sum((['-i', f] for f in files), []), '-filter_complex', ';'.join(chain), '-map', '[o]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high', '-tune', 'animation', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', out])
     print('length', round(pos, 2))
