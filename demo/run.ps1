@@ -3,10 +3,15 @@ $ErrorActionPreference = 'Stop'
 function T($m) { "[{0:HH:mm:ss}] {1}" -f (Get-Date), $m }
 New-Item -ItemType Directory out, apps -Force | Out-Null
 T 'tools'
+$runtimes = Start-Job { # What the settings window needs: the x64 .NET 9 runtime and Windows App Runtime, both from Microsoft
+  $ProgressPreference = 'SilentlyContinue'; Set-Location $env:TEMP
+  Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile di.ps1; ./di.ps1 -Channel 9.0 -Runtime dotnet -Architecture x64 -InstallDir 'C:\Program Files\dotnet\x64' | Select-Object -Last 1
+  Invoke-WebRequest https://aka.ms/windowsappsdk/2.2/latest/windowsappruntimeinstall-x64.exe -OutFile war.exe; $p = Start-Process ./war.exe '--quiet' -PassThru -Wait; "Windows App Runtime: $($p.ExitCode)"
+}
 $choco = Start-Job { choco install ffmpeg -y --no-progress | Select-Object -Last 2 }
 dotnet build demo/DemoApp -c Release -o apps --nologo -v q; if ($LASTEXITCODE) { exit 1 }
-foreach ($n in 'Editor','Terminal','Charts','Canvas','Notes','Music') { Copy-Item apps/DemoApp.exe "apps/$n.exe" }
-Copy-Item demo/DemoApp/views apps/views -Recurse -Force
+foreach ($n in 'Editor','Terminal','Charts','Canvas','Notes','Music','Backdrop') { Copy-Item apps/DemoApp.exe "apps/$n.exe" }
+Copy-Item demo/DemoApp/views apps/views -Recurse -Force; Copy-Item demo/wallpaper.png apps
 dotnet build demo/Director -c Release -o director --nologo -v q; if ($LASTEXITCODE) { exit 1 }
 Receive-Job $choco -Wait
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\ProgramData\chocolatey\bin;' + $env:Path
@@ -31,6 +36,8 @@ Set-ItemProperty $adv HideIcons 1; Set-ItemProperty $adv ShowTaskViewButton 0
 Set-ItemProperty $adv TaskbarDa 0 -ErrorAction SilentlyContinue
 New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Force | Out-Null
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' SearchboxTaskbarMode 0
+New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' -Force | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' AllowNewsAndInterests 0
+New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Force | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' SearchOnTaskbarMode 0
 $p = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 Set-ItemProperty $p AppsUseLightTheme 0; Set-ItemProperty $p SystemUsesLightTheme 0; Set-ItemProperty $p EnableTransparency 1
 [void][D]::SystemParametersInfoW(20, 0, "$PWD\demo\wallpaper.png", 3)
@@ -46,7 +53,11 @@ $home2 = "$env:LOCALAPPDATA\Muntin"; New-Item -ItemType Directory $home2 -Force 
 Copy-Item demo/settings.json $home2\settings.json
 $x = Start-Process $setup '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru; [void]$x.WaitForExit(60000)
 if (!(Get-Process Muntin -ErrorAction SilentlyContinue)) { Start-Process "$home2\Muntin.exe" }
-Start-Sleep 4
+Start-Sleep 3
+# Its tray icon on the taskbar, not in the overflow
+Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue | Where-Object { $_.GetValue('ExecutablePath') -like '*Muntin*' } | ForEach-Object { "promoted $($_.PSChildName)"; Set-ItemProperty $_.PSPath IsPromoted 1 }
+Receive-Job $runtimes -Wait
+Start-Sleep 2
 T 'record'
 & ./director/Director.exe @Scenes
 T 'done'

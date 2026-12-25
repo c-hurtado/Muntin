@@ -27,7 +27,7 @@ static class Director
     public static readonly List<object[]> Log = new(); // time, what, a, b
     static Recorder rec = null!;
     static readonly string Bin = Path.GetFullPath("apps");
-    static readonly string Muntin = Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Muntin\Muntin.exe");
+    public static readonly string Muntin = Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Muntin\Muntin.exe");
 
     // ---- input
     static void Note(string what, object a, object b) { lock (Log) Log.Add(new[] { Math.Round(rec.Now, 4), what, a, b }); }
@@ -65,6 +65,32 @@ static class Director
     const int Shift = 0x10, Ctrl = 0x11, Alt = 0x12, Win = 0x5B, Left = 0x25, UpKey = 0x26, Right = 0x27, DownKey = 0x28;
 
     // ---- windows
+    delegate bool EnumProc(IntPtr h, IntPtr p);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
+    [StructLayout(LayoutKind.Sequential)] struct NID { public int cb; public IntPtr h; public uint id; public Guid g; }
+    [DllImport("shell32.dll")] static extern int Shell_NotifyIconGetRect(ref NID id, out RECT r);
+    static List<(IntPtr h, RECT r)> OfClass(string cls)
+    {
+        var l = new List<(IntPtr, RECT)>();
+        EnumWindows((h, _) => { var b = new StringBuilder(128); GetClassNameW(h, b, 128); if (b.ToString() == cls && IsWindowVisible(h)) { GetWindowRect(h, out var r); l.Add((h, r)); } return true; }, 0);
+        return l;
+    }
+    static void Set(string key, object value)
+    {
+        var f = Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Muntin\settings.json");
+        var o = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(f))!;
+        o["properties"]![key] = new System.Text.Json.Nodes.JsonObject { ["value"] = System.Text.Json.JsonSerializer.SerializeToNode(value) };
+        File.WriteAllText(f, o.ToJsonString());
+    }
+    static void Shot(string name) { Clip("still-" + name, () => { }, 0, 60); }
+    static RECT TrayIcon()
+    {
+        var n = new NID { h = FindWindowW("MuntinTray", null), id = 1 }; n.cb = Marshal.SizeOf<NID>();
+        for (uint id = 0; id < 5; id++) { n.id = id; if (Shell_NotifyIconGetRect(ref n, out var r) == 0) { Console.WriteLine($"  tray icon {id}: {r}"); return r; } }
+        throw new Exception("no tray icon");
+    }
     static readonly Dictionary<string, string> Titles = new() { ["Editor"] = "player.ts - Editor", ["Terminal"] = "Terminal", ["Charts"] = "Charts", ["Canvas"] = "Dunes.canvas", ["Notes"] = "Notes", ["Music"] = "Music" };
     static IntPtr Hwnd(string app)
     {
@@ -120,19 +146,110 @@ static class Director
         public static void Run(Func<string, bool> want)
         {
             To(cx = 1500, cy = 800);
-            Open("Charts", 1010, 70, 780, 560); Open("Terminal", 860, 520, 760, 440); Open("Canvas", 560, 90, 820, 600); Open("Editor", 130, 250, 900, 640);
+            for (int i = 0; i < 3; i++) { Key(0x1B, true); Key(0x1B, false); Wait(300); } // The Start menu may be open
+            Process.Start(new ProcessStartInfo(Path.Combine(Bin, "Backdrop.exe")) { WorkingDirectory = Bin, UseShellExecute = false }); Wait(2500);
+            Open("Charts", 1060, 200, 760, 580); Open("Terminal", 1000, 330, 760, 460);
+            ShowDesktopOf("Charts", "Terminal");
+            Open("Canvas", 960, 110, 800, 620); Open("Editor", 180, 230, 900, 660);
             Wait(2500); Where("start");
-            Clip("dock", () =>
+            if (want("dock")) Clip("dock", Dock); else Quick();
+            if (want("resize")) Clip("resize", Resize);
+            if (want("keys")) Clip("keys", Keys);
+            Open("Notes", 300, 200, 620, 560); Open("Music", 700, 260, 520, 640); Wait(600);
+            if (want("pages")) { ShowDesktopOf("Notes", "Music"); Clip("pages", Pages); }
+            if (want("stage")) { Clip("stage", Stage, 500); Set("fancyzones_arrangeMode", 0); Wait(2500); Where("dock again"); }
+            if (want("scenes")) { PrepareScenes(); Clip("scenes", LoadScenes); }
+            if (want("settings")) SettingsWindow();
+        }
+
+        static void Bring(string app) { PostMessageW(Hwnd(app), 0x112, 0xF120, 0); Wait(300); Focus(app); Wait(250); }
+        static void ShowDesktopOf(params string[] minimized) { foreach (var a in minimized) { PostMessageW(Hwnd(a), 0x112, 0xF020, 0); } Wait(900); }
+
+        static void Dock()
+        {
+            Drag("Editor", 14, 470, true);
+            Wait(350); Drag("Canvas", 1905, 430, true, grab: .5);
+            Wait(300); Bring("Charts"); Drag("Charts", 1440, 940, true, 800);
+            Wait(300); Bring("Terminal"); Drag("Terminal", 480, 940, true, 800);
+        }
+        static void Quick()
+        {
+            Bring("Editor"); Drag("Editor", 14, 470, true, 300); Bring("Canvas"); Drag("Canvas", 1905, 430, true, 300, .5);
+            Bring("Charts"); Drag("Charts", 1440, 940, true, 300); Bring("Terminal"); Drag("Terminal", 480, 940, true, 300); Wait(700); Where("docked");
+        }
+
+        static void Resize()
+        {
+            var e = Rect("Editor"); Glide(e.R + 5, 420, 500); Wait(150); Down(); Wait(100); Glide(1240, 440, 900, 0); Glide(1090, 440, 700, 0); Wait(120); Up(); Wait(500);
+            var c = Rect("Canvas"); Glide((c.L + c.R) / 2.0, c.B + 5, 500); Wait(120); Down(); Wait(100); Glide((c.L + c.R) / 2.0, 680, 800, 0); Wait(120); Up();
+        }
+
+        static void Keys()
+        {
+            Focus("Editor"); var e = Rect("Editor");
+            var b = OfClass("Muntin_DockCaptionButtons"); foreach (var x in b) Console.WriteLine("  buttons " + x.r);
+            var mine = b.Where(x => x.r.L >= e.L && x.r.R <= e.R && x.r.T < e.T + 60).Select(x => x.r).DefaultIfEmpty(new Director.RECT { L = e.R - 220, T = e.T, R = e.R - 150, B = e.T + 32 }).First();
+            Glide(mine.R - mine.W * .25, (mine.T + mine.B) / 2.0, 600); Wait(250); Click(); Wait(1200);
+            Focus("Canvas"); Chord(Win, Shift, Left); Wait(1000);
+            Chord(Win, 0x4A); Wait(1100);
+            Chord(Win, Ctrl, 0x5A); Wait(700); Chord(Win, Ctrl, 0x5A); Wait(700); Chord(Win, Ctrl, 0x5A);
+        }
+
+        // Where the overview draws a point of a page while it is open and scrolled by `offset` pages
+        static (double x, double y) InOverview(double x, double y, int page, double offset) => (960 + (x - 960) * .5, 540 + .5 * (y + page * H - 540 - offset * H) + .1 * H * (page - offset));
+
+        static void Pages()
+        {
+            Glide(1100, 560, 300);
+            Key(Shift, true); Wait(40); Key(Win, true); Wait(60); Wheel(-3, 110); Wait(1100);
+            var c = Rect("Canvas"); Console.WriteLine("  canvas parked at " + c);
+            foreach (var x in OfClass("MuntinDesktopScrollChip")) Console.WriteLine("  chip " + x.r);
+            var from = InOverview(1500, 330, 0, .5); var to = InOverview(960, 560, 1, .5);
+            Glide(from.x, from.y, 500); Wait(120); Down(); Wait(90); Glide(to.x, to.y, 800); Wait(300); Up(); Wait(150);
+            Key(Win, false); Key(Shift, false); Wait(1700);
+            Key(Shift, true); Wait(40); Key(Win, true); Wait(60); Wheel(3, 110); Wait(1000); Wheel(3, 90); Key(Win, false); Key(Shift, false); Wait(900);
+        }
+
+        static void Stage()
+        {
+            Set("fancyzones_arrangeMode", 1); Wait(3000);
+            Where("stage");
+            Glide(1770, 420, 650); Wait(200); Click(); Wait(1300);
+            Glide(1770, 760, 500); Wait(200); Click(); Wait(1300);
+            Chord(Win, Right); Wait(900); Chord(Win, Right); Wait(1000);
+            Chord(Win, Shift, 0x4C); Wait(1400); Chord(Win, Shift, 0x4C); Wait(1500);
+        }
+
+        static void PrepareScenes()
+        {
+            Set("fancyzones_stageLayout", "stage");
+            ShowDesktopOf("Notes", "Music"); Quick(); Tell("save", "Code"); Wait(500);
+            foreach (var a in new[] { "Editor", "Terminal", "Charts", "Canvas" }) { PostMessageW(Hwnd(a), 0x112, 0xF020, 0); Wait(150); }
+            foreach (var a in new[] { "Canvas", "Notes", "Music" }) { PostMessageW(Hwnd(a), 0x112, 0xF120, 0); Wait(400); Focus(a); }
+            Wait(600); Where("restored");
+            Drag("Canvas", 14, 500, true, 400); Wait(400); Drag("Notes", 1905, 430, true, 400); Wait(400); Drag("Music", 1440, 985, true, 400); Wait(800);
+            Tell("save", "Paint"); Wait(500); Where("paint"); Tell("load", "Code"); Wait(2500); Where("code");
+        }
+
+        static void LoadScenes()
+        {
+            var r = TrayIcon(); Glide((r.L + r.R) / 2.0, (r.T + r.B) / 2.0, 700); Wait(150); Click(); Wait(700);
+            var menu = OfClass("#32768").FirstOrDefault(); Console.WriteLine("  menu " + menu.r);
+            // "Load scene..." is reached by its place: rows are even, separators are not
+            Glide(menu.r.L + 90, menu.r.T + menu.r.H * .53, 450); Wait(300); Click(); Wait(1200);
+            foreach (var x in OfClass("MuntinLayoutPicker")) { Console.WriteLine("  picker " + x.r); Glide(x.r.L + x.r.W * .72, x.r.T + x.r.H * .55, 600); Wait(350); Click(); }
+            Wait(2600);
+            Tell("load", "Code"); Wait(2200);
+        }
+
+        static void SettingsWindow()
+        {
+            var exe = Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Muntin\Settings\Muntin.Settings.exe");
+            Process.Start(new ProcessStartInfo(exe, $"--muntin \"{Muntin}\"") { UseShellExecute = false }); Hwnd("Muntin Settings"); Wait(5000);
+            GetWindowRect(Hwnd("Muntin Settings"), out var r); Console.WriteLine("  settings " + r);
+            Clip("settings", () =>
             {
-                Drag("Editor", 14, 470, true);
-                Wait(350); Drag("Canvas", 1905, 430, true);
-                Wait(350); Drag("Charts", 1440, 985, true, 800);
-                Wait(350); Drag("Terminal", 480, 985, true, 800);
-            });
-            Clip("resize", () =>
-            {
-                var e = Rect("Editor"); Glide(e.R + 5, 420, 500); Wait(150); Down(); Wait(100); Glide(1240, 440, 900, 0); Glide(1090, 440, 700, 0); Wait(120); Up(); Wait(500);
-                var c = Rect("Canvas"); Glide((c.L + c.R) / 2.0, c.B + 5, 500); Wait(120); Down(); Wait(100); Glide((c.L + c.R) / 2.0, 680, 800, 0); Wait(120); Up();
+                for (int i = 0; i < 9; i++) { Glide(r.L + 100, r.T + 82 + i * 40, 260); Wait(80); Click(); Wait(750); }
             });
         }
     }
