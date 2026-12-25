@@ -238,6 +238,7 @@ private:
     std::unordered_set<SettingsObserver*> m_observers;
 
     static bool Write(json::JsonObject settings, const std::vector<std::pair<const wchar_t*, json::JsonValue>>& values, const std::wstring& file);
+    static bool Replace(const json::JsonObject& settings, const std::wstring& file); // Swaps the whole file in one step. False: it is as it was.
 
     void SetArrange(int mode, const std::wstring& layout);
     void SetBoolFlag(const PowerToysSettings::PowerToyValues& values, const wchar_t* id, SettingId notificationId, bool& out);

@@ -6,7 +6,7 @@
 ; It installs for the current user only, without administrator rights, into the folder that also holds the
 ; settings and layouts. Uninstalling removes the program and its shortcuts and keeps the settings and layouts.
 ; The settings window (Muntin.Settings.exe, in {app}\Settings where the tray's "Settings..." looks first) is
-; framework-dependent: it needs the .NET 9 Runtime and Windows App Runtime 2.2 or later.
+; self-contained: .NET and the Windows App Runtime are in that folder, and nothing else has to be installed.
 
 #define AppExe AddBackslash(SourcePath) + "..\x64\Release\Muntin.exe"
 #define AppVersion GetVersionNumbersString(AppExe)
@@ -105,31 +105,6 @@ begin
   Result := '';
   if not QuitMuntin() then
     Result := 'Muntin is still running. Quit it from its tray icon, then run Setup again.';
-end;
-
-function HasDir(const Pattern: String): Boolean;
-var
-  Found: TFindRec;
-begin
-  Result := FindFirst(ExpandConstant(Pattern), Found);
-  if Result then
-    FindClose(Found);
-end;
-
-// The settings window runs on the shared .NET 9 runtime (Microsoft.NETCore.App 9.x only: the default roll-forward
-// stays on 9). On ARM64 the x64 runtime lives under dotnet\x64. Windows App Runtime is not checked here: the app's
-// bootstrapper offers to install it on first start.
-function HasDotNet9(): Boolean;
-begin
-  Result := HasDir('{commonpf64}\dotnet\shared\Microsoft.NETCore.App\9.*') or
-    HasDir('{commonpf64}\dotnet\x64\shared\Microsoft.NETCore.App\9.*');
-end;
-
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if (CurStep = ssPostInstall) and not HasDotNet9() then
-    SuppressibleMsgBox('The Muntin settings window needs the .NET 9 Runtime, which is not installed. Muntin itself works without it.' + #13#10#13#10 +
-      'Get it from https://dotnet.microsoft.com/download/dotnet/9.0 (".NET Runtime", x64).', mbInformation, MB_OK, IDOK);
 end;
 
 // The settings window keeps its files locked, and the uninstaller does not close it on its own

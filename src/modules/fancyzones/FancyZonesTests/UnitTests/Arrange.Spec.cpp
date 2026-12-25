@@ -6,6 +6,8 @@
 #include <FancyZonesLib/Arrange.h>
 #include <FancyZonesLib/Settings.h>
 
+#include <common/SettingsAPI/FileWatcher.h>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace FancyZonesUnitTests
@@ -157,6 +159,45 @@ namespace FancyZonesUnitTests
             std::wifstream in(file);
             std::wstring text((std::istreambuf_iterator<wchar_t>(in)), std::istreambuf_iterator<wchar_t>());
             Assert::AreEqual(std::wstring(L"{ not json"), text);
+        }
+
+        TEST_METHOD (ASaveThatFailsLeavesTheFileWhole)
+        {
+            const auto file = FancyZonesSettings::GetSettingsFileName();
+            Assert::IsTrue(FancyZonesSettings::SaveValue(NonLocalizable::DockGapID, json::value(5), file));
+            {
+                const wil::unique_hfile reader{ CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr) }; // Blocks the swap
+                Assert::IsTrue(static_cast<bool>(reader));
+                Assert::IsFalse(FancyZonesSettings::SaveValue(NonLocalizable::DockGapID, json::value(9), file));
+            }
+
+            FancyZonesSettings::instance().LoadSettings();
+            Assert::AreEqual(5, FancyZonesSettings::settings().dockGap, L"the old file is still there");
+            Assert::IsTrue(FancyZonesSettings::SaveValue(NonLocalizable::DockGapID, json::value(9), file));
+            FancyZonesSettings::instance().LoadSettings();
+            Assert::AreEqual(9, FancyZonesSettings::settings().dockGap);
+
+            const std::filesystem::path path{ file };
+            for (const auto& entry : std::filesystem::directory_iterator(path.parent_path()))
+            {
+                const auto name = entry.path().filename().wstring();
+                Assert::IsFalse(name.starts_with(path.filename().wstring()) && name.ends_with(L".tmp"), L"no temp file stays behind");
+            }
+        }
+
+        TEST_METHOD (TheFileWatcherSeesEverySave)
+        {
+            const auto file = FancyZonesSettings::GetSettingsFileName();
+            Assert::IsTrue(FancyZonesSettings::SaveValue(NonLocalizable::DockGapID, json::value(1), file));
+            const wil::unique_event seen{ CreateEventW(nullptr, FALSE, FALSE, nullptr) };
+            FileWatcher watcher(file, [&] { SetEvent(seen.get()); });
+            for (int gap = 2; gap < 7; gap++)
+            {
+                Sleep(100); // Events of the save before
+                ResetEvent(seen.get());
+                Assert::IsTrue(FancyZonesSettings::SaveValue(NonLocalizable::DockGapID, json::value(gap), file));
+                Assert::AreEqual(static_cast<DWORD>(WAIT_OBJECT_0), WaitForSingleObject(seen.get(), 5000));
+            }
         }
 
         TEST_METHOD (CombineRules)
