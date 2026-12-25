@@ -1,0 +1,30 @@
+name: Record demo movie
+on:
+  push:
+    branches: [demo-recorder]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Muntin
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17338848613/zip > muntin.zip
+          Expand-Archive muntin.zip muntin
+          Get-ChildItem muntin
+      - name: Probe
+        shell: pwsh
+        run: ./demo/probe.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'probe-${{ matrix.os }}', path: out }
