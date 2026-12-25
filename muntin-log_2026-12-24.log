@@ -1,0 +1,91 @@
+[2026-12-24 21:37:54.097392] [p-10120] [t-9456] [info] fancyzones logger is initialized
+[2026-12-24 21:37:54.266671] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:37:54.266767] [p-10120] [t-5600] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:37:54.269863] [p-10120] [t-9456] [info] Stage: arrange mode is now dock
+[2026-12-24 21:37:54.270972] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:37:54.303429] [p-10120] [t-5600] [trace] OnThreadExecutor::worker_thread(loop) Exit
+[2026-12-24 21:37:54.303795] [p-10120] [t-5600] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:37:54.408191] [p-10120] [t-9456] [info] Display changed, type: Initialization
+[2026-12-24 21:37:54.408317] [p-10120] [t-9456] [debug] Update work areas
+[2026-12-24 21:37:54.408496] [p-10120] [t-9456] [info] Identifying monitors
+[2026-12-24 21:37:54.409093] [p-10120] [t-9456] [info] Get display device for display \\.\DISPLAY1 : \\?\DISPLAY#MSH062E#5&1a097cd8&0&UID5527112#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}
+[2026-12-24 21:37:54.575257] [p-10120] [t-9456] [info] InstanceName: DISPLAY\MSH062E\5&1a097cd8&0&UID5527112_0
+[2026-12-24 21:37:54.575384] [p-10120] [t-9456] [info] Serial number: 0
+[2026-12-24 21:37:54.576608] [p-10120] [t-9456] [trace] Monitor was added or removed
+[2026-12-24 21:37:54.576881] [p-10120] [t-9456] [debug] Add new work area on virtual desktop {00000000-0000-0000-0000-000000000000}
+[2026-12-24 21:37:54.577936] [p-10120] [t-9456] [info] Creating new ZonesOverlay window, hWnd = 0x40294
+[2026-12-24 21:37:54.664967] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:37:54.666180] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:13.413860] [p-10120] [t-9456] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:17.882349] [p-10120] [t-9456] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:20.530795] [p-10120] [t-9456] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:23.085947] [p-10120] [t-9456] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:25.633379] [p-10120] [t-9456] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:27.795326] [p-6724] [t-5456] [info] fancyzones logger is initialized
+[2026-12-24 21:38:35.354378] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:35.355383] [p-10120] [t-9456] [info] Stage: arrange mode is now stage
+[2026-12-24 21:38:35.356936] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:36.052919] [p-10120] [t-9456] [info] Stage: enter timer fired, stage mode is on
+[2026-12-24 21:38:36.054551] [p-10120] [t-9456] [info] Get display device for display \\.\DISPLAY1 : \\?\DISPLAY#MSH062E#5&1a097cd8&0&UID5527112#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}
+[2026-12-24 21:38:36.058768] [p-10120] [t-9456] [info] Stage: hwnd=502d8 class=HwndWrapper[DemoApp;;79eb3f22-38cc-422f-956b-42a81acaf044] title=12 chars style=16cf0000 ex=40100 rect=958,10,1917,518: adopted
+[2026-12-24 21:38:36.059066] [p-10120] [t-9456] [info] Stage: hwnd=401fe class=Shell_TrayWnd title=0 chars style=96000000 ex=88 rect=0,1032,1920,1080: tool window
+[2026-12-24 21:38:36.059233] [p-10120] [t-9456] [info] Stage: hwnd=1400e4 class=HwndWrapper[DemoApp;;1c708815-09c8-4940-8e99-59f28cf7d549] title=18 chars style=16cf0000 ex=40100 rect=3,10,962,518: adopted
+[2026-12-24 21:38:36.059387] [p-10120] [t-9456] [info] Stage: hwnd=200e0 class=HwndWrapper[DemoApp;;3ffbf1de-48f9-4d93-baac-5be59ebbab97] title=6 chars style=16cf0000 ex=40100 rect=958,521,1917,1029: adopted
+[2026-12-24 21:38:36.059530] [p-10120] [t-9456] [info] Stage: hwnd=10374 class=HwndWrapper[DemoApp;;7dcac295-6daa-4ae8-b6de-9eb629d2606d] title=5 chars style=16cf0000 ex=40100 rect=700,260,1220,900: adopted
+[2026-12-24 21:38:36.059763] [p-10120] [t-9456] [info] Stage: hwnd=1035a class=HwndWrapper[DemoApp;;5b0b4a27-9169-4ac0-b08e-d2a068a830ed] title=5 chars style=16cf0000 ex=40100 rect=300,200,920,760: adopted
+[2026-12-24 21:38:36.059874] [p-10120] [t-9456] [info] Stage: hwnd=20328 class=HwndWrapper[DemoApp;;5db05462-04d3-4920-9a95-0672dce93a90] title=8 chars style=16cf0000 ex=40100 rect=3,521,962,1029: adopted
+[2026-12-24 21:38:36.059975] [p-10120] [t-9456] [info] Stage: hwnd=200aa class=NarratorHelperWindow title=0 chars style=14c00000 ex=8280180 rect=-32000,-32000,-31984,-31984: tool window
+[2026-12-24 21:38:36.060072] [p-10120] [t-9456] [info] Stage: hwnd=2024a class=DummyDWMListenerWindow title=0 chars style=94000000 ex=8200080 rect=0,0,0,0: tool window
+[2026-12-24 21:38:36.060212] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:38:36.060302] [p-10120] [t-9456] [info] Stage: hwnd=300ee class=DummyDWMListenerWindow title=0 chars style=94000000 ex=8200080 rect=0,0,0,0: tool window
+[2026-12-24 21:38:36.060372] [p-10120] [t-9456] [info] Stage: hwnd=2026a class=DummyDWMListenerWindow title=0 chars style=94000000 ex=8200080 rect=0,0,0,0: tool window
+[2026-12-24 21:38:36.060441] [p-10120] [t-9456] [info] Stage: hwnd=20268 class=DummyDWMListenerWindow title=0 chars style=94000000 ex=8200080 rect=0,0,0,0: tool window
+[2026-12-24 21:38:36.060510] [p-10120] [t-9456] [info] Stage: hwnd=3023a class=DummyDWMListenerWindow title=0 chars style=94000000 ex=8200080 rect=0,0,0,0: tool window
+[2026-12-24 21:38:36.060630] [p-10120] [t-9456] [info] Stage: hwnd=200d4 class=HwndWrapper[DemoApp;;b3c1db8f-13ea-4595-99de-fc960ca89803] title=0 chars style=16080000 ex=8000080 rect=0,0,1920,1032: owned window (a dialog)
+[2026-12-24 21:38:36.060709] [p-10120] [t-9456] [info] Stage: hwnd=301e4 class=Progman title=15 chars style=96000000 ex=200080 rect=0,0,1920,1080: tool window
+[2026-12-24 21:38:36.060949] [p-10120] [t-9456] [info] Stage: entering with 6 of 16 windows on 1 monitors (foreground hwnd=502d8 class=HwndWrapper[DemoApp;;79eb3f22-38cc-422f-956b-42a81acaf044])
+[2026-12-24 21:38:36.395529] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=84000000 ex=8200088 rect=0,0,0,0: not visible
+[2026-12-24 21:38:36.395868] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=84000000 ex=8200080 rect=15,0,1920,4: not visible
+[2026-12-24 21:38:37.169467] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=94000000 ex=8200088 rect=0,0,0,0: tool window
+[2026-12-24 21:38:37.169823] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:38:37.663079] [p-10120] [t-9456] [info] Stage: hwnd=1038e class=MuntinStageStrip title=0 chars style=94000000 ex=8000088 rect=1615,0,1920,1032: tool window
+[2026-12-24 21:38:37.663300] [p-10120] [t-9456] [info] Stage: hwnd=2034a class=MuntinStageStripWell title=0 chars style=94000000 ex=8080088 rect=1637,10,1897,1022: tool window
+[2026-12-24 21:38:39.296270] [p-10120] [t-9456] [info] Stage: strip click hwnd=10374 class=HwndWrapper[DemoApp;;7dcac295-6daa-4ae8-b6de-9eb629d2606d]
+[2026-12-24 21:38:39.508594] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=84000000 ex=8200088 rect=0,0,0,0: not visible
+[2026-12-24 21:38:39.509008] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=84000000 ex=8200080 rect=15,0,1920,4: not visible
+[2026-12-24 21:38:39.785118] [p-10120] [t-9456] [info] Stage: hwnd=50346 class=MuntinDockMotion title=0 chars style=94000000 ex=82000a8 rect=0,0,1920,1080: tool window
+[2026-12-24 21:38:40.235791] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=94000000 ex=8200088 rect=0,0,0,0: tool window
+[2026-12-24 21:38:40.236069] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:38:41.411926] [p-10120] [t-9456] [info] Stage: strip click hwnd=1035a class=HwndWrapper[DemoApp;;5b0b4a27-9169-4ac0-b08e-d2a068a830ed]
+[2026-12-24 21:38:41.632150] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=84000000 ex=8200088 rect=0,0,0,0: not visible
+[2026-12-24 21:38:41.632301] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=84000000 ex=8200080 rect=15,0,1920,4: not visible
+[2026-12-24 21:38:42.304933] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=94000000 ex=8200088 rect=0,0,0,0: tool window
+[2026-12-24 21:38:42.305259] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:38:42.748770] [p-10120] [t-9456] [info] Stage: key rotate forward hwnd=1035a class=HwndWrapper[DemoApp;;5b0b4a27-9169-4ac0-b08e-d2a068a830ed]
+[2026-12-24 21:38:42.962557] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=84000000 ex=8200088 rect=0,0,0,0: not visible
+[2026-12-24 21:38:42.962732] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=84000000 ex=8200080 rect=15,0,1920,4: not visible
+[2026-12-24 21:38:43.645637] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=94000000 ex=8200088 rect=0,0,0,0: tool window
+[2026-12-24 21:38:43.645839] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:38:43.822512] [p-10120] [t-9456] [info] Stage: key rotate forward hwnd=20328 class=HwndWrapper[DemoApp;;5db05462-04d3-4920-9a95-0672dce93a90]
+[2026-12-24 21:38:44.024245] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=84000000 ex=8200088 rect=0,0,0,0: not visible
+[2026-12-24 21:38:44.027454] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=84000000 ex=8200080 rect=15,0,1920,4: not visible
+[2026-12-24 21:38:44.747982] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=94000000 ex=8200088 rect=0,0,0,0: tool window
+[2026-12-24 21:38:44.748202] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:38:45.064368] [p-10120] [t-9456] [info] Stage: key cycle layout: pair
+[2026-12-24 21:38:45.118612] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:45.119950] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:45.381373] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=84000000 ex=8200088 rect=0,0,0,0: not visible
+[2026-12-24 21:38:45.381589] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=84000000 ex=8200080 rect=15,0,1920,4: not visible
+[2026-12-24 21:38:45.878722] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=94000000 ex=8200088 rect=0,0,0,0: tool window
+[2026-12-24 21:38:45.878861] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:38:46.678747] [p-10120] [t-9456] [info] Stage: key cycle layout: master
+[2026-12-24 21:38:46.752420] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:46.754270] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:47.019484] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=84000000 ex=8200088 rect=0,0,0,0: not visible
+[2026-12-24 21:38:47.021970] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=84000000 ex=8200080 rect=15,0,1920,4: not visible
+[2026-12-24 21:38:47.536427] [p-10120] [t-9456] [info] Stage: hwnd=301ba class=EdgeUiInputWndClass title=0 chars style=94000000 ex=8200088 rect=0,0,0,0: tool window
+[2026-12-24 21:38:47.536573] [p-10120] [t-9456] [info] Stage: hwnd=30220 class=EdgeUiInputTopWndClass title=0 chars style=94000000 ex=8200080 rect=15,0,1920,4: tool window
+[2026-12-24 21:39:05.281490] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:39:05.282576] [p-10120] [t-9456] [info] Stage: arrange mode is now dock
+[2026-12-24 21:39:05.321788] [p-10120] [t-9456] [info] Stage: left, windows restored
+[2026-12-24 21:39:05.339144] [p-10120] [t-9456] [trace] FancyZonesSettings::LoadSettings Exit
