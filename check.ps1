@@ -111,6 +111,9 @@ foreach ($m in 'stage', 'dock') { # Muntin has to notice its own save: that goes
 }
 
 Get-ChildItem $app\Logs -Recurse -File | ForEach-Object { Get-Content $_.FullName | Select-String "couldn't be written|can't be read" | Select-Object -First 8 }
+T 'start at sign-in'
+& $exe startup on | Out-Null; Start-Sleep 1; Check 'startup on makes the task' ((& $exe startup status | Out-String).Trim() -eq 'on')
+& $exe startup off | Out-Null; Start-Sleep 1; Check 'startup off removes it' ((& $exe startup status | Out-String).Trim() -eq 'off')
 T 'back to 0.3.0, as someone who wants the old version again would'
 Install old; StartMuntin
 Check 'the settings survive going back' ((Value fancyzones_dockGap) -eq 7)
