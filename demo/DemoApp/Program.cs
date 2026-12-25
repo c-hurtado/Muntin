@@ -1,0 +1,90 @@
+// Demo windows for the Muntin movie: made-up content, nothing personal. The exe's own name picks what it shows
+// (Editor.exe, Terminal.exe, Charts.exe, Canvas.exe, Notes.exe, Music.exe), so each is an app of its own to Muntin.
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+static class Program
+{
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
+
+    static int Bgr(string hex) { var c = (Color)ColorConverter.ConvertFromString(hex); return c.R | c.G << 8 | c.B << 16; }
+
+    [STAThread]
+    static void Main(string[] args)
+    {
+        var name = Path.GetFileNameWithoutExtension(Environment.ProcessPath)!;
+        if (name == "DemoApp") name = args[0];
+        var (back, text, accent, title) = name switch
+        {
+            "Editor" => ("#1B1830", "#CFC9F0", "#D946EF", "player.ts - Editor"),
+            "Terminal" => ("#0D1420", "#B8C7DB", "#34D399", "Terminal"),
+            "Charts" => ("#0F2233", "#BFE4FA", "#38BDF8", "Charts"),
+            "Canvas" => ("#2A1A22", "#F6D6C2", "#FB923C", "Dunes.canvas"),
+            "Notes" => ("#FBF3E2", "#5B4A2E", "#F59E0B", "Notes"),
+            _ => ("#2B1236", "#F3CFF0", "#E11D8F", "Music"),
+        };
+        var app = new Application();
+        var root = (FrameworkElement)XamlReader.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "views", name + ".xaml")));
+        double Arg(int i, double d) => args.Length > i && double.TryParse(args[i], out var v) ? v : d;
+        var w = new Window
+        {
+            Title = title, Content = root, Background = (Brush)new BrushConverter().ConvertFromString(back)!,
+            Width = Arg(2, 900), Height = Arg(3, 600), MinWidth = 200, MinHeight = 120,
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = Arg(0, 200), Top = Arg(1, 120),
+            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"), UseLayoutRounding = true, Icon = MakeIcon(accent),
+        };
+        TextOptions.SetTextFormattingMode(w, TextFormattingMode.Ideal);
+        w.SourceInitialized += (_, _) =>
+        {
+            var h = new WindowInteropHelper(w).Handle;
+            int dark = name == "Notes" ? 0 : 1, caption = Bgr(back), t = Bgr(text);
+            DwmSetWindowAttribute(h, 20, ref dark, 4);
+            DwmSetWindowAttribute(h, 35, ref caption, 4);
+            DwmSetWindowAttribute(h, 36, ref t, 4);
+        };
+        // Side panes go when there is no room for them, like in a real app
+        w.SizeChanged += (_, e) =>
+        {
+            if (root.FindName("Side") is FrameworkElement side) side.Visibility = e.NewSize.Width < 620 ? Visibility.Collapsed : Visibility.Visible;
+            if (root.FindName("Tall") is FrameworkElement tall) tall.Visibility = e.NewSize.Height < 460 ? Visibility.Collapsed : Visibility.Visible;
+        };
+        if (root.FindName("Log") is StackPanel log) Feed(log);
+        app.Run(w);
+    }
+
+    static BitmapSource MakeIcon(string accent)
+    {
+        var v = new DrawingVisual();
+        using (var d = v.RenderOpen()) d.DrawRoundedRectangle((Brush)new BrushConverter().ConvertFromString(accent)!, null, new Rect(3, 3, 26, 26), 8, 8);
+        var b = new RenderTargetBitmap(32, 32, 96, 96, PixelFormats.Pbgra32); b.Render(v); b.Freeze(); return b;
+    }
+
+    static void Feed(StackPanel log)
+    {
+        string[] steps = { "compile  core", "compile  layout", "compile  renderer", "compile  audio", "bundle   assets", "test     142 passed", "watch    waiting for changes", "change   src/player.ts" };
+        int n = 0;
+        void Add()
+        {
+            var s = steps[n % steps.Length];
+            var line = new TextBlock { Margin = new Thickness(0, 0, 0, 5) };
+            line.Inlines.Add(new System.Windows.Documents.Run(s.StartsWith("test") ? "✓ " : "› ") { Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)) });
+            line.Inlines.Add(new System.Windows.Documents.Run(s[..9]) { Foreground = new SolidColorBrush(Color.FromRgb(0x7D, 0xD3, 0xFC)) });
+            line.Inlines.Add(new System.Windows.Documents.Run(s[9..]));
+            line.Inlines.Add(new System.Windows.Documents.Run($"   {(n * 37) % 190 + 12} ms") { Foreground = new SolidColorBrush(Color.FromRgb(0x5B, 0x6B, 0x84)) });
+            log.Children.Add(line);
+            if (log.Children.Count > 60) log.Children.RemoveAt(0);
+            n++;
+        }
+        for (int i = 0; i < 26; i++) Add();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+        timer.Tick += (_, _) => Add();
+        timer.Start();
+    }
+}

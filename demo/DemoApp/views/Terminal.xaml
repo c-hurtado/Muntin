@@ -1,0 +1,1 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#0D1420" ClipToBounds="True"><StackPanel x:Name="Log" VerticalAlignment="Bottom" Margin="18,14" TextElement.FontFamily="Cascadia Mono, Consolas" TextElement.FontSize="15" TextElement.Foreground="#B8C7DB"/></Grid>

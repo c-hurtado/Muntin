@@ -1,0 +1,50 @@
+param([string[]]$Scenes = @('all'))
+$ErrorActionPreference = 'Stop'
+function T($m) { "[{0:HH:mm:ss}] {1}" -f (Get-Date), $m }
+New-Item -ItemType Directory out, apps -Force | Out-Null
+T 'tools'
+$choco = Start-Job { choco install ffmpeg -y --no-progress | Select-Object -Last 2 }
+dotnet build demo/DemoApp -c Release -o apps --nologo -v q; if ($LASTEXITCODE) { exit 1 }
+foreach ($n in 'Editor','Terminal','Charts','Canvas','Notes','Music') { Copy-Item apps/DemoApp.exe "apps/$n.exe" }
+Copy-Item demo/DemoApp/views apps/views -Recurse -Force
+dotnet build demo/Director -c Release -o director --nologo -v q; if ($LASTEXITCODE) { exit 1 }
+Receive-Job $choco -Wait
+$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\ProgramData\chocolatey\bin;' + $env:Path
+T 'desktop'
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class D {
+ [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct DEVMODE { [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string n; public short sv, dv, sz, ex; public int f; public int px, py, o, fo; public short c, d, y, t, co; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string fn; public short lp; public int bpp, w, h, fl, hz, a,b,c2,d2,e,g,i,j; }
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string d, int m, ref DEVMODE v);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref DEVMODE v, int f);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool SystemParametersInfoW(uint a, uint b, string c, uint d);
+ public static int Set(int w,int h){ var v=new DEVMODE(); v.sz=(short)Marshal.SizeOf(typeof(DEVMODE)); EnumDisplaySettingsW(null,-1,ref v); v.w=w; v.h=h; v.f=0x80000|0x100000; return ChangeDisplaySettingsW(ref v,0); }
+}
+'@
+"display: $([D]::Set(1920,1080))"
+$adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+Set-ItemProperty $adv HideIcons 1; Set-ItemProperty $adv ShowTaskViewButton 0
+Set-ItemProperty $adv TaskbarDa 0 -ErrorAction SilentlyContinue
+New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Force | Out-Null
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' SearchboxTaskbarMode 0
+$p = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+Set-ItemProperty $p AppsUseLightTheme 0; Set-ItemProperty $p SystemUsesLightTheme 0; Set-ItemProperty $p EnableTransparency 1
+[void][D]::SystemParametersInfoW(20, 0, "$PWD\demo\wallpaper.png", 3)
+Stop-Process -Name explorer -Force; Start-Sleep 3; if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
+Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "open: $($_.Name) '$($_.MainWindowTitle)'" }
+Get-Process hosted-compute-agent, wsl -ErrorAction SilentlyContinue | Where-Object MainWindowHandle | ForEach-Object { [void]$_.MainWindowHandle }
+Add-Type 'using System; using System.Runtime.InteropServices; public static class S { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
+Get-Process | Where-Object { $_.MainWindowTitle -and $_.Name -ne 'explorer' } | ForEach-Object { [void][S]::ShowWindow($_.MainWindowHandle, 0) } # The runner's own consoles, out of the picture
+T 'Muntin'
+$setup = (Get-ChildItem muntin -Filter *setup.exe)[0].FullName
+$home2 = "$env:LOCALAPPDATA\Muntin"; New-Item -ItemType Directory $home2 -Force | Out-Null
+Copy-Item demo/settings.json $home2\settings.json
+$x = Start-Process $setup '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru; [void]$x.WaitForExit(60000)
+if (!(Get-Process Muntin -ErrorAction SilentlyContinue)) { Start-Process "$home2\Muntin.exe" }
+Start-Sleep 4
+T 'record'
+& ./director/Director.exe @Scenes
+T 'done'
+Get-ChildItem $home2 -Recurse -Filter *.log | ForEach-Object { Copy-Item $_.FullName "out/muntin-$($_.Name)" }
+Get-ChildItem out | Format-Table Name, Length
+exit 0

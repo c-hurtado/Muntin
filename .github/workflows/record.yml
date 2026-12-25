@@ -1,19 +1,16 @@
+# Records the Muntin demo movie on a Windows 11 runner. The clips go to the branch demo-output, which each run replaces.
 name: Record demo movie
 on:
   push:
     branches: [demo-recorder]
 concurrency: { group: record, cancel-in-progress: true }
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2025, windows-11-arm]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 9
+  record:
+    runs-on: windows-11-arm
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Get Muntin
@@ -22,10 +19,16 @@ jobs:
         run: |
           gh api repos/${{ github.repository }}/actions/artifacts/17338848613/zip > muntin.zip
           Expand-Archive muntin.zip muntin
-          Get-ChildItem muntin
-      - name: Probe
+      - name: Record
         shell: pwsh
-        run: ./demo/probe.ps1
-      - uses: actions/upload-artifact@v4
+        timeout-minutes: 14
+        run: ./demo/run.ps1 -Scenes (Get-Content demo/scenes.txt)
+      - name: Hand over the clips
         if: always()
-        with: { name: 'probe-${{ matrix.os }}', path: out }
+        shell: pwsh
+        run: |
+          Set-Location out
+          git init -q -b demo-output
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A; git commit -qm 'Clips of the last recording'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" demo-output
