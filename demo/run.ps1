@@ -16,6 +16,11 @@ dotnet build demo/Director -c Release -o director --nologo -v q; if ($LASTEXITCO
 Receive-Job $choco -Wait
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\ProgramData\chocolatey\bin;' + $env:Path
 T 'desktop'
+$ErrorActionPreference = 'Continue'
+# Rounded corners and see-through surfaces, which Windows turns off on a machine without a graphics card
+New-Item 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Force -ErrorAction SilentlyContinue | Out-Null
+Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' ForceEffectMode 2 -Type DWord
+Stop-Process -Name dwm -Force -ErrorAction SilentlyContinue; Start-Sleep 4
 # The first sign-in page of a new Windows covers the desktop: closed unanswered, and not shown again
 $oobe = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE'; New-Item $oobe -Force | Out-Null; Set-ItemProperty $oobe DisablePrivacyExperience 1
 Get-Process | Where-Object SessionId -eq (Get-Process -Id $PID).SessionId | Group-Object Name | ForEach-Object Name | Join-String -Separator ' '
@@ -36,7 +41,6 @@ Set-ItemProperty $adv HideIcons 1; Set-ItemProperty $adv ShowTaskViewButton 0
 Set-ItemProperty $adv TaskbarDa 0 -ErrorAction SilentlyContinue
 New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Force | Out-Null
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' SearchboxTaskbarMode 0
-New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' -Force | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' AllowNewsAndInterests 0
 New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Force | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' SearchOnTaskbarMode 0
 $p = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 Set-ItemProperty $p AppsUseLightTheme 0; Set-ItemProperty $p SystemUsesLightTheme 0; Set-ItemProperty $p EnableTransparency 1
