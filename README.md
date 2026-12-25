@@ -5,8 +5,9 @@
 <p align="center">Dock windows by dragging them. Split, swap and scroll the desktop. For Windows 10 and 11.</p>
 
 <p align="center">
-  <img src="doc/muntin/promo.gif" alt="Muntin docking terminal windows, splitting them, moving them with the keyboard and scrolling to a second page" width="800">
+  <a href="doc/muntin/demo.mp4"><img src="doc/muntin/demo.webp" alt="Muntin docking four windows by dragging, resizing them together, moving them with the keyboard, zooming out to its desktop pages, arranging them in Stage mode and loading a saved scene" width="840"></a>
 </p>
+<p align="center"><a href="doc/muntin/demo.mp4">Watch it larger and smoother</a> (MP4)</p>
 
 > **muntin** /ˈmʌn.tɪn/ *noun*: one of the thin strips of wood or metal that divide a window into smaller panes and hold them in place.
 

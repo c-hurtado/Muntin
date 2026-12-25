@@ -13,7 +13,7 @@ This is the plan for presenting Muntin on GitHub for free, so that other people 
 | New setting | `fancyzones_desktopScrollPages` limits how many pages each monitor scrolls through |
 | Privacy | PowerToys telemetry left out: no ETW trace sessions, no events under the Microsoft provider |
 | Legal | The exe says Muntin, not Microsoft and PowerToys, in its version information. `LICENSE` keeps the Microsoft notice and adds one for the Muntin changes. README states the MIT license, the third-party code, the trademark notice, and that Microsoft doesn't endorse it. |
-| Repository files | New `README.md` with the promo GIF; `SECURITY.md`, `SUPPORT.md`, `DATA_AND_PRIVACY.md`, `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` rewritten for Muntin, so that nobody reports Muntin problems to Microsoft |
+| Repository files | New `README.md` with the demo movie; `SECURITY.md`, `SUPPORT.md`, `DATA_AND_PRIVACY.md`, `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` rewritten for Muntin, so that nobody reports Muntin problems to Microsoft |
 | Icon | New Muntin icon in the exe and the tray |
 
 ## Done for the first release (0.1.0)
