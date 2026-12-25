@@ -28,9 +28,6 @@ jobs:
         run: |
           gh api repos/${{ github.repository }}/actions/artifacts/17827519112/zip > muntin.zip
           Expand-Archive muntin.zip muntin
-      - uses: actions/checkout@v4
-        if: matrix.part == 'e'
-        with: { ref: dock-by-drag, path: tree, sparse-checkout: "src/modules/fancyzones/MuntinSettings\nsrc/modules/fancyzones/FancyZonesLib" }
       - name: Record
         shell: pwsh
         timeout-minutes: 8
