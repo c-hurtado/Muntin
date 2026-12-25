@@ -92,8 +92,9 @@ def render(args):
 
 if __name__ == '__main__':
     folder, out = sys.argv[1:3]; which = [int(a) for a in sys.argv[3:]] or list(range(len(SHOTS))); tmp = '/tmp/shots'; os.makedirs(tmp, exist_ok=True)
-    with ProcessPoolExecutor(4) as p:
-        for n in p.map(render, [(folder, n, f'{tmp}/{n:02}.mp4') for n in which]): print('shot', n, flush=True)
+    with ProcessPoolExecutor(4) as p: # JOIN=1: the shots are there already
+        for n in p.map(render, [(folder, n, f'{tmp}/{n:02}.mp4') for n in ([] if os.environ.get('JOIN') else which)]): print('shot', n, flush=True)
+    if os.environ.get('ONLY_SHOTS'): sys.exit()
     # A short dissolve between shots
     X = .25; files = [f'{tmp}/{n:02}.mp4' for n in which]
     dur = [float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f])) for f in files]
