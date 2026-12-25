@@ -1,0 +1,35 @@
+# Installs a build of Muntin the way a person does, and checks it on real Windows desktops. Temporary: delete this branch when the fixes are merged.
+name: Check the installer
+on: { push: { branches: [fix-checks] } }
+concurrency: { group: check, cancel-in-progress: true }
+permissions: { contents: write, actions: read }
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-11-arm, windows-2025] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get both builds
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          New-Item -ItemType Directory old, new, out | Out-Null
+          gh release download v0.3.0 -R ${{ github.repository }} -p '*setup.exe' -D old
+          $run = (Get-Content run.txt).Trim()
+          gh run download $run -R ${{ github.repository }} -n muntin -D new
+          Get-ChildItem old, new | Format-Table Name, Length
+      - name: Check
+        shell: pwsh
+        run: ./check.ps1
+      - name: Hand over the pictures
+        if: always()
+        shell: pwsh
+        run: |
+          Set-Location out
+          git init -q -b check-output-${{ matrix.os }}
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A; git commit -qm 'Pictures of the last check'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" check-output-${{ matrix.os }}
