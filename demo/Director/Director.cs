@@ -21,7 +21,7 @@ static class Director
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int s);
     [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint p);
     [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr h, uint m, IntPtr w, IntPtr l);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfoW(uint a, uint b, string c, uint d);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfoW(uint a, uint b, string? c, uint d);
 
     public const int W = 1920, H = 1080;
     public static readonly List<object[]> Log = new(); // time, what, a, b
@@ -116,7 +116,7 @@ static class Director
     {
         var r = Rect(app); Glide(r.L + r.W * grab, r.T + 16, 420);
         if (shift) { Key(Shift, true); Wait(60); }
-        Down(); Wait(70); Glide(x, y, ms); Wait(380); Up(); Wait(60);
+        Down(); Wait(70); Glide(x, y, ms); Wait(520); Up(); Wait(60);
         if (shift) Key(Shift, false);
     }
 
@@ -152,7 +152,9 @@ static class Director
             Open("Charts", 1060, 200, 760, 580); Open("Terminal", 1000, 330, 760, 460);
             ShowDesktopOf("Charts", "Terminal");
             Open("Canvas", 960, 110, 800, 620); Open("Editor", 180, 230, 900, 660);
-            Wait(2500); Where("start");
+            SystemParametersInfoW(0x0083, 0, null, 0); // Windows' own snapping off: its preview and Snap Assist would cover Muntin's
+            Wait(1500); Drag("Editor", 640, 262, true, 600); Wait(1200); // Muntin loads its drawing on the first drag
+            Put("Editor", 180, 230, 900, 660); Wait(800); Glide(1500, 800, 200); Where("start");
             if (want("dock")) Clip("dock", Dock); else Quick();
             if (want("resize")) Clip("resize", Resize);
             if (want("keys")) Clip("keys", Keys);
@@ -175,10 +177,14 @@ static class Director
             Wait(300); Bring("Charts"); Drag("Charts", 1440, 940, true, 800);
             Wait(300); Bring("Terminal"); Drag("Terminal", 480, 940, true, 800);
         }
+        static void Sure(string app, double x, double y, Func<Director.RECT, bool> there)
+        {
+            for (int i = 0; i < 4 && !there(Rect(app)); i++) { Bring(app); Drag(app, x, y, true, 350, .5); Wait(500); }
+        }
         static void Quick()
         {
-            Bring("Editor"); Drag("Editor", 36, 470, true, 300); Bring("Canvas"); Drag("Canvas", 1884, 430, true, 300, .5);
-            Bring("Charts"); Drag("Charts", 1440, 940, true, 300); Bring("Terminal"); Drag("Terminal", 480, 940, true, 300); Wait(700); Where("docked");
+            Sure("Editor", 36, 470, r => r.L == 10 && r.W < 1000); Sure("Canvas", 1884, 430, r => r.L == 965);
+            Sure("Charts", 1440, 940, r => r.T == 521); Sure("Terminal", 480, 940, r => r.T == 521); Wait(700); Where("docked");
         }
 
         static void Resize()
