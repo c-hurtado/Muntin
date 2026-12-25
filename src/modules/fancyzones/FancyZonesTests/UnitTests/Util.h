@@ -125,6 +125,8 @@ namespace Mocks
 
     HWND WindowCreate(HINSTANCE hInst, const std::wstring& title = L"", const std::wstring& className = L""
         , DWORD exStyle = 0, DWORD style = 0, HWND parentWindow = nullptr);
+    // Closes every window made so far and ends its thread. Without it the threads outlive this DLL, and the test run crashes after its last test.
+    void WindowsClose();
 }
 
 namespace Helpers

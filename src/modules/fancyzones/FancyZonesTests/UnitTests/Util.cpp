@@ -2,6 +2,7 @@
 #include "Util.h"
 
 static int s_classId = 0;
+static std::vector<std::pair<DWORD, HANDLE>> s_windowThreads; // Each mock window runs its messages on a thread of its own
 
 namespace Mocks
 {
@@ -43,6 +44,18 @@ namespace Mocks
         DWORD exStyle, DWORD style, HWND parentWindow)
     {
         return HwndCreator(title, className, exStyle, style, parentWindow)(hInst);
+    }
+
+    void WindowsClose()
+    {
+        for (const auto& [id, thread] : s_windowThreads)
+        {
+            PostThreadMessageW(id, WM_QUIT, 0, 0);
+            WaitForSingleObject(thread, 5000);
+            CloseHandle(thread);
+        }
+
+        s_windowThreads.clear();
     }
 }
 
@@ -145,7 +158,7 @@ namespace Mocks
 
         if (m_thread)
         {
-            CloseHandle(m_thread);
+            s_windowThreads.emplace_back(GetThreadId(m_thread), m_thread);
         }
     }
 

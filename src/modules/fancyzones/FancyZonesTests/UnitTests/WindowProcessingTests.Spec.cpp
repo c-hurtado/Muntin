@@ -34,6 +34,11 @@ namespace FancyZonesUnitTests
     {
         HINSTANCE hInst{};
 
+        TEST_CLASS_CLEANUP(CloseWindows)
+        {
+            Mocks::WindowsClose();
+        }
+
         TEST_METHOD_CLEANUP(CleanUp)
         {
             FancyZonesSettings::instance().SetSettings(Settings{});

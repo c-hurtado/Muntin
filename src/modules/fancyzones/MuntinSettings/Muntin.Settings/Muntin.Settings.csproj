@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <AssemblyName>Muntin.Settings</AssemblyName>
     <RootNamespace>Muntin.Settings.App</RootNamespace>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
-    <!-- Framework-dependent: uses the installed .NET 9 runtime (Microsoft.NETCore.App) and the Windows App Runtime 2.x framework package.
-         The bootstrapper auto-initializer stays on, so a missing runtime gives the standard install prompt. -->
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <SelfContained>false</SelfContained>
-    <WindowsAppSdkBootstrapInitialize>true</WindowsAppSdkBootstrapInitialize>
+    <!-- Self-contained: .NET and the Windows App Runtime are published next to the exe, so the window opens on a PC that has neither.
+         The bootstrapper looks for an installed Windows App Runtime and stops the app without one, so it is off. -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <EnableMsixTooling>true</EnableMsixTooling>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -23,8 +23,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
-    <!-- Windows ML is not part of the Windows App Runtime framework package: the metapackage copies onnxruntime + DirectML
-         (~40 MB) next to the exe even framework-dependent. This app never uses it, so its assets are left out. -->
+    <!-- Windows ML: the metapackage copies onnxruntime + DirectML (~40 MB) next to the exe. This app never uses it, so its assets are left out. -->
     <PackageReference Include="Microsoft.WindowsAppSDK.ML" Version="2.1.70" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.1.70" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7705" />
