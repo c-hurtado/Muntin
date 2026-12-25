@@ -94,7 +94,7 @@ static class Director
     static readonly Dictionary<string, string> Titles = new() { ["Editor"] = "player.ts - Editor", ["Terminal"] = "Terminal", ["Charts"] = "Charts", ["Canvas"] = "Dunes.canvas", ["Notes"] = "Notes", ["Music"] = "Music" };
     static IntPtr Hwnd(string app)
     {
-        for (int i = 0; i < 100; i++) { var h = FindWindowW(null, Titles.GetValueOrDefault(app, app)); if (h != 0) return h; Wait(100); }
+        for (int i = 0; i < 400; i++) { var h = FindWindowW(null, Titles.GetValueOrDefault(app, app)); if (h != 0) return h; Wait(100); }
         throw new Exception("No window " + app);
     }
     static RECT Rect(string app) { DwmGetWindowAttribute(Hwnd(app), 9, out var r, 16); return r; }
@@ -157,9 +157,10 @@ static class Director
             if (want("resize")) Clip("resize", Resize);
             if (want("keys")) Clip("keys", Keys);
             if (only("dock", want)) return;
+            Tell("save", "Studio"); if (want("scenes")) { Tell("save", "Code"); Tell("delete", "Studio"); } Wait(400);
             Open("Notes", 300, 200, 620, 560); Open("Music", 700, 260, 520, 640); Wait(600);
             if (want("pages")) { ShowDesktopOf("Notes", "Music"); Clip("pages", Pages); }
-            if (want("stage")) { Clip("stage", Stage, 500); Set("fancyzones_arrangeMode", 0); Wait(2500); Where("dock again"); }
+            if (want("stage")) { Bring("Notes"); Bring("Music"); Bring("Charts"); Bring("Editor"); Bring("Canvas"); Clip("stage", Stage, 500); Set("fancyzones_arrangeMode", 0); Wait(2500); Where("dock again"); }
             if (want("scenes")) { PrepareScenes(); Clip("scenes", LoadScenes); }
             if (want("settings")) SettingsWindow();
         }
@@ -224,13 +225,10 @@ static class Director
 
         static void PrepareScenes()
         {
-            Set("fancyzones_stageLayout", "stage");
-            ShowDesktopOf("Notes", "Music"); Quick(); Tell("save", "Code"); Wait(500);
-            foreach (var a in new[] { "Editor", "Terminal", "Charts", "Canvas" }) { PostMessageW(Hwnd(a), 0x112, 0xF020, 0); Wait(150); }
-            foreach (var a in new[] { "Canvas", "Notes", "Music" }) { PostMessageW(Hwnd(a), 0x112, 0xF120, 0); Wait(400); Focus(a); }
-            Wait(600); Where("restored");
-            Drag("Canvas", 14, 500, true, 400); Wait(400); Drag("Notes", 1905, 430, true, 400); Wait(400); Drag("Music", 1440, 985, true, 400); Wait(800);
-            Tell("save", "Paint"); Wait(500); Where("paint"); Tell("load", "Code"); Wait(2500); Where("code");
+            foreach (var a in new[] { "Editor", "Terminal", "Charts", "Canvas" }) { PostMessageW(Hwnd(a), 0x112, 0xF020, 0); Wait(250); }
+            Bring("Canvas"); Drag("Canvas", 14, 500, true, 400); Wait(500); Bring("Notes"); Drag("Notes", 1905, 430, true, 400, .7); Wait(500); Bring("Music"); Drag("Music", 1440, 940, true, 400, .6); Wait(800);
+            var c = Rect("Canvas"); Glide(c.R + 5, 420, 300); Down(); Wait(100); Glide(1260, 440, 400, 0); Wait(120); Up(); Wait(900);
+            Tell("save", "Paint"); Wait(500); Where("paint"); Tell("load", "Code"); Wait(3000); Where("code"); Glide(1250, 600, 300);
         }
 
         static void LoadScenes()
@@ -238,8 +236,8 @@ static class Director
             var r = TrayIcon(); Glide((r.L + r.R) / 2.0, (r.T + r.B) / 2.0, 700); Wait(150); Click(); Wait(700);
             var menu = OfClass("#32768").FirstOrDefault(); Console.WriteLine("  menu " + menu.r);
             // "Load scene..." is reached by its place: rows are even, separators are not
-            Glide(menu.r.L + 90, menu.r.T + menu.r.H * .53, 450); Wait(300); Click(); Wait(1200);
-            foreach (var x in OfClass("MuntinLayoutPicker")) { Console.WriteLine("  picker " + x.r); Glide(x.r.L + x.r.W * .72, x.r.T + x.r.H * .55, 600); Wait(350); Click(); }
+            Glide(menu.r.L + 90, menu.r.T + menu.r.H * .535, 450); Wait(300); Click(); Wait(1200);
+            foreach (var x in OfClass("MuntinLayoutPicker")) { Console.WriteLine("  picker " + x.r); Glide(x.r.L + x.r.W * .27, x.r.T + x.r.H * .55, 600); Wait(350); Click(); }
             Wait(2600);
             Tell("load", "Code"); Wait(2200);
         }
@@ -247,7 +245,7 @@ static class Director
         static void SettingsWindow()
         {
             var exe = Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Muntin\Settings\Muntin.Settings.exe");
-            Process.Start(new ProcessStartInfo(exe, $"--muntin \"{Muntin}\"") { UseShellExecute = false }); Hwnd("Muntin Settings"); Wait(5000);
+            Process.Start(new ProcessStartInfo(exe, $"--muntin \"{Muntin}\"") { UseShellExecute = false }); try { Hwnd("Muntin Settings"); } catch { foreach (var q in Process.GetProcesses().Where(q => q.MainWindowTitle != "" || q.ProcessName.Contains("Muntin"))) Console.WriteLine($"  {q.ProcessName}: {q.MainWindowTitle}"); Shot("settings"); return; } Wait(5000);
             GetWindowRect(Hwnd("Muntin Settings"), out var r); Console.WriteLine("  settings " + r);
             Clip("settings", () =>
             {

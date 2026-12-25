@@ -43,7 +43,7 @@ New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Force | Out-N
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' SearchboxTaskbarMode 0
 New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Force | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' SearchOnTaskbarMode 0
 $p = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
-Set-ItemProperty $p AppsUseLightTheme 0; Set-ItemProperty $p SystemUsesLightTheme 0; Set-ItemProperty $p EnableTransparency 1
+Set-ItemProperty $p AppsUseLightTheme 0; Set-ItemProperty $p SystemUsesLightTheme 0; Set-ItemProperty $p EnableTransparency 0
 [void][D]::SystemParametersInfoW(20, 0, "$PWD\demo\wallpaper.png", 3)
 Stop-Process -Name explorer -Force; Start-Sleep 3; if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
 Start-Sleep 6
@@ -61,6 +61,8 @@ Start-Sleep 3
 # Its tray icon on the taskbar, not in the overflow
 Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue | Where-Object { $_.GetValue('ExecutablePath') -like '*Muntin*' } | ForEach-Object { "promoted $($_.PSChildName)"; Set-ItemProperty $_.PSPath IsPromoted 1 }
 if ($runtimes) { [void](Wait-Job $runtimes -Timeout 200); Receive-Job $runtimes }
+# The runner's own windows: a paging file notice and a WSL notice
+Stop-Process -Name SystemPropertiesPerformance, wsl, WindowsTerminal, OpenConsole -Force -ErrorAction SilentlyContinue
 Start-Sleep 2
 T 'record'
 & ./director/Director.exe @Scenes
