@@ -18,7 +18,7 @@ public static class D {
 '@
 "modes: " + (([D]::Modes() | Select-Object -Unique) -join ', ')
 foreach ($m in @(3840,2160),@(2560,1440),@(1920,1080)) { "set $($m[0])x$($m[1]) -> $([D]::Set($m[0],$m[1]))"; Start-Sleep 1; $v=New-Object D+DEVMODE; $v.sz=[Runtime.InteropServices.Marshal]::SizeOf($v); [void][D]::EnumDisplaySettingsW($null,-1,[ref]$v); " now $($v.w)x$($v.h)"; if ($v.w -eq $m[0]) { break } }
-choco install ffmpeg -y --no-progress | Select-Object -Last 3
+"t $(Get-Date -Format HH:mm:ss)"; choco install ffmpeg -y --no-progress | Select-Object -Last 3
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $env:Path
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle
@@ -26,7 +26,7 @@ Get-Process explorer, dwm, WindowsTerminal -ErrorAction SilentlyContinue | Forma
 "apps: "; Get-Command wt, notepad, code, msedge -ErrorAction SilentlyContinue | Format-Table Name, Source
 Start-Process notepad; Start-Process explorer 'C:\Windows'
 Start-Sleep 4
-Start-Process "$PWD\muntin\$((Get-ChildItem muntin -Recurse -Filter *setup.exe)[0].Name)" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+Start-Process "$PWD\muntin\$((Get-ChildItem muntin -Recurse -Filter *setup.exe)[0].Name)" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru | ForEach-Object { [void]$_.WaitForExit(60000) }
 Get-ChildItem "$env:LOCALAPPDATA\Programs\Muntin","$env:LOCALAPPDATA\Muntin" -ErrorAction SilentlyContinue | Select-Object FullName -First 20
 $exe = (Get-ChildItem "$env:LOCALAPPDATA" -Recurse -Filter Muntin.exe -ErrorAction SilentlyContinue)[0].FullName
 "exe $exe"; if (!(Get-Process Muntin -ErrorAction SilentlyContinue)) { Start-Process $exe }
