@@ -1,0 +1,25 @@
+[2026-12-24 21:38:12.769196] [p-9712] [t-8572] [info] fancyzones logger is initialized
+[2026-12-24 21:38:12.991459] [p-9712] [t-8572] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:12.991616] [p-9712] [t-10516] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:38:12.994463] [p-9712] [t-8572] [info] Stage: arrange mode is now dock
+[2026-12-24 21:38:12.995546] [p-9712] [t-8572] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:13.030324] [p-9712] [t-10516] [trace] OnThreadExecutor::worker_thread(loop) Exit
+[2026-12-24 21:38:13.030683] [p-9712] [t-10516] [trace] OnThreadExecutor::worker_thread(loop) Enter
+[2026-12-24 21:38:13.144022] [p-9712] [t-8572] [info] Display changed, type: Initialization
+[2026-12-24 21:38:13.144141] [p-9712] [t-8572] [debug] Update work areas
+[2026-12-24 21:38:13.144308] [p-9712] [t-8572] [info] Identifying monitors
+[2026-12-24 21:38:13.144873] [p-9712] [t-8572] [info] Get display device for display \\.\DISPLAY1 : \\?\DISPLAY#MSH062E#5&1a097cd8&0&UID5527112#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}
+[2026-12-24 21:38:13.340130] [p-9712] [t-8572] [info] InstanceName: DISPLAY\MSH062E\5&1a097cd8&0&UID5527112_0
+[2026-12-24 21:38:13.340224] [p-9712] [t-8572] [info] Serial number: 0
+[2026-12-24 21:38:13.341284] [p-9712] [t-8572] [trace] Monitor was added or removed
+[2026-12-24 21:38:13.341562] [p-9712] [t-8572] [debug] Add new work area on virtual desktop {00000000-0000-0000-0000-000000000000}
+[2026-12-24 21:38:13.342592] [p-9712] [t-8572] [info] Creating new ZonesOverlay window, hWnd = 0x302d4
+[2026-12-24 21:38:13.377268] [p-9712] [t-8572] [trace] FancyZonesSettings::LoadSettings Enter
+[2026-12-24 21:38:13.378368] [p-9712] [t-8572] [trace] FancyZonesSettings::LoadSettings Exit
+[2026-12-24 21:38:32.474751] [p-9712] [t-8572] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:36.951531] [p-9712] [t-8572] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:39.582202] [p-9712] [t-8572] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:42.129946] [p-9712] [t-8572] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:44.694862] [p-9712] [t-8572] [error] Window transparency: GetLayeredWindowAttributes failed, The parameter is incorrect.
+[2026-12-24 21:38:46.852457] [p-2120] [t-6984] [info] fancyzones logger is initialized
+[2026-12-24 21:39:07.279764] [p-11056] [t-4080] [info] fancyzones logger is initialized
